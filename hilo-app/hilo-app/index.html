@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hilo — Tu armario, bien combinado</title>
   <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
+  <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
   <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -325,6 +326,7 @@
         </div>
       </div>
 
+      <div id="daily-pick-bar" class="hidden max-w-xl mx-auto mb-3"></div>
       <div id="discover-stage" class="max-w-xl mx-auto relative"></div>
 
       <div id="discover-footer" class="max-w-xl mx-auto mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] px-1">
@@ -340,6 +342,8 @@
     <!-- VIEW 2: STYLES -->
     <section id="view-styles" class="hidden space-y-5">
       <div id="closet-analysis-card" class="ios-card p-5 space-y-4"></div>
+      <div id="multiplier-card" class="hidden ios-group"></div>
+      <div id="cpw-card" class="hidden ios-group"></div>
       <div id="styles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
     </section>
 
@@ -483,7 +487,7 @@
           <label class="ios-switch"><input id="weather-rain-toggle" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
         </div>
       </div>
-      <div class="flex gap-2">
+      <div class="flex items-center gap-2.5">
         <button id="btn-weather-gps" type="button" class="flex-1 h-11 ios-btn-secondary text-xs cursor-pointer">Tiempo real (GPS)</button>
         <button id="btn-weather-done" type="button" class="flex-1 h-11 ios-btn-primary text-sm cursor-pointer">Aplicar</button>
       </div>
@@ -502,6 +506,13 @@
       </div>
       <form id="form-item" class="mt-2 space-y-4">
         <input type="hidden" id="item-id" />
+        <div id="batch-bar" class="hidden flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl ios-fill text-xs">
+          <span id="batch-status" class="font-semibold"></span>
+          <div class="flex items-center gap-2">
+            <button id="btn-batch-skip" type="button" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Saltar</button>
+            <button id="btn-batch-save-all" type="button" class="font-semibold underline underline-offset-2 cursor-pointer">Guardar resto</button>
+          </div>
+        </div>
         <div class="p-3.5 rounded-2xl ios-fill flex flex-col sm:flex-row items-center gap-4">
           <div id="item-preview-box" class="w-28 h-28 shrink-0 rounded-2xl bg-[var(--card)] overflow-hidden flex items-center justify-center shadow-sm"></div>
           <div class="flex-1 min-w-0 w-full space-y-2.5 text-center sm:text-left">
@@ -511,17 +522,27 @@
                 <span>Foto</span>
                 <input id="item-photo-input" type="file" accept="image/*" class="hidden" />
               </label>
+              <label class="ios-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs cursor-pointer" title="Subir varias prendas seguidas">
+                <span>Varias fotos</span>
+                <input id="item-batch-input" type="file" accept="image/*" multiple class="hidden" />
+              </label>
               <button id="btn-remove-photo" type="button" class="hidden text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">Quitar</button>
             </div>
-            <p id="photo-hint" class="text-xs text-[var(--muted-foreground)]">Auto-centra la prenda, detecta su color y propone un nombre.</p>
+            <p id="photo-hint" class="text-xs text-[var(--muted-foreground)]">Auto-orienta, centra la prenda y detecta color y tipo. Sin filtros.</p>
             <div id="photo-controls" class="hidden space-y-2">
               <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
                 <button type="button" data-fit="auto" class="fit-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer">Auto</button>
                 <button type="button" data-fit="contain" class="fit-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer">Completa</button>
                 <button type="button" data-fit="cover" class="fit-btn px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer">Llenar</button>
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs cursor-pointer"><input id="photo-clean-bg" type="checkbox" class="accent-[var(--primary)]" /><span>Fondo limpio</span></label>
+                <button id="btn-rotate-photo" type="button" title="Girar 90°" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg>
+                  <span>Girar</span>
+                </button>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs cursor-pointer"><input id="photo-clean-bg" type="checkbox" class="accent-[var(--primary)]" /><span>Recortar fondo</span></label>
               </div>
               <div id="detected-colors" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
+              <div id="detected-garments" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
+              <p id="photo-status" class="hidden text-xs text-[var(--muted-foreground)]"></p>
             </div>
           </div>
         </div>
@@ -566,9 +587,15 @@
               <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="night" class="accent-[var(--primary)]" /><span>Salir</span></label>
             </div>
           </div>
-          <div class="flex items-center gap-2.5 mt-3 sm:mt-5">
-            <span class="text-xs font-medium">Lluvia</span>
-            <label class="ios-switch"><input id="item-rain-ok" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+          <div class="flex items-center gap-3 mt-3 sm:mt-5">
+            <div class="w-24">
+              <input id="item-price" type="number" min="0" step="0.5" placeholder="Precio €" title="Opcional: calcula coste por puesta"
+                class="w-full h-9 px-3 rounded-full ios-fill text-xs text-[var(--foreground)] focus:outline-none" />
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium">Lluvia</span>
+              <label class="ios-switch"><input id="item-rain-ok" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+            </div>
           </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-3 border-t ios-sep">
@@ -640,6 +667,29 @@
         </div>
       </div>
 
+      <!-- Optional Features Group (roll out calmly) -->
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-[var(--muted-foreground)] px-1">Funciones extra</p>
+        <div class="ios-group">
+          <div class="ios-row px-4 py-3 flex items-center justify-between gap-3">
+            <div><p class="text-sm font-medium">Outfit de hoy</p><p class="text-xs text-[var(--muted-foreground)]">Sugerencia rápida según clima y uso</p></div>
+            <label class="ios-switch"><input id="feat-daily" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+          </div>
+          <div class="ios-row px-4 py-3 flex items-center justify-between gap-3">
+            <div><p class="text-sm font-medium">Multiplicador de armario</p><p class="text-xs text-[var(--muted-foreground)]">Qué prenda desbloquea más looks</p></div>
+            <label class="ios-switch"><input id="feat-multiplier" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+          </div>
+          <div class="ios-row px-4 py-3 flex items-center justify-between gap-3">
+            <div><p class="text-sm font-medium">Modo Maleta</p><p class="text-xs text-[var(--muted-foreground)]">Cápsula mínima para viajes en Outfits</p></div>
+            <label class="ios-switch"><input id="feat-packing" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+          </div>
+          <div class="ios-row px-4 py-3 flex items-center justify-between gap-3">
+            <div><p class="text-sm font-medium">Coste por puesta</p><p class="text-xs text-[var(--muted-foreground)]">Calcula €/uso con tus prendas</p></div>
+            <label class="ios-switch"><input id="feat-cpw" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+          </div>
+        </div>
+      </div>
+
       <!-- Storage & Backup Group -->
       <div class="ios-group">
         <div class="ios-row px-4 py-3.5 flex items-center justify-between gap-3">
@@ -660,6 +710,51 @@
     </div>
   </div>
 
+  <!-- SHEET: MODO MALETA / CÁPSULA DE VIAJE -->
+  <div id="modal-packing" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
+    <div class="modal-sheet w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="grabber sm:hidden"></div>
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="ios-title-2">Modo Maleta</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Cápsula mínima de tu armario que combina entre sí.</p>
+        </div>
+        <button id="modal-packing-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <p class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Días</p>
+          <div id="pack-days" class="ios-segmented grid grid-cols-4">
+            <button type="button" data-pd="3" class="pd-btn py-1 rounded-full text-xs font-semibold cursor-pointer">3</button>
+            <button type="button" data-pd="5" class="pd-btn py-1 rounded-full text-xs font-semibold cursor-pointer">5</button>
+            <button type="button" data-pd="7" class="pd-btn py-1 rounded-full text-xs font-semibold cursor-pointer">7</button>
+            <button type="button" data-pd="10" class="pd-btn py-1 rounded-full text-xs font-semibold cursor-pointer">10</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">Tiempo</p>
+          <select id="pack-temp" class="w-full h-8 px-3 rounded-full ios-fill text-xs font-medium text-[var(--foreground)] focus:outline-none">
+            <option value="cold">Frío</option><option value="cool">Fresco</option><option value="mild">Templado</option><option value="hot">Calor</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-po="all" class="po-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Mixto</button>
+          <button type="button" data-po="casual" class="po-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Casual</button>
+          <button type="button" data-po="smart" class="po-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Trabajo</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-medium">Lluvia</span>
+          <label class="ios-switch"><input id="pack-rain" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+        </div>
+      </div>
+      <div id="pack-result" class="space-y-3 pt-2 border-t ios-sep"></div>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-[110] max-w-[92vw]">
     <div class="flex items-center gap-3 px-4 py-2.5 rounded-full surface-glass-card border ios-sep shadow-lg text-xs font-medium">
@@ -675,8 +770,8 @@
 
     const DB_NAME = 'HiloAppDB';
     const DB_STORE = 'state';
-    const STATE_KEY = 'hilo_v8_state';
-    const LEGACY_KEYS = ['hilo_v7_state', 'hilo_v6_state', 'hilo_v5_state', 'hilo_v4_state', 'hilo_v3_state', 'hilo_v2_state', 'armario_v1_state'];
+    const STATE_KEY = 'hilo_v9_state';
+    const LEGACY_KEYS = ['hilo_v8_state', 'hilo_v7_state', 'hilo_v6_state', 'hilo_v5_state', 'hilo_v4_state', 'hilo_v3_state', 'hilo_v2_state', 'armario_v1_state'];
 
     const HiloDB = {
       db: null,
@@ -1011,13 +1106,15 @@
         rejected: [],
         blockedPairs: [],
         likedPairs: {},
-        prefs: { strictColor: true, layerMode: TEMP_MAP[t].layer, activeStyle: 'all', season: s, temp: t, rain: false }
+        features: { daily: true, multiplier: true, packing: true, cpw: true },
+        prefs: { strictColor: true, layerMode: TEMP_MAP[t].layer, activeStyle: 'all', season: s, temp: t, rain: false },
+        dailyPick: null
       };
     }
 
     function normalizeItem(it) {
       const sm = SHAPE_MAP[it.shape] || { warmth: 2, seasons: ['spring','summer','autumn','winter'], rainOk: false };
-      return { ...it, seasons: Array.isArray(it.seasons) && it.seasons.length ? it.seasons : sm.seasons, warmth: it.warmth || sm.warmth, rainOk: typeof it.rainOk === 'boolean' ? it.rainOk : sm.rainOk };
+      return { ...it, seasons: Array.isArray(it.seasons) && it.seasons.length ? it.seasons : sm.seasons, warmth: it.warmth || sm.warmth, rainOk: typeof it.rainOk === 'boolean' ? it.rainOk : sm.rainOk, wearCount: Number(it.wearCount || 0), lastWorn: it.lastWorn || null, price: (it.price !== undefined && it.price !== null && it.price !== '') ? Number(it.price) : null };
     }
 
     function normalizeState(p) {
@@ -1041,7 +1138,9 @@
         rejected: Array.isArray(p.rejected) ? p.rejected : [],
         blockedPairs: Array.isArray(p.blockedPairs) ? p.blockedPairs : [],
         likedPairs: p.likedPairs && typeof p.likedPairs === 'object' ? p.likedPairs : {},
-        prefs: { strictColor: p.prefs?.strictColor !== false, layerMode: p.prefs?.layerMode || TEMP_MAP[t].layer, activeStyle: p.prefs?.activeStyle || 'all', season: s, temp: t, rain: Boolean(p.prefs?.rain) }
+        features: { daily: p.features?.daily !== false, multiplier: p.features?.multiplier !== false, packing: p.features?.packing !== false, cpw: p.features?.cpw !== false },
+        prefs: { strictColor: p.prefs?.strictColor !== false, layerMode: p.prefs?.layerMode || TEMP_MAP[t].layer, activeStyle: p.prefs?.activeStyle || 'all', season: s, temp: t, rain: Boolean(p.prefs?.rain) },
+        dailyPick: p.dailyPick || null
       };
     }
 
@@ -1050,7 +1149,7 @@
     let lockedIds = { top: null, bottom: null, shoes: null, outer: null };
     let currentOutfit = null, discoverHistory = [];
     let recentKeys = [], recentTopIds = [], recentBottomIds = [], recentShoeIds = [], recentRules = [];
-    let editingRawImage = null, editingPhotoDataUrl = null, editingFitMode = 'auto', editingCleanBg = true;
+    let editingRawImage = null, editingPhotoDataUrl = null, editingFitMode = 'auto', editingCleanBg = false, editingRotation = 0, editingFilename = '';
     let editingColorId = 'blanco', editingShapeId = 'tshirt', nameWasAuto = true;
     let folderEditingCover = null, newFolderColor = FOLDER_COLORS[0], draggedOutfitKey = null, toastTimer = null;
 
@@ -1298,71 +1397,630 @@
       });
     }
 
-    function analyzePhotoBackground(img) {
-      const sz=96, c=document.createElement('canvas'); c.width=sz; c.height=sz;
-      const ctx=c.getContext('2d'); ctx.drawImage(img,0,0,sz,sz);
-      const data=ctx.getImageData(0,0,sz,sz).data, border=[];
-      for (let y=0;y<sz;y++) for (let x=0;x<sz;x++) if (x<6||x>=sz-6||y<6||y>=sz-6) { const i=(y*sz+x)*4; if (data[i+3]>200) border.push([data[i],data[i+1],data[i+2]]); }
-      if (!border.length) return { bg:{r:245,g:244,b:240}, bbox:{x:0,y:0,w:1,h:1}, thr:42, fgPixels:[] };
-      const mid=Math.floor(border.length/2);
-      const bg={ r:border.map(p=>p[0]).sort((a,b)=>a-b)[mid], g:border.map(p=>p[1]).sort((a,b)=>a-b)[mid], b:border.map(p=>p[2]).sort((a,b)=>a-b)[mid] };
-      const spread=border.reduce((acc,p)=>acc+colorDist({r:p[0],g:p[1],b:p[2]},bg),0)/border.length;
-      const thr=Math.max(30,Math.min(72,spread*2.2+24));
-      const xs=[], ys=[], fgPixels=[];
-      for (let y=3;y<sz-3;y++) for (let x=3;x<sz-3;x++) { const i=(y*sz+x)*4; if (data[i+3]<180) continue; const px={r:data[i],g:data[i+1],b:data[i+2]}; if (colorDist(px,bg)>thr) { xs.push(x); ys.push(y); if (fgPixels.length<2500) fgPixels.push([px.r,px.g,px.b]); } }
-      let bbox={x:0,y:0,w:1,h:1};
-      if (xs.length>sz*sz*0.04) {
-        xs.sort((a,b)=>a-b); ys.sort((a,b)=>a-b);
-        const lo=Math.floor(xs.length*0.02), hi=Math.floor(xs.length*0.98);
-        const minX=xs[lo]/sz, maxX=xs[hi]/sz, minY=ys[lo]/sz, maxY=ys[hi]/sz;
-        const px=Math.max(0.05,(maxX-minX)*0.1), py=Math.max(0.05,(maxY-minY)*0.1);
-        const bx=Math.max(0,minX-px), by=Math.max(0,minY-py);
-        bbox={x:bx,y:by,w:Math.max(0.2,Math.min(1,maxX+px)-bx),h:Math.max(0.2,Math.min(1,maxY+py)-by)};
+    // ---------- PRO PHOTO ENGINE V2 (ZERO AI, ZERO WHITE VEIL, LAB COLOR, ORIENTATION, GARMENT DETECT) ----------
+    function rgbToLab(r, g, b) {
+      let lr = r / 255, lg = g / 255, lb = b / 255;
+      lr = lr > 0.04045 ? Math.pow((lr + 0.055) / 1.055, 2.4) : lr / 12.92;
+      lg = lg > 0.04045 ? Math.pow((lg + 0.055) / 1.055, 2.4) : lg / 12.92;
+      lb = lb > 0.04045 ? Math.pow((lb + 0.055) / 1.055, 2.4) : lb / 12.92;
+      let x = (lr * 0.4124564 + lg * 0.3575761 + lb * 0.1804375) / 0.95047;
+      let y = (lr * 0.2126729 + lg * 0.7151522 + lb * 0.0721750);
+      let z = (lr * 0.0193339 + lg * 0.1191920 + lb * 0.9503041) / 1.08883;
+      const f = t => t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + 16 / 116;
+      const fx = f(x), fy = f(y), fz = f(z);
+      return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+    }
+    function deltaELab(p, q) {
+      const dL = p.L - q.L, da = p.a - q.a, db = p.b - q.b;
+      return Math.sqrt(dL * dL + da * da + db * db);
+    }
+    const PALETTE_LAB = PALETTE.map(p => {
+      const rgb = hexToRgb(p.hex), lab = rgbToLab(rgb.r, rgb.g, rgb.b);
+      return { ...p, rgb, lab, C: Math.hypot(lab.a, lab.b), hue: (Math.atan2(lab.b, lab.a) * 180 / Math.PI + 360) % 360 };
+    });
+
+    function classifyLabToPalette(lab) {
+      const L = lab.L, a = lab.a, b = lab.b;
+      const C = Math.hypot(a, b);
+      const hue = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
+
+      // Real phone-photo neutrals (desaturated under indoor lighting)
+      if (C < 8.5 || (C < 11.5 && L < 30)) {
+        if (L < 29) return 'negro';
+        if (L < 55) return 'gris_osc';
+        if (L < 79) return 'gris_claro';
+        return 'blanco';
       }
-      return { bg, bbox, thr, fgPixels };
+      // Slightly warm bright whites / creams
+      if (L >= 82 && C < 22 && hue >= 45 && hue <= 108) return 'crema';
+      if (L >= 86 && C < 16) return 'blanco';
+      // Navy jeans / jackets look very dark & muted blue in indoor photos
+      if (L < 38 && b < -4.5 && hue >= 225 && hue <= 315 && C >= 6.5) return 'marino';
+      // Clear blue separation (denim vs cobalt vs sky vs navy; keep lavender/purple out via a < 7 / hue <= 292)
+      if (b < -6 && hue >= 218 && hue <= 292 && a < 10) {
+        if (L >= 62 && C < 38) return 'celeste';
+        if (L >= 30 && L < 66 && C >= 34) return 'azul_int';
+        if (L >= 29 && L < 64) return 'denim';
+        return 'marino';
+      }
+      // Weighted perceptual Lab match (softer L* weight tolerates indoor exposure)
+      let best = PALETTE_LAB[0], bd = Infinity;
+      for (const p of PALETTE_LAB) {
+        const dL = (L - p.lab.L) * 0.62;
+        const da = (a - p.lab.a) * 1.15;
+        const db = (b - p.lab.b) * 1.15;
+        let d = Math.sqrt(dL * dL + da * da + db * db);
+        // Penalize jumping across neutral <-> chromatic boundary
+        if (p.id === 'blanco' && L < 75) d += 14;
+        if (p.id === 'negro' && L > 38) d += 18;
+        if (d < bd) { bd = d; best = p; }
+      }
+      return best.id;
     }
 
-    function extractDominantColors(pixels) {
-      if (!pixels.length) return [];
-      let cen=[pixels[Math.floor(pixels.length*0.2)],pixels[Math.floor(pixels.length*0.5)],pixels[Math.floor(pixels.length*0.8)]].map(c=>[...c]), cnt=[0,0,0];
-      for (let it=0;it<8;it++) {
-        const s=[[0,0,0],[0,0,0],[0,0,0]]; cnt=[0,0,0];
-        for (const p of pixels) {
-          let b=0, bd=Infinity; for (let k=0;k<3;k++) { const d=(p[0]-cen[k][0])**2+(p[1]-cen[k][1])**2+(p[2]-cen[k][2])**2; if (d<bd){bd=d;b=k;} }
-          s[b][0]+=p[0]; s[b][1]+=p[1]; s[b][2]+=p[2]; cnt[b]++;
-        }
-        for (let k=0;k<3;k++) if (cnt[k]) cen[k]=[s[k][0]/cnt[k],s[k][1]/cnt[k],s[k][2]/cnt[k]];
+    async function decodePhotoFile(file) {
+      let srcObj = null;
+      if (typeof createImageBitmap === 'function') {
+        try {
+          srcObj = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        } catch { srcObj = null; }
       }
-      const seen=new Set();
-      return cen.map((c,i)=>({rgb:{r:c[0],g:c[1],b:c[2]},count:cnt[i]})).filter(x=>x.count>0).sort((a,b)=>b.count-a.count).reduce((acc,x)=>{
-        const id=nearestPaletteId(x.rgb); if (!seen.has(id)) { seen.add(id); acc.push({hex:rgbToHex(x.rgb.r,x.rgb.g,x.rgb.b),paletteId:id,name:COLOR_MAP[id].name}); } return acc;
-      },[]);
+      if (!srcObj) {
+        srcObj = await new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onerror = rej;
+          r.onload = () => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = rej;
+            im.src = r.result;
+          };
+          r.readAsDataURL(file);
+        });
+      }
+      const sw = srcObj.naturalWidth || srcObj.width;
+      const sh = srcObj.naturalHeight || srcObj.height;
+      const MAX = 1100;
+      const scale = Math.min(1, MAX / Math.max(sw, sh));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(sw * scale));
+      c.height = Math.max(1, Math.round(sh * scale));
+      c.getContext('2d').drawImage(srcObj, 0, 0, c.width, c.height);
+      if (typeof srcObj.close === 'function') { try { srcObj.close(); } catch {} }
+      return c;
     }
 
-    function renderStudioPhoto(img, fitMode='auto', cleanBg=true) {
-      const OUT=560, c=document.createElement('canvas'); c.width=OUT; c.height=OUT;
-      const ctx=c.getContext('2d'), a=analyzePhotoBackground(img);
-      ctx.fillStyle = cleanBg ? '#F5F4F0' : rgbToHex(a.bg.r,a.bg.g,a.bg.b); ctx.fillRect(0,0,OUT,OUT);
-      const iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
-      if (fitMode==='cover') { const s=Math.max(OUT/iw,OUT/ih); ctx.drawImage(img,(OUT-iw*s)/2,(OUT-ih*s)/2,iw*s,ih*s); }
-      else if (fitMode==='contain') { const pad=OUT*0.04, s=Math.min((OUT-pad*2)/iw,(OUT-pad*2)/ih); ctx.drawImage(img,(OUT-iw*s)/2,(OUT-ih*s)/2,iw*s,ih*s); }
-      else { const sx=a.bbox.x*iw, sy=a.bbox.y*ih, sw=a.bbox.w*iw, sh=a.bbox.h*ih, pad=OUT*0.07, s=Math.min((OUT-pad*2)/sw,(OUT-pad*2)/sh); ctx.drawImage(img,sx,sy,sw,sh,(OUT-sw*s)/2,(OUT-sh*s)/2,sw*s,sh*s); }
-      if (cleanBg) {
-        const id=ctx.getImageData(0,0,OUT,OUT), d=id.data, thr=a.thr||42, soft=thr*1.38, tgt={r:245,g:244,b:240};
-        for (let i=0;i<d.length;i+=4) {
-          const dist=colorDist({r:d[i],g:d[i+1],b:d[i+2]},a.bg);
-          if (dist<thr) { d[i]=tgt.r; d[i+1]=tgt.g; d[i+2]=tgt.b; }
-          else if (dist<soft) { const t=(dist-thr)/(soft-thr); d[i]=Math.round(tgt.r*(1-t)+d[i]*t); d[i+1]=Math.round(tgt.g*(1-t)+d[i+1]*t); d[i+2]=Math.round(tgt.b*(1-t)+d[i+2]*t); }
+    function getRotatedCanvas(srcCanvas, deg) {
+      const norm = ((deg % 360) + 360) % 360;
+      if (norm === 0) return srcCanvas;
+      const c = document.createElement('canvas');
+      const swap = norm === 90 || norm === 270;
+      c.width = swap ? srcCanvas.height : srcCanvas.width;
+      c.height = swap ? srcCanvas.width : srcCanvas.height;
+      const ctx = c.getContext('2d');
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate((norm * Math.PI) / 180);
+      ctx.drawImage(srcCanvas, -srcCanvas.width / 2, -srcCanvas.height / 2);
+      return c;
+    }
+
+    function floodFillBackgroundMask(data, w, h, bgLab, thrBg, edgeThr) {
+      const n = w * h;
+      const labs = new Array(n);
+      for (let i = 0; i < n; i++) {
+        const j = i * 4;
+        labs[i] = rgbToLab(data[j], data[j + 1], data[j + 2]);
+      }
+      const isBg = new Uint8Array(n);
+      const q = new Int32Array(n);
+      let head = 0, tail = 0;
+      const trySeed = idx => {
+        if (isBg[idx]) return;
+        const a = data[idx * 4 + 3];
+        if (a < 180 || deltaELab(labs[idx], bgLab) <= thrBg) {
+          isBg[idx] = 1; q[tail++] = idx;
         }
-        ctx.putImageData(id,0,0);
+      };
+      for (let x = 0; x < w; x++) { trySeed(x); trySeed((h - 1) * w + x); }
+      for (let y = 1; y < h - 1; y++) { trySeed(y * w); trySeed(y * w + (w - 1)); }
+      while (head < tail) {
+        const idx = q[head++], x = idx % w, y = (idx / w) | 0;
+        const curLab = labs[idx];
+        const neighbors = [];
+        if (x > 0) neighbors.push(idx - 1);
+        if (x < w - 1) neighbors.push(idx + 1);
+        if (y > 0) neighbors.push(idx - w);
+        if (y < h - 1) neighbors.push(idx + w);
+        for (let k = 0; k < neighbors.length; k++) {
+          const nb = neighbors[k];
+          if (isBg[nb]) continue;
+          const a = data[nb * 4 + 3];
+          if (a < 180) { isBg[nb] = 1; q[tail++] = nb; continue; }
+          if (deltaELab(labs[nb], bgLab) <= thrBg && deltaELab(labs[nb], curLab) <= edgeThr) {
+            isBg[nb] = 1; q[tail++] = nb;
+          }
+        }
       }
-      let detected=extractDominantColors(a.fgPixels);
-      if (!detected.length) {
-        const c2=document.createElement('canvas'); c2.width=48; c2.height=48; const x2=c2.getContext('2d'); x2.drawImage(img,0,0,48,48);
-        const dd=x2.getImageData(10,10,28,28).data, px=[]; for (let i=0;i<dd.length;i+=8) px.push([dd[i],dd[i+1],dd[i+2]]);
-        detected=extractDominantColors(px);
+      return { isBg, labs };
+    }
+
+    function analyzePhoto(srcCanvas) {
+      const MAX = 112;
+      const iw = srcCanvas.width, ih = srcCanvas.height;
+      const sc = MAX / Math.max(iw, ih);
+      const w = Math.max(24, Math.round(iw * sc));
+      const h = Math.max(24, Math.round(ih * sc));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.drawImage(srcCanvas, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+
+      // Sample 4px border frame
+      const borderRgb = [], borderLab = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (x < 4 || x >= w - 4 || y < 4 || y >= h - 4) {
+          const j = (y * w + x) * 4;
+          if (data[j + 3] > 200) {
+            const r = data[j], g = data[j + 1], b = data[j + 2];
+            borderRgb.push([r, g, b]);
+            borderLab.push(rgbToLab(r, g, b));
+          }
+        }
       }
-      return { dataUrl:c.toDataURL('image/jpeg',0.8), detected };
+      if (!borderRgb.length) {
+        return { w, h, data, bg: { r: 245, g: 244, b: 240 }, bgLab: rgbToLab(245,244,240), bgCleanable: false, thrBg: 16, edgeThr: 11, fgMask: null, bbox: { x: 0, y: 0, w: 1, h: 1 }, fgArea: 1, wbShift: { a: 0, b: 0 } };
+      }
+      const med = arr => { const s = arr.slice().sort((x, y) => x - y); return s[(s.length / 2) | 0]; };
+      const bg = { r: med(borderRgb.map(p => p[0])), g: med(borderRgb.map(p => p[1])), b: med(borderRgb.map(p => p[2])) };
+      const bgLab = { L: med(borderLab.map(p => p.L)), a: med(borderLab.map(p => p.a)), b: med(borderLab.map(p => p.b)) };
+      const dists = borderLab.map(p => deltaELab(p, bgLab));
+      const inliers = dists.filter(d => d <= 17).length / dists.length;
+      const spread = med(dists);
+      const thrBg = Math.max(11, Math.min(25, spread * 2.1 + 10));
+      const edgeThr = Math.max(9, Math.min(16, thrBg * 0.65));
+
+      // White-balance reference ONLY for classifying colors (never modifies photo)
+      const borderC = Math.hypot(bgLab.a, bgLab.b);
+      const wbShift = (inliers >= 0.55 && bgLab.L > 60 && borderC < 22)
+        ? { a: Math.max(-9, Math.min(9, bgLab.a * 0.45)), b: Math.max(-9, Math.min(9, bgLab.b * 0.45)) }
+        : { a: 0, b: 0 };
+
+      let fgMask = new Uint8Array(w * h);
+      let bgCleanable = false;
+      let bbox = { x: 0, y: 0, w: 1, h: 1 };
+      let fgArea = 1;
+
+      if (inliers >= 0.62) {
+        const { isBg } = floodFillBackgroundMask(data, w, h, bgLab, thrBg, edgeThr);
+        // Remove 1px isolated speckles in foreground
+        let fgCount = 0;
+        let minX = w, maxX = 0, minY = h, maxY = 0;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const idx = y * w + x;
+          if (!isBg[idx]) {
+            let nbFg = 0;
+            if (x > 0 && !isBg[idx - 1]) nbFg++;
+            if (x < w - 1 && !isBg[idx + 1]) nbFg++;
+            if (y > 0 && !isBg[idx - w]) nbFg++;
+            if (y < h - 1 && !isBg[idx + w]) nbFg++;
+            if (nbFg >= 2) {
+              fgMask[idx] = 1; fgCount++;
+              if (x < minX) minX = x; if (x > maxX) maxX = x;
+              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+          }
+        }
+        fgArea = fgCount / (w * h);
+        // Valid garment mask only if object occupies sensible portion of frame
+        if (fgArea >= 0.05 && fgArea <= 0.88 && maxX > minX && maxY > minY) {
+          bgCleanable = true;
+          const bw = (maxX - minX + 1) / w, bh = (maxY - minY + 1) / h;
+          const px = Math.max(0.04, bw * 0.09), py = Math.max(0.04, bh * 0.09);
+          const bx = Math.max(0, minX / w - px), by = Math.max(0, minY / h - py);
+          bbox = {
+            x: bx, y: by,
+            w: Math.max(0.2, Math.min(1, (maxX + 1) / w + px) - bx),
+            h: Math.max(0.2, Math.min(1, (maxY + 1) / h + py) - by)
+          };
+        } else {
+          fgMask = null;
+        }
+      }
+      return { w, h, data, bg, bgLab, bgCleanable, thrBg, edgeThr, fgMask, bbox, fgArea, wbShift };
+    }
+
+    function extractDominantColorsLab(a) {
+      const { w, h, data, fgMask, bgCleanable, wbShift, bgLab } = a;
+      const samples = [];
+      const cx = w / 2, cy = h / 2;
+      if (bgCleanable && fgMask) {
+        // Erode mask by 2px so edge background bleed contributes 0%
+        for (let y = 2; y < h - 2; y++) for (let x = 2; x < w - 2; x++) {
+          const idx = y * w + x;
+          if (!fgMask[idx]) continue;
+          if (!fgMask[idx - 1] || !fgMask[idx + 1] || !fgMask[idx - w] || !fgMask[idx + w]) continue;
+          if (!fgMask[idx - 2] || !fgMask[idx + 2] || !fgMask[idx - 2 * w] || !fgMask[idx + 2 * w]) continue;
+          const j = idx * 4;
+          const r = data[j], g = data[j + 1], b = data[j + 2];
+          const lab = rgbToLab(r, g, b);
+          samples.push({ r, g, b, L: lab.L, a: lab.a - wbShift.a, bC: lab.b - wbShift.b });
+        }
+      }
+      // Fallback: tight central ellipse excluding border-like background pixels
+      if (samples.length < 40) {
+        samples.length = 0;
+        const rx = w * 0.28, ry = h * 0.28;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const nx = (x - cx) / rx, ny = (y - cy) / ry;
+          if (nx * nx + ny * ny > 1) continue;
+          const j = (y * w + x) * 4;
+          if (data[j + 3] < 200) continue;
+          const r = data[j], g = data[j + 1], b = data[j + 2];
+          const lab = rgbToLab(r, g, b);
+          if (deltaELab(lab, bgLab) < 7 && nx * nx + ny * ny > 0.45) continue;
+          samples.push({ r, g, b, L: lab.L, a: lab.a - wbShift.a, bC: lab.b - wbShift.b });
+        }
+      }
+      if (!samples.length) return [];
+
+      // Filter extreme specular glare / deep crease outliers only if range is wide
+      const sortedL = samples.map(s => s.L).sort((x, y) => x - y);
+      const p05 = sortedL[Math.floor(sortedL.length * 0.04)], p95 = sortedL[Math.floor(sortedL.length * 0.96)];
+      const filtered = (p95 - p05 > 35) ? samples.filter(s => s.L >= p05 && s.L <= p95) : samples;
+      const pool = filtered.length >= 25 ? filtered : samples;
+
+      // Subsample cleanly to <= 1200 points for fast k-means++
+      const step = Math.max(1, Math.floor(pool.length / 1200));
+      const pts = [];
+      for (let i = 0; i < pool.length; i += step) pts.push(pool[i]);
+
+      const K = Math.min(4, pts.length);
+      // Deterministic k-means++ seeding (spreads clusters across real garment colors)
+      const cen = [[pts[pts.length >> 1].L, pts[pts.length >> 1].a, pts[pts.length >> 1].bC]];
+      while (cen.length < K) {
+        let bestP = pts[0], bestD = -1;
+        for (const p of pts) {
+          let md = Infinity;
+          for (const c of cen) {
+            const d = (p.L - c[0]) ** 2 + (p.a - c[1]) ** 2 + (p.bC - c[2]) ** 2;
+            if (d < md) md = d;
+          }
+          if (md > bestD) { bestD = md; bestP = p; }
+        }
+        cen.push([bestP.L, bestP.a, bestP.bC]);
+      }
+
+      const rgbSum = Array.from({ length: K }, () => [0, 0, 0]);
+      let cnt = new Array(K).fill(0);
+      for (let it = 0; it < 10; it++) {
+        const s = Array.from({ length: K }, () => [0, 0, 0]);
+        for (let k = 0; k < K; k++) { rgbSum[k] = [0, 0, 0]; cnt[k] = 0; }
+        for (const p of pts) {
+          let b = 0, bd = Infinity;
+          for (let k = 0; k < K; k++) {
+            const d = (p.L - cen[k][0]) ** 2 + (p.a - cen[k][1]) ** 2 + (p.bC - cen[k][2]) ** 2;
+            if (d < bd) { bd = d; b = k; }
+          }
+          s[b][0] += p.L; s[b][1] += p.a; s[b][2] += p.bC;
+          rgbSum[b][0] += p.r; rgbSum[b][1] += p.g; rgbSum[b][2] += p.b;
+          cnt[b]++;
+        }
+        for (let k = 0; k < K; k++) if (cnt[k]) cen[k] = [s[k][0] / cnt[k], s[k][1] / cnt[k], s[k][2] / cnt[k]];
+      }
+
+      const total = cnt.reduce((acc, v) => acc + v, 0) || 1;
+      const merged = new Map();
+      for (let k = 0; k < K; k++) {
+        if (!cnt[k]) continue;
+        const pct = Math.round((cnt[k] / total) * 100);
+        if (pct < 4) continue;
+        const pid = classifyLabToPalette({ L: cen[k][0], a: cen[k][1], b: cen[k][2] });
+        const hex = rgbToHex(rgbSum[k][0] / cnt[k], rgbSum[k][1] / cnt[k], rgbSum[k][2] / cnt[k]);
+        const prev = merged.get(pid);
+        if (!prev) merged.set(pid, { paletteId: pid, name: COLOR_MAP[pid].name, hex, pct, weight: cnt[k] });
+        else { prev.pct += pct; if (cnt[k] > prev.weight) { prev.hex = hex; prev.weight = cnt[k]; } }
+      }
+      return [...merged.values()].sort((x, y) => y.pct - x.pct).slice(0, 3);
+    }
+
+    function extractMaskGeometry(a) {
+      if (!a.bgCleanable || !a.fgMask) return null;
+      const { w, h, fgMask, data } = a;
+      let minX = w, maxX = 0, minY = h, maxY = 0, area = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (fgMask[y * w + x]) {
+          area++;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      if (bw < 10 || bh < 10) return null;
+
+      // Normalized 48x48 mask inside tight garment bbox
+      const G = 48, g = new Uint8Array(G * G);
+      let upperL = 0, upperN = 0, lowerL = 0, lowerN = 0, texSum = 0, texN = 0;
+      for (let gy = 0; gy < G; gy++) {
+        const sy = Math.min(maxY, minY + Math.floor((gy + 0.5) * bh / G));
+        for (let gx = 0; gx < G; gx++) {
+          const sx = Math.min(maxX, minX + Math.floor((gx + 0.5) * bw / G));
+          const idx = sy * w + sx;
+          if (fgMask[idx]) {
+            g[gy * G + gx] = 1;
+            const j = idx * 4;
+            const lum = 0.299 * data[j] + 0.587 * data[j + 1] + 0.114 * data[j + 2];
+            if (gy < G * 0.45) { upperL += lum; upperN++; }
+            else if (gy > G * 0.72) { lowerL += lum; lowerN++; }
+            if (gx > 0 && gx < G - 1 && fgMask[idx - 1] && fgMask[idx + 1]) {
+              const jl = (idx - 1) * 4, jr = (idx + 1) * 4;
+              const l1 = 0.299 * data[jl] + 0.587 * data[jl + 1] + 0.114 * data[jl + 2];
+              const l2 = 0.299 * data[jr] + 0.587 * data[jr + 1] + 0.114 * data[jr + 2];
+              texSum += Math.abs(l2 - l1); texN++;
+            }
+          }
+        }
+      }
+
+      // Left-Right vs Top-Bottom bilateral symmetry
+      let lrMatch = 0, lrTot = 0, tbMatch = 0, tbTot = 0;
+      for (let y = 0; y < G; y++) for (let x = 0; x < G / 2; x++) {
+        const a1 = g[y * G + x], a2 = g[y * G + (G - 1 - x)];
+        if (a1 || a2) { lrTot++; if (a1 === a2) lrMatch++; }
+      }
+      for (let y = 0; y < G / 2; y++) for (let x = 0; x < G; x++) {
+        const a1 = g[y * G + x], a2 = g[(G - 1 - y) * G + x];
+        if (a1 || a2) { tbTot++; if (a1 === a2) tbMatch++; }
+      }
+      const symLR = lrTot ? lrMatch / lrTot : 0;
+      const symTB = tbTot ? tbMatch / tbTot : 0;
+
+      // 10 horizontal bands: width & inner center gap (leg bifurcation!)
+      const widthB = [], gapB = [];
+      let lowerSplitRows = 0, lowerTotRows = 0, upperSplitRows = 0, upperTotRows = 0;
+      for (let b = 0; b < 10; b++) {
+        const y0 = Math.floor(b * G / 10), y1 = Math.floor((b + 1) * G / 10);
+        let ws = 0, gs = 0, rc = 0;
+        for (let y = y0; y < y1; y++) {
+          let lx = -1, rx = -1;
+          for (let x = 0; x < G; x++) if (g[y * G + x]) { if (lx < 0) lx = x; rx = x; }
+          if (rx > lx) {
+            const span = rx - lx + 1;
+            let empty = 0;
+            for (let x = lx + 1; x < rx; x++) if (!g[y * G + x]) empty++;
+            const gapRatio = empty / G;
+            ws += span / G; gs += gapRatio; rc++;
+            if (b >= 5 && b <= 8) { lowerTotRows++; if (gapRatio >= 0.065) lowerSplitRows++; }
+            if (b >= 1 && b <= 4) { upperTotRows++; if (gapRatio >= 0.065) upperSplitRows++; }
+          }
+        }
+        widthB.push(rc ? ws / rc : 0);
+        gapB.push(rc ? gs / rc : 0);
+      }
+
+      return {
+        aspect: bw / bh,
+        fill: area / (bw * bh),
+        symLR, symTB,
+        widthB, gapB,
+        lowerSplitRatio: lowerTotRows ? lowerSplitRows / lowerTotRows : 0,
+        upperSplitRatio: upperTotRows ? upperSplitRows / upperTotRows : 0,
+        shoulderW: (widthB[1] + widthB[2]) / 2,
+        midW: (widthB[4] + widthB[5]) / 2,
+        lowW: (widthB[7] + widthB[8]) / 2,
+        waistW: (widthB[0] + widthB[1]) / 2,
+        sleeveFlare: Math.max(widthB[1], widthB[2], widthB[3]) - (widthB[4] + widthB[5]) / 2,
+        soleDiff: (lowerN && upperN) ? (lowerL / lowerN) - (upperL / upperN) : 0,
+        textureVar: texN ? texSum / texN : 0
+      };
+    }
+
+    function suggestGarmentRotation(srcCanvas) {
+      const a = analyzePhoto(srcCanvas);
+      const geo = extractMaskGeometry(a);
+      if (!geo) return 0;
+      // Garment lying sideways: much wider than tall, strong top-bottom symmetry (not a shoe profile)
+      if (geo.aspect > 1.48 && geo.symTB > 0.68 && (geo.symTB - geo.symLR) > 0.09) {
+        return 90;
+      }
+      // Upside-down pants/shorts: leg split dominates top half far more than bottom half
+      if (geo.aspect < 1.15 && geo.upperSplitRatio > 0.60 && (geo.upperSplitRatio - geo.lowerSplitRatio) > 0.35) {
+        return 180;
+      }
+      return 0;
+    }
+
+    const FILENAME_HINTS = [
+      [/\b(vaquer[oa]s?|jeans?|denim\s*pant)\b/i, 'bottom', 'jeans'],
+      [/\b(cargo)\b/i, 'bottom', 'cargo'],
+      [/\b(chino)\b/i, 'bottom', 'chino'],
+      [/\b(jogger|chandal|sudader.*pant)\b/i, 'bottom', 'joggers'],
+      [/\b(cort[oa]|shorts?|bermuda)\b/i, 'bottom', 'shorts'],
+      [/\b(falda|skirt)\b/i, 'bottom', 'skirt'],
+      [/\b(vestir|trousers?|slacks|pinzas)\b/i, 'bottom', 'trousers'],
+      [/\b(hoodie|capucha)\b/i, 'top', 'hoodie'],
+      [/\b(sudadera|sweatshirt|crewneck)\b/i, 'top', 'sweatshirt'],
+      [/\b(jersey|sweater|knit|punto)\b/i, 'top', 'sweater'],
+      [/\b(cuello\s*alto|turtleneck)\b/i, 'top', 'turtleneck'],
+      [/\b(cardigan|rebeca)\b/i, 'top', 'cardigan'],
+      [/\b(polo)\b/i, 'top', 'polo'],
+      [/\b(tirantes?|tank)\b/i, 'top', 'tank'],
+      [/\b(camisa|oxford|shirt)\b/i, 'top', 'shirt'],
+      [/\b(camiseta|t-?shirt|tee)\b/i, 'top', 'tshirt'],
+      [/\b(plumifer[oa]|puffer|acolchad[oa]|plumas)\b/i, 'outer', 'puffer'],
+      [/\b(gabardina|trench)\b/i, 'outer', 'trench'],
+      [/\b(abrigo|coat|overcoat)\b/i, 'outer', 'coat'],
+      [/\b(americana|blazer)\b/i, 'outer', 'blazer'],
+      [/\b(bomber)\b/i, 'outer', 'bomber'],
+      [/\b(sobrecamisa|overshirt)\b/i, 'outer', 'overshirt'],
+      [/\b(cazadora|chaqueta|jacket)\b/i, 'outer', 'denim_jacket'],
+      [/\b(zapatillas?|sneakers?|bambas?|tenis|jordan|dunk|samba|gazelle|air\s*force|af1|nb\s?\d|new\s*balance|nike|adidas|asics)\b/i, 'shoes', 'sneakers'],
+      [/\b(deportiv[oa]s?|runner|running)\b/i, 'shoes', 'runner'],
+      [/\b(mocasin(es)?|loafer)\b/i, 'shoes', 'loafer'],
+      [/\b(chelsea|botin(es)?)\b/i, 'shoes', 'boot'],
+      [/\b(botas?|boot|timberland|martens)\b/i, 'shoes', 'hiking'],
+      [/\b(sandalias?|sandal|chanclas?)\b/i, 'shoes', 'sandal'],
+      [/\b(zapatos?|derby|oxford\s*shoe)\b/i, 'shoes', 'derby']
+    ];
+
+    function detectGarmentFromAnalysis(a, primaryColorId, filename = '') {
+      const scores = {};
+      const bump = (cat, shape, pts) => {
+        const k = `${cat}:${shape}`;
+        scores[k] = (scores[k] || 0) + pts;
+      };
+
+      // 1) Non-generic filename hint
+      const base = (filename || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+      const generic = /^(img|dsc|pxl|photo|image|whatsapp|screenshot|captura|descarga|download|\d[\d\s]*)/i.test(base.trim());
+      if (base && !generic) {
+        for (const [re, cat, sh] of FILENAME_HINTS) {
+          if (re.test(base)) bump(cat, sh, 90);
+        }
+      }
+
+      // 2) Silhouette geometry + color/material cues
+      const geo = extractMaskGeometry(a);
+      const col = primaryColorId || 'negro';
+      if (geo) {
+        const isPantsShape = geo.lowerSplitRatio >= 0.34 && geo.aspect < 1.15;
+        const isShoeShape = (geo.aspect >= 1.28 && geo.lowerSplitRatio < 0.25 && geo.sleeveFlare < 0.14) ||
+                            (geo.lowW > geo.waistW * 1.28 && geo.symLR < 0.72 && geo.lowerSplitRatio < 0.22);
+        const isSkirtShape = geo.lowerSplitRatio < 0.14 && geo.lowW > geo.waistW * 1.06 && geo.aspect >= 0.62 && geo.aspect <= 1.25 && geo.sleeveFlare < 0.08;
+        const isTopShape = !isPantsShape && !isShoeShape && !isSkirtShape;
+
+        if (isPantsShape) {
+          if (geo.aspect >= 0.80) bump('bottom', 'shorts', 52);
+          if (col === 'denim' || col === 'azul_int' || col === 'celeste') bump('bottom', 'jeans', 55);
+          else if (col === 'oliva' || col === 'taupe') bump('bottom', 'cargo', 48);
+          else if (col === 'beige' || col === 'camel' || col === 'marino' || col === 'crema') bump('bottom', 'chino', 44);
+          else bump('bottom', 'trousers', 40);
+          if (geo.widthB[9] && geo.widthB[5] && geo.widthB[9] < geo.widthB[5] * 0.74) bump('bottom', 'joggers', 28);
+          bump('bottom', 'jeans', 22);
+          bump('bottom', 'chino', 18);
+          bump('bottom', 'cargo', 15);
+        }
+        if (isShoeShape) {
+          if (geo.fill < 0.44) bump('shoes', 'sandal', 44);
+          if (geo.aspect < 1.22) { bump('shoes', 'boot', 48); bump('shoes', 'hiking', 38); }
+          if (geo.soleDiff > 10 || col === 'blanco' || col === 'gris_claro') { bump('shoes', 'sneakers', 52); bump('shoes', 'runner', 40); }
+          else if (col === 'negro' || col === 'marron' || col === 'burdeos') { bump('shoes', 'loafer', 42); bump('shoes', 'derby', 38); }
+          bump('shoes', 'sneakers', 30);
+        }
+        if (isSkirtShape) {
+          bump('bottom', 'skirt', 46);
+        }
+        if (isTopShape) {
+          // Very tall outerwear (coat / trench)
+          if (geo.aspect < 0.68) {
+            bump('outer', col === 'beige' || col === 'camel' ? 'trench' : 'coat', 52);
+            bump('outer', 'coat', 36);
+          }
+          // Heavy quilted texture -> puffer / sweater
+          if (geo.textureVar > 10 && geo.fill > 0.62) {
+            bump('outer', 'puffer', 34);
+            bump('top', 'sweater', 26);
+          }
+          // Denim jacket cue
+          if (col === 'denim' && geo.widthB[5] > 0.68) bump('outer', 'denim_jacket', 42);
+          // Sleeves vs tank
+          if (geo.sleeveFlare > 0.10) {
+            if (geo.aspect >= 0.84) { bump('top', 'tshirt', 48); bump('top', 'polo', 26); }
+            else { bump('top', 'shirt', 38); bump('top', 'sweatshirt', 36); bump('top', 'hoodie', 34); bump('outer', 'overshirt', 24); }
+          } else if (geo.widthB[0] < 0.56 && geo.widthB[1] < 0.72) {
+            bump('top', 'tank', 44);
+          } else if (geo.fill > 0.68 && geo.aspect >= 0.70 && geo.aspect <= 1.05) {
+            bump('top', 'hoodie', 42);
+            bump('top', 'sweatshirt', 38);
+            bump('outer', 'bomber', 28);
+          } else {
+            bump('top', 'tshirt', 36);
+            bump('top', 'sweater', 26);
+            bump('outer', 'overshirt', 20);
+          }
+        }
+      }
+
+      // 3) Gentle fallback if background was too busy for silhouette mask
+      if (!Object.keys(scores).length) {
+        if (col === 'denim') { bump('bottom', 'jeans', 20); bump('outer', 'denim_jacket', 12); }
+        bump('top', 'tshirt', 16);
+        bump('bottom', 'jeans', 14);
+        bump('shoes', 'sneakers', 12);
+      }
+
+      const list = Object.entries(scores)
+        .map(([k, score]) => {
+          const [category, shape] = k.split(':');
+          return { category, shape, label: SHAPE_MAP[shape]?.label || shape, score };
+        })
+        .sort((x, y) => y.score - x.score)
+        .slice(0, 3);
+      return { predictions: list, confident: (list[0]?.score || 0) >= 42 };
+    }
+
+    function renderStudioPhoto(srcCanvas, fitMode = 'auto', cleanBg = false, filename = '') {
+      const OUT = 560, c = document.createElement('canvas'); c.width = OUT; c.height = OUT;
+      const ctx = c.getContext('2d');
+      const a = analyzePhoto(srcCanvas);
+      const iw = srcCanvas.width, ih = srcCanvas.height;
+
+      const wantCutout = cleanBg && a.bgCleanable;
+      const bgNotice = (cleanBg && !a.bgCleanable) ? 'Fondo complejo: se mantiene la foto original nítida.' : '';
+
+      ctx.fillStyle = wantCutout ? '#F5F4F0' : rgbToHex(a.bg.r, a.bg.g, a.bg.b);
+      ctx.fillRect(0, 0, OUT, OUT);
+
+      if (fitMode === 'cover' || (fitMode === 'auto' && !a.bgCleanable)) {
+        // Fill frame cleanly with zero white bars or filters
+        const s = Math.max(OUT / iw, OUT / ih);
+        ctx.drawImage(srcCanvas, (OUT - iw * s) / 2, (OUT - ih * s) / 2, iw * s, ih * s);
+      } else if (fitMode === 'contain') {
+        const s = Math.min(OUT / iw, OUT / ih);
+        ctx.drawImage(srcCanvas, (OUT - iw * s) / 2, (OUT - ih * s) / 2, iw * s, ih * s);
+      } else {
+        // Auto-center cleanly on the garment bounding box
+        const sx = a.bbox.x * iw, sy = a.bbox.y * ih, sw = a.bbox.w * iw, sh = a.bbox.h * ih;
+        const pad = OUT * 0.05;
+        const s = Math.min((OUT - pad * 2) / sw, (OUT - pad * 2) / sh);
+        ctx.drawImage(srcCanvas, sx, sy, sw, sh, (OUT - sw * s) / 2, (OUT - sh * s) / 2, sw * s, sh * s);
+      }
+
+      // OPT-IN edge-aware border-connected BFS background cutout (NEVER washes over garment interior!)
+      if (wantCutout) {
+        const imgData = ctx.getImageData(0, 0, OUT, OUT);
+        const d = imgData.data;
+        // Flood-fill at 280x280 for speed & crisp mask, then apply with 1px feather
+        const MS = 280, mc = document.createElement('canvas'); mc.width = MS; mc.height = MS;
+        const mctx = mc.getContext('2d'); mctx.drawImage(c, 0, 0, MS, MS);
+        const md = mctx.getImageData(0, 0, MS, MS).data;
+        const { isBg } = floodFillBackgroundMask(md, MS, MS, a.bgLab, a.thrBg, a.edgeThr);
+        const tgt = [245, 244, 240];
+        // Double-check cutout wouldn't erase >88% of image
+        let bgCount = 0; for (let i = 0; i < isBg.length; i++) if (isBg[i]) bgCount++;
+        if (bgCount / isBg.length < 0.88) {
+          for (let y = 0; y < OUT; y++) {
+            const my = y >> 1;
+            for (let x = 0; x < OUT; x++) {
+              const mx = x >> 1, mi = my * MS + mx;
+              if (!isBg[mi]) continue;
+              // 1px soft edge only where adjacent to foreground
+              const adjFg = (mx > 0 && !isBg[mi - 1]) || (mx < MS - 1 && !isBg[mi + 1]) || (my > 0 && !isBg[mi - MS]) || (my < MS - 1 && !isBg[mi + MS]);
+              const j = (y * OUT + x) * 4;
+              if (adjFg) {
+                d[j] = Math.round(d[j] * 0.45 + tgt[0] * 0.55);
+                d[j + 1] = Math.round(d[j + 1] * 0.45 + tgt[1] * 0.55);
+                d[j + 2] = Math.round(d[j + 2] * 0.45 + tgt[2] * 0.55);
+              } else {
+                d[j] = tgt[0]; d[j + 1] = tgt[1]; d[j + 2] = tgt[2];
+              }
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+      }
+
+      const detected = extractDominantColorsLab(a);
+      const garment = detectGarmentFromAnalysis(a, detected[0]?.paletteId, filename);
+      return { dataUrl: c.toDataURL('image/jpeg', 0.86), detected, garment, bgNotice, bgCleanable: a.bgCleanable };
     }
 
     function renderGarmentVisual(item, sizeClass='w-full h-full') {
@@ -1597,8 +2255,9 @@
         document.getElementById('btn-style-reset-top')?.addEventListener('click', () => { state.prefs.activeStyle='all'; saveState(); currentOutfit=null; renderChrome(); renderStyles(); });
       } else if (activeTab === 'saved') {
         eyebrow.textContent = `${state.saved.length} ${state.saved.length===1?'guardado':'guardados'}`;
-        rightAction.innerHTML = `<button id="btn-new-folder-top" type="button" class="ios-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5v6m3-3H9m4.06-7.19-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg><span>Carpeta</span></button>`;
+        rightAction.innerHTML = `<div class="flex items-center gap-1.5">${state.features?.packing!==false?`<button id="btn-open-packing" type="button" class="ios-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg><span class="hidden sm:inline">Maleta</span></button>`:''}<button id="btn-new-folder-top" type="button" class="ios-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5v6m3-3H9m4.06-7.19-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg><span>Carpeta</span></button></div>`;
         document.getElementById('btn-new-folder-top')?.addEventListener('click', () => openFolderModal(null));
+        document.getElementById('btn-open-packing')?.addEventListener('click', openPackingModal);
       } else {
         eyebrow.textContent = `${state.items.length} ${state.items.length===1?'prenda':'prendas'}`;
         rightAction.innerHTML = '';
@@ -1668,6 +2327,7 @@
     }
 
     function renderDiscover() {
+      renderDailyPick();
       const stage=document.getElementById('discover-stage'), pc=document.getElementById('pool-counter'), kh=document.getElementById('keyboard-hint');
       const {candidates,missingCategory}=generateCandidates();
       if(!currentOutfit||!isOutfitStillValid(currentOutfit)) currentOutfit=pickNextOutfit(null).outfit;
@@ -1754,6 +2414,7 @@
       const grid=document.getElementById('styles-grid');
       grid.innerHTML=a.styleStats.map(st=>{const act=state.prefs.activeStyle===st.id;return`<article class="ios-card p-5 flex flex-col gap-3 ${act?'ring-2 ring-[var(--foreground)]':''}"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><h3 class="text-[15px] font-semibold tracking-tight truncate">${escapeHtml(st.name)}</h3><span class="px-2 py-0.5 rounded-full ios-fill text-xs font-medium text-[var(--muted-foreground)] shrink-0">${escapeHtml(st.badge||'')}</span></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(st.tag)}</p></div><span class="px-2.5 py-1 rounded-full ios-fill text-xs font-semibold tabular-nums shrink-0">${st.affinity}%</span></div><div class="flex items-center gap-1.5">${st.swatches.map(id=>`<i class="w-4 h-4 rounded-full swatch-ring inline-block" style="background:${COLOR_MAP[id].hex}"></i>`).join('')}</div><p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(st.desc)}</p><div class="rounded-xl ios-fill px-3 py-2 text-xs space-y-1 flex-1"><p class="leading-snug"><strong class="text-[var(--foreground)]">Sí:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.yesText||'')}</span></p><p class="leading-snug"><strong class="text-[var(--foreground)]">No:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.noText||'')}</span></p></div><div class="flex items-center justify-between gap-2 pt-2 border-t ios-sep"><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${st.count} ${st.count===1?'look':'looks'}</span><button type="button" data-select-style="${st.id}" class="px-4 py-1.5 text-xs cursor-pointer ${act?'ios-btn-primary':'ios-btn-secondary'}">${act?'Activo':'Elegir'}</button></div></article>`;}).join('');
       grid.querySelectorAll('[data-select-style]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.selectStyle;state.prefs.activeStyle=state.prefs.activeStyle===id?'all':id;saveState();currentOutfit=null;recentKeys=[];renderChrome();if(state.prefs.activeStyle!=='all'){showToast(`Estilo «${STYLE_MAP[state.prefs.activeStyle].name}» activo.`);switchTab('discover');}else renderStyles();}));
+      renderMultiplierAndCPW();
     }
 
     // ---------- OUTFITS & FOLDERS ----------
@@ -1829,6 +2490,7 @@
             <div class="flex items-center justify-between gap-2 pt-2.5 border-t ios-sep">
               <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${s.lastWorn?`Puesto ${s.wornCount} ${s.wornCount===1?'vez':'veces'}`:'Sin estrenar'}</span>
               <div class="flex items-center gap-1.5">
+                <button data-share-key="${s.key}" type="button" title="Exportar collage 9:16" class="w-7 h-7 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg></button>
                 <button data-wear-key="${s.key}" type="button" class="ios-btn-secondary px-3 py-1 text-xs cursor-pointer">Me lo puse</button>
                 <button data-unsave-key="${s.key}" type="button" title="Eliminar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[#FF3B30] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button>
               </div>
@@ -1847,7 +2509,8 @@
         document.getElementById('modal-rename-outfit').classList.remove('hidden'); setTimeout(()=>document.getElementById('rename-outfit-input').focus(),60);
       }));
       grid.querySelectorAll('[data-move-key]').forEach(s => s.addEventListener('change', () => moveOutfitToFolder(s.dataset.moveKey, s.value)));
-      grid.querySelectorAll('[data-wear-key]').forEach(b => b.addEventListener('click', () => { const e=state.saved.find(s=>s.key===b.dataset.wearKey); if(!e)return; e.wornCount=(e.wornCount||0)+1; e.lastWorn=new Date().toISOString(); saveState(); renderSaved(); showToast('Registrado hoy.'); }));
+      grid.querySelectorAll('[data-share-key]').forEach(b => b.addEventListener('click', () => { const e=state.saved.find(s=>s.key===b.dataset.shareKey); if(e) exportOutfitCollage(e); }));
+      grid.querySelectorAll('[data-wear-key]').forEach(b => b.addEventListener('click', () => { const e=state.saved.find(s=>s.key===b.dataset.wearKey); if(!e)return; markOutfitWorn(e); renderSaved(); showToast('Registrado hoy.'); }));
       grid.querySelectorAll('[data-unsave-key]').forEach(b => b.addEventListener('click', () => { state.saved=state.saved.filter(s=>s.key!==b.dataset.unsaveKey); saveState(); renderChrome(); renderSaved(); }));
     }
 
@@ -1857,7 +2520,7 @@
       if(!items.length){grid.innerHTML=`<div class="col-span-full ios-card p-10 text-center space-y-3"><p class="ios-title-2">${q?'Sin resultados':'Tu armario está vacío'}</p><button id="c-add" type="button" class="ios-btn-primary px-5 py-2.5 text-xs cursor-pointer">Añadir prenda</button></div>`;document.getElementById('c-add')?.addEventListener('click',()=>openItemModal());return;}
       grid.innerHTML=items.map(it=>{
         const col=COLOR_MAP[it.colorId]||PALETTE[0], shL=SHAPE_MAP[it.shape]?.label||CAT_LABELS[it.category], inactive=it.active===false, sDots=(it.seasons||[]).map(s=>({spring:'P',summer:'V',autumn:'O',winter:'I'}[s])).join(' ');
-        return`<article class="ios-card overflow-hidden flex flex-col ${inactive?'opacity-50':''}" style="border-radius:20px"><div class="relative aspect-square bg-[var(--background)] ${it.photo?'p-0':'p-2.5'} flex items-center justify-center">${renderGarmentVisual(it)}${inactive?'<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full surface-glass-card text-xs font-semibold">Oculta</span>':''}</div><div class="p-3 flex-1 flex flex-col gap-2 border-t ios-sep"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full swatch-ring shrink-0" style="background:${col.hex}"></span><p class="text-xs font-semibold truncate">${escapeHtml(it.name)}</p></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(shL)} · ${sDots}</p></div><div class="mt-auto flex items-center justify-between gap-1 pt-2 border-t ios-sep"><button data-toggle-active="${it.id}" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">${inactive?'Activar':'Lavandería'}</button><div class="flex items-center gap-0.5"><button data-edit-item="${it.id}" type="button" title="Editar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"/></svg></button><button data-del-item="${it.id}" type="button" title="Eliminar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[#FF3B30] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button></div></div></div></article>`;
+        return`<article class="ios-card overflow-hidden flex flex-col ${inactive?'opacity-50':''}" style="border-radius:20px"><div class="relative aspect-square bg-[var(--background)] ${it.photo?'p-0':'p-2.5'} flex items-center justify-center">${renderGarmentVisual(it)}${inactive?'<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full surface-glass-card text-xs font-semibold">Oculta</span>':''}</div><div class="p-3 flex-1 flex flex-col gap-2 border-t ios-sep"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full swatch-ring shrink-0" style="background:${col.hex}"></span><p class="text-xs font-semibold truncate">${escapeHtml(it.name)}</p></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(shL)} · ${sDots}${(state.features?.cpw!==false && it.price>0 && it.wearCount>0)?` · ${(it.price/it.wearCount).toFixed(2).replace('.',',')} €/uso`:''}</p></div><div class="mt-auto flex items-center justify-between gap-1 pt-2 border-t ios-sep"><button data-toggle-active="${it.id}" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">${inactive?'Activar':'Lavandería'}</button><div class="flex items-center gap-0.5"><button data-edit-item="${it.id}" type="button" title="Editar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"/></svg></button><button data-del-item="${it.id}" type="button" title="Eliminar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[#FF3B30] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button></div></div></div></article>`;
       }).join('');
       grid.querySelectorAll('[data-toggle-active]').forEach(b=>b.addEventListener('click',()=>{const it=state.items.find(i=>i.id===b.dataset.toggleActive);if(!it)return;it.active=it.active===false;if(!it.active&&lockedIds[it.category]===it.id)lockedIds[it.category]=null;saveState();currentOutfit=null;renderCloset();}));
       grid.querySelectorAll('[data-edit-item]').forEach(b=>b.addEventListener('click',()=>{const it=state.items.find(i=>i.id===b.dataset.editItem);if(it)openItemModal(it);}));
@@ -1916,11 +2579,60 @@
     function closeWeatherModal(){document.getElementById('modal-weather').classList.add('hidden');}
 
     function applyAutoName(force=false){if(force||nameWasAuto){document.getElementById('item-name').value=buildAutoName(editingShapeId,editingColorId);nameWasAuto=true;}}
-    function updatePhotoFraming(){
-      if(!editingRawImage)return; const {dataUrl,detected}=renderStudioPhoto(editingRawImage,editingFitMode,editingCleanBg);
-      editingPhotoDataUrl=dataUrl; renderModalPreview();
-      document.querySelectorAll('.fit-btn').forEach(b=>{const a=b.dataset.fit===editingFitMode;b.className=`fit-btn px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${a?'bg-[var(--foreground)] text-[var(--background)]':'bg-[var(--card)] text-[var(--muted-foreground)]'}`;});
-      return detected;
+    function applyDetectedGarment(pred) {
+      if (!pred) return;
+      document.getElementById('item-category').value = pred.category;
+      editingShapeId = pred.shape;
+      const m = SHAPE_MAP[editingShapeId];
+      if (m && !document.getElementById('item-id').value) {
+        document.querySelectorAll('#form-item .season-check input').forEach(cb => { cb.checked = m.seasons.includes(cb.value); });
+        document.getElementById('item-rain-ok').checked = m.rainOk;
+      }
+      applyAutoName();
+      renderShapePicker();
+      renderModalPreview();
+    }
+    function renderDetectionChips(detected, garment, bgNotice = '', autoStatus = '') {
+      const cBox = document.getElementById('detected-colors');
+      cBox.innerHTML = (detected || []).map(d => {
+        const active = d.paletteId === editingColorId;
+        return `<button type="button" data-det-pal="${d.paletteId}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${active ? 'bg-[var(--foreground)] text-[var(--background)]' : 'bg-[var(--card)] text-[var(--foreground)]'}"><i class="w-3 h-3 rounded-full swatch-ring inline-block" style="background:${d.hex}"></i><span>${d.name}${d.pct ? ` · ${d.pct}%` : ''}</span></button>`;
+      }).join('');
+      cBox.querySelectorAll('[data-det-pal]').forEach(btn => btn.addEventListener('click', () => {
+        editingColorId = btn.dataset.detPal;
+        applyAutoName(); renderPalettePicker(); renderShapePicker();
+        renderDetectionChips(detected, garment, bgNotice, autoStatus);
+      }));
+
+      const gBox = document.getElementById('detected-garments');
+      const preds = garment?.predictions || [];
+      gBox.innerHTML = preds.map((p, idx) => {
+        const active = p.shape === editingShapeId && p.category === document.getElementById('item-category').value;
+        const prefix = idx === 0 && garment?.confident ? 'Detectado: ' : '';
+        return `<button type="button" data-det-garment="${idx}" class="px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer ${active ? 'bg-[var(--foreground)] text-[var(--background)]' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}">${prefix}${escapeHtml(p.label)}</button>`;
+      }).join('');
+      gBox.querySelectorAll('[data-det-garment]').forEach(btn => btn.addEventListener('click', () => {
+        const p = preds[Number(btn.dataset.detGarment)];
+        if (p) { applyDetectedGarment(p); renderDetectionChips(detected, garment, bgNotice, autoStatus); }
+      }));
+
+      const st = document.getElementById('photo-status');
+      const msg = [autoStatus, bgNotice].filter(Boolean).join(' · ');
+      st.textContent = msg;
+      st.classList.toggle('hidden', !msg);
+    }
+    function updatePhotoFraming(autoStatus = '') {
+      if (!editingRawImage) return null;
+      const rotated = getRotatedCanvas(editingRawImage, editingRotation);
+      const res = renderStudioPhoto(rotated, editingFitMode, editingCleanBg, editingFilename);
+      editingPhotoDataUrl = res.dataUrl;
+      renderModalPreview();
+      document.querySelectorAll('.fit-btn').forEach(b => {
+        const a = b.dataset.fit === editingFitMode;
+        b.className = `fit-btn px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${a ? 'bg-[var(--foreground)] text-[var(--background)]' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}`;
+      });
+      renderDetectionChips(res.detected, res.garment, res.bgNotice, autoStatus);
+      return res;
     }
     function renderShapePicker(){
       const cat=document.getElementById('item-category').value, shapes=SHAPES_BY_CAT[cat]||SHAPES_BY_CAT.top;
@@ -1949,18 +2661,29 @@
       document.getElementById('item-id').value=item?item.id:'';
       document.getElementById('item-category').value=item?item.category:'top';
       editingShapeId=item?item.shape:'tshirt'; editingColorId=item?item.colorId:'blanco';
-      editingRawImage=null; editingPhotoDataUrl=item?item.photo||null:null; editingFitMode='auto'; editingCleanBg=true;
-      document.getElementById('photo-clean-bg').checked=true; document.getElementById('item-photo-input').value=''; document.getElementById('detected-colors').innerHTML='';
+      editingRawImage=null; editingPhotoDataUrl=item?item.photo||null:null; editingFitMode='auto'; editingCleanBg=false; editingRotation=0; editingFilename='';
+      document.getElementById('photo-clean-bg').checked=false; document.getElementById('item-photo-input').value=''; document.getElementById('detected-colors').innerHTML=''; document.getElementById('detected-garments').innerHTML='';
+      const pst=document.getElementById('photo-status'); pst.textContent=''; pst.classList.add('hidden');
       if(item){document.getElementById('item-name').value=item.name;nameWasAuto=false;}else{nameWasAuto=true;document.getElementById('item-name').value=buildAutoName(editingShapeId,editingColorId);}
       const occs=item?.occasions||['casual']; document.querySelectorAll('#form-item .occ-check input').forEach(cb=>{cb.checked=occs.includes(cb.value);});
       const seas=item?.seasons||['spring','summer','autumn','winter']; document.querySelectorAll('#form-item .season-check input').forEach(cb=>{cb.checked=seas.includes(cb.value);});
       document.getElementById('item-rain-ok').checked=Boolean(item?.rainOk);
+      document.getElementById('item-price').value=(item && item.price>0)?item.price:'';
       renderPalettePicker(); renderShapePicker(); renderModalPreview();
       document.getElementById('modal-item').classList.remove('hidden');
     }
-    function closeItemModal(){document.getElementById('modal-item').classList.add('hidden');}
+    function closeItemModal(){
+      batchQueue=[]; batchIndex=0;
+      document.getElementById('batch-bar')?.classList.add('hidden');
+      document.getElementById('modal-item').classList.add('hidden');
+    }
     function openPrefsModal(){
       document.getElementById('pref-strict-color').checked=state.prefs.strictColor;
+      const ft=state.features||{daily:true,multiplier:true,packing:true,cpw:true};
+      document.getElementById('feat-daily').checked=ft.daily!==false;
+      document.getElementById('feat-multiplier').checked=ft.multiplier!==false;
+      document.getElementById('feat-packing').checked=ft.packing!==false;
+      document.getElementById('feat-cpw').checked=ft.cpw!==false;
       document.getElementById('rejected-count-text').textContent=`${state.rejected.length} ${state.rejected.length===1?'quitado':'quitados'}`;
       const p=state.profile||defaultProfile();
       const gL={hombre:'Hombre',mujer:'Mujer',unisex:'Unisex'}[p.gender]||'Unisex';
@@ -2029,19 +2752,61 @@
     document.getElementById('btn-auto-name').addEventListener('click', () => applyAutoName(true));
     document.getElementById('item-category').addEventListener('change', () => { renderShapePicker();applyAutoName();renderModalPreview(); });
     document.querySelectorAll('.fit-btn').forEach(b => b.addEventListener('click', () => { editingFitMode=b.dataset.fit;updatePhotoFraming(); }));
-    document.getElementById('photo-clean-bg').addEventListener('change', e => { editingCleanBg=e.target.checked;updatePhotoFraming(); });
-    document.getElementById('btn-remove-photo').addEventListener('click', () => { editingRawImage=null;editingPhotoDataUrl=null;document.getElementById('item-photo-input').value='';document.getElementById('detected-colors').innerHTML='';renderModalPreview(); });
-    document.getElementById('item-photo-input').addEventListener('change', e => {
-      const f=e.target.files?.[0];if(!f)return;const r=new FileReader();
-      r.onload=()=>{const img=new Image();img.onload=()=>{editingRawImage=img;editingFitMode='auto';const det=updatePhotoFraming()||[];if(det.length){editingColorId=det[0].paletteId;applyAutoName();const box=document.getElementById('detected-colors');box.innerHTML=det.map(d=>`<button type="button" data-det-pal="${d.paletteId}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><i class="w-3 h-3 rounded-full swatch-ring inline-block" style="background:${d.hex}"></i><span>${d.name}</span></button>`).join('');box.querySelectorAll('[data-det-pal]').forEach(btn=>btn.addEventListener('click',()=>{editingColorId=btn.dataset.detPal;applyAutoName();renderPalettePicker();renderShapePicker();}));}renderPalettePicker();renderShapePicker();showToast('Foto lista y nombre sugerido.');};img.onerror=()=>showToast('No se pudo leer la imagen.');img.src=r.result;};
-      r.readAsDataURL(f);
+    document.getElementById('photo-clean-bg').addEventListener('change', e => { editingCleanBg=e.target.checked; updatePhotoFraming(); });
+    document.getElementById('btn-rotate-photo').addEventListener('click', () => {
+      if (!editingRawImage) return;
+      editingRotation = (editingRotation + 90) % 360;
+      const res = updatePhotoFraming(`Girada ${editingRotation}°`);
+      if (res?.detected?.length && nameWasAuto) {
+        editingColorId = res.detected[0].paletteId;
+        if (res.garment?.confident && res.garment.predictions[0]) applyDetectedGarment(res.garment.predictions[0]);
+        else applyAutoName();
+        renderPalettePicker(); renderShapePicker();
+        renderDetectionChips(res.detected, res.garment, res.bgNotice, `Girada ${editingRotation}°`);
+      }
+    });
+    document.getElementById('btn-remove-photo').addEventListener('click', () => {
+      editingRawImage=null; editingPhotoDataUrl=null; editingRotation=0; editingFilename='';
+      document.getElementById('item-photo-input').value='';
+      document.getElementById('detected-colors').innerHTML='';
+      document.getElementById('detected-garments').innerHTML='';
+      const pst=document.getElementById('photo-status'); pst.textContent=''; pst.classList.add('hidden');
+      renderModalPreview();
+    });
+    document.getElementById('item-photo-input').addEventListener('change', async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      try {
+        const canvas = await decodePhotoFile(f);
+        editingRawImage = canvas;
+        editingFilename = f.name || '';
+        editingFitMode = 'auto';
+        editingCleanBg = false;
+        document.getElementById('photo-clean-bg').checked = false;
+        const autoDeg = suggestGarmentRotation(canvas);
+        editingRotation = autoDeg;
+        const statusMsg = autoDeg ? `Auto-orientada ${autoDeg}°` : '';
+        const res = updatePhotoFraming(statusMsg);
+        if (res) {
+          if (res.detected?.length) editingColorId = res.detected[0].paletteId;
+          if (!document.getElementById('item-id').value && res.garment?.confident && res.garment.predictions[0]) {
+            applyDetectedGarment(res.garment.predictions[0]);
+          } else {
+            applyAutoName();
+          }
+          renderPalettePicker(); renderShapePicker();
+          renderDetectionChips(res.detected, res.garment, res.bgNotice, statusMsg);
+        }
+        showToast(autoDeg ? 'Foto orientada y analizada.' : 'Foto lista, sin filtros.');
+      } catch { showToast('No se pudo leer la imagen.'); }
     });
     document.getElementById('form-item').addEventListener('submit', e => {
       e.preventDefault(); const id=document.getElementById('item-id').value, name=document.getElementById('item-name').value.trim()||buildAutoName(editingShapeId,editingColorId);
       const occs=[...document.querySelectorAll('#form-item .occ-check input:checked')].map(cb=>cb.value), seas=[...document.querySelectorAll('#form-item .season-check input:checked')].map(cb=>cb.value);
-      const payload={id:id||`i-${Date.now().toString(36)}`,name,category:document.getElementById('item-category').value,shape:editingShapeId,colorId:editingColorId,occasions:occs.length?occs:['casual'],seasons:seas.length?seas:['spring','summer','autumn','winter'],warmth:SHAPE_MAP[editingShapeId]?.warmth||2,rainOk:document.getElementById('item-rain-ok').checked,active:true,isDemo:false,photo:editingPhotoDataUrl};
-      if(id){const idx=state.items.findIndex(i=>i.id===id);if(idx>=0){payload.active=state.items[idx].active!==false;state.items[idx]=payload;}}else state.items.unshift(payload);
-      saveState(); closeItemModal(); currentOutfit=null; renderChrome(); switchTab(activeTab); showToast(id?'Actualizada.':`«${name}» añadida.`);
+      const payload={id:id||`i-${Date.now().toString(36)}`,name,category:document.getElementById('item-category').value,shape:editingShapeId,colorId:editingColorId,occasions:occs.length?occs:['casual'],seasons:seas.length?seas:['spring','summer','autumn','winter'],warmth:SHAPE_MAP[editingShapeId]?.warmth||2,rainOk:document.getElementById('item-rain-ok').checked,price:(document.getElementById('item-price').value!==''?Math.max(0,Number(document.getElementById('item-price').value)):null),wearCount:0,lastWorn:null,active:true,isDemo:false,photo:editingPhotoDataUrl};
+      if(id){const idx=state.items.findIndex(i=>i.id===id);if(idx>=0){payload.active=state.items[idx].active!==false;payload.wearCount=state.items[idx].wearCount||0;payload.lastWorn=state.items[idx].lastWorn||null;state.items[idx]=payload;}}else state.items.unshift(payload);
+      saveState(); currentOutfit=null; renderChrome(); switchTab(activeTab); showToast(id?'Actualizada.':`«${name}» añadida.`);
+      if(!id && batchQueue.length && batchIndex + 1 < batchQueue.length){ loadBatchItem(batchIndex + 1); }
+      else { closeItemModal(); }
     });
 
     document.getElementById('btn-prefs').addEventListener('click', openPrefsModal);
@@ -2055,17 +2820,393 @@
     window.addEventListener('keydown', e => {
       if (activeTab !== 'discover') return;
       if (!document.getElementById('onboarding-overlay').classList.contains('hidden')) return;
-      if (['modal-item','modal-prefs','modal-weather','modal-folder','modal-rename-outfit'].some(id=>!document.getElementById(id).classList.contains('hidden'))) return;
+      if (['modal-item','modal-prefs','modal-weather','modal-folder','modal-rename-outfit','modal-packing'].some(id=>!document.getElementById(id).classList.contains('hidden'))) return;
       if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); handleDislike(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); handleLike(); }
       else if (e.key === ' ') { e.preventDefault(); handleSkip(); }
     });
 
+
+    // ---------- V9 MODULAR FEATURES (ZERO AI, 100% LOCAL, TOGGLEABLE) ----------
+    let batchQueue = [], batchIndex = 0;
+    let packDays = 5, packOcc = 'all', packChecked = new Set();
+
+    function markOutfitWorn(entry) {
+      const now = new Date().toISOString();
+      entry.wornCount = (entry.wornCount || 0) + 1;
+      entry.lastWorn = now;
+      for (const id of (entry.itemIds || [])) {
+        const it = state.items.find(i => i.id === id);
+        if (it) { it.wearCount = (it.wearCount || 0) + 1; it.lastWorn = now; }
+      }
+      saveState();
+    }
+
+    // 1) OUTFIT DE HOY (calm 1-row quick morning pick, avoids repeating yesterday's pieces)
+    function todayStamp() { return new Date().toISOString().slice(0, 10); }
+    function getOrCreateDailyPick(forceNew = false) {
+      const today = todayStamp();
+      if (!forceNew && state.dailyPick && state.dailyPick.date === today) {
+        const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
+        if (state.dailyPick.itemIds.every(id => byId[id] && byId[id].active !== false)) return state.dailyPick;
+      }
+      const { candidates } = generateCandidates();
+      if (!candidates.length) return null;
+      const yesterdayMs = Date.now() - 36 * 3600 * 1000;
+      const ranked = candidates.map(c => {
+        const recentPenalty = c.itemIds.filter(id => {
+          const it = state.items.find(i => i.id === id);
+          return it?.lastWorn && new Date(it.lastWorn).getTime() > yesterdayMs;
+        }).length * 14;
+        return { c, s: c.score - recentPenalty + Math.random() * 8 };
+      }).sort((a, b) => b.s - a.s);
+      const chosen = ranked[0].c;
+      state.dailyPick = { date: today, key: chosen.key, name: buildAutoOutfitName(chosen), itemIds: chosen.itemIds, colorIds: chosen.colorIds, rule: chosen.rule, styleName: chosen.styleName, score: chosen.score, reason: chosen.reason, occasions: chosen.occasions, worn: false };
+      saveState();
+      return state.dailyPick;
+    }
+
+    function renderDailyPick() {
+      const bar = document.getElementById('daily-pick-bar');
+      if (!bar) return;
+      if (state.features?.daily === false) { bar.classList.add('hidden'); return; }
+      const pick = getOrCreateDailyPick(false);
+      if (!pick) { bar.classList.add('hidden'); return; }
+      const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
+      const pcs = pick.itemIds.map(id => byId[id]).filter(Boolean);
+      bar.classList.remove('hidden');
+      bar.innerHTML = `<div class="ios-group"><div class="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+        <button id="daily-show-btn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer flex-1">
+          <div class="flex -space-x-2 shrink-0">${pcs.slice(0,3).map(p => `<div class="w-8 h-8 rounded-full bg-[var(--background)] border border-[var(--card)] overflow-hidden flex items-center justify-center p-0.5">${renderGarmentVisual(p)}</div>`).join('')}</div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold truncate">Outfit de hoy · ${escapeHtml(pick.rule)}</p>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">${pcs.map(p=>escapeHtml(p.name)).join(', ')}</p>
+          </div>
+        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="daily-swap-btn" type="button" title="Cambiar sugerencia de hoy" class="w-7 h-7 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg></button>
+          <button id="daily-wear-btn" type="button" class="px-3 py-1.5 rounded-full text-xs cursor-pointer ${pick.worn?'ios-fill text-[var(--muted-foreground)]':'ios-btn-primary'}">${pick.worn?'Puesto':'Me lo puse'}</button>
+        </div>
+      </div></div>`;
+      document.getElementById('daily-swap-btn')?.addEventListener('click', () => { getOrCreateDailyPick(true); renderDailyPick(); });
+      document.getElementById('daily-wear-btn')?.addEventListener('click', () => {
+        if (!pick.worn) { pick.worn = true; markOutfitWorn(pick); showToast('¡Listo! Registrado como puesto hoy.'); }
+        renderDailyPick();
+      });
+      document.getElementById('daily-show-btn')?.addEventListener('click', () => {
+        const combo = { top: pcs.find(p=>p.category==='top'), bottom: pcs.find(p=>p.category==='bottom'), shoes: pcs.find(p=>p.category==='shoes'), outer: pcs.find(p=>p.category==='outer')||null };
+        if (combo.top && combo.bottom && combo.shoes) { const ev = evaluateOutfit(combo); if (ev) { pushHistory(currentOutfit); currentOutfit = ev; renderDiscover(); } }
+      });
+    }
+
+    // 2) MULTIPLICADOR DE ARMARIO + 3) COSTE POR PUESTA (inside Estilos)
+    const VIRTUAL_STAPLES = [
+      { name: 'Camiseta blanca', category: 'top', shape: 'tshirt', colorId: 'blanco', occasions: ['casual','smart'], seasons: ['spring','summer','autumn','winter'], warmth: 1, rainOk: false },
+      { name: 'Cuello alto negro', category: 'top', shape: 'turtleneck', colorId: 'negro', occasions: ['smart','night','casual'], seasons: ['autumn','winter'], warmth: 3, rainOk: false },
+      { name: 'Camisa Oxford celeste', category: 'top', shape: 'shirt', colorId: 'celeste', occasions: ['casual','smart'], seasons: ['spring','summer','autumn','winter'], warmth: 2, rainOk: false },
+      { name: 'Hoodie gris claro', category: 'top', shape: 'hoodie', colorId: 'gris_claro', occasions: ['casual'], seasons: ['spring','autumn','winter'], warmth: 3, rainOk: true },
+      { name: 'Pantalón chino beige', category: 'bottom', shape: 'chino', colorId: 'beige', occasions: ['casual','smart'], seasons: ['spring','summer','autumn','winter'], warmth: 2, rainOk: false },
+      { name: 'Vaquero negro recto', category: 'bottom', shape: 'jeans', colorId: 'negro', occasions: ['casual','night'], seasons: ['spring','autumn','winter'], warmth: 2, rainOk: true },
+      { name: 'Pantalón cargo oliva', category: 'bottom', shape: 'cargo', colorId: 'oliva', occasions: ['casual'], seasons: ['spring','autumn','winter'], warmth: 2, rainOk: true },
+      { name: 'Zapatillas piel blancas', category: 'shoes', shape: 'sneakers', colorId: 'blanco', occasions: ['casual','smart'], seasons: ['spring','summer','autumn','winter'], warmth: 1, rainOk: false },
+      { name: 'Botines Chelsea negros', category: 'shoes', shape: 'boot', colorId: 'negro', occasions: ['casual','smart','night'], seasons: ['autumn','winter'], warmth: 3, rainOk: true },
+      { name: 'Mocasines marrones', category: 'shoes', shape: 'loafer', colorId: 'marron', occasions: ['smart','night','casual'], seasons: ['spring','summer','autumn'], warmth: 2, rainOk: false },
+      { name: 'Botas cordón negras', category: 'shoes', shape: 'hiking', colorId: 'negro', occasions: ['casual','night'], seasons: ['autumn','winter'], warmth: 3, rainOk: true },
+      { name: 'Abrigo largo camel', category: 'outer', shape: 'coat', colorId: 'camel', occasions: ['smart','night','casual'], seasons: ['autumn','winter'], warmth: 3, rainOk: true },
+      { name: 'Sobrecamisa verde oliva', category: 'outer', shape: 'overshirt', colorId: 'oliva', occasions: ['casual','night'], seasons: ['spring','autumn'], warmth: 2, rainOk: false },
+      { name: 'Plumífero negro', category: 'outer', shape: 'puffer', colorId: 'negro', occasions: ['casual','night'], seasons: ['winter'], warmth: 3, rainOk: true },
+      { name: 'Cazadora vaquera azul', category: 'outer', shape: 'denim_jacket', colorId: 'denim', occasions: ['casual','night'], seasons: ['spring','autumn'], warmth: 2, rainOk: false }
+    ];
+
+    function countSimpleCombos(itemsList) {
+      const act = itemsList.filter(i => i.active !== false);
+      const t = act.filter(i=>i.category==='top'), b = act.filter(i=>i.category==='bottom'), s = act.filter(i=>i.category==='shoes'), o = [null, ...act.filter(i=>i.category==='outer')];
+      if (!t.length || !b.length || !s.length) return 0;
+      let n = 0;
+      for (const tp of t) for (const bt of b) for (const sh of s) for (const ou of o) {
+        const cols = [tp.colorId, bt.colorId, sh.colorId, ...(ou?[ou.colorId]:[])];
+        let ok = true;
+        for (let i=0;i<cols.length&&ok;i++) for (let j=i+1;j<cols.length;j++) if (scoreColorPair(cols[i], cols[j]).type === 'choque') { ok = false; break; }
+        if (ok) n++;
+      }
+      return n;
+    }
+
+    function renderMultiplierAndCPW() {
+      const mBox = document.getElementById('multiplier-card');
+      const cBox = document.getElementById('cpw-card');
+      if (state.features?.multiplier !== false) {
+        const base = countSimpleCombos(state.items);
+        const candidates = VIRTUAL_STAPLES
+          .filter(v => !state.items.some(i => i.category===v.category && i.shape===v.shape && i.colorId===v.colorId))
+          .map(v => ({ ...v, gain: countSimpleCombos([...state.items, { ...v, id: '__v', active: true }]) - base }))
+          .filter(v => v.gain > 0)
+          .sort((a, b) => b.gain - a.gain)
+          .slice(0, 3);
+        if (candidates.length) {
+          mBox.classList.remove('hidden');
+          mBox.innerHTML = `<div class="ios-row px-4 py-3 flex items-center justify-between"><span class="text-xs font-semibold text-[var(--muted-foreground)]">Multiplicador de armario</span><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${base} looks hoy</span></div>` +
+            candidates.map((v, idx) => `<div class="ios-row px-4 py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl ios-fill p-1 shrink-0">${renderGarmentVisual(v)}</div>
+                <div class="min-w-0"><p class="text-sm font-medium truncate">${escapeHtml(v.name)}</p><p class="text-xs text-[var(--muted-foreground)]">+${v.gain} combinaciones nuevas</p></div>
+              </div>
+              <button type="button" data-add-virtual="${idx}" class="ios-btn-secondary px-3 py-1.5 text-xs shrink-0 cursor-pointer">Añadir</button>
+            </div>`).join('');
+          mBox.querySelectorAll('[data-add-virtual]').forEach(btn => btn.addEventListener('click', () => {
+            const v = candidates[Number(btn.dataset.addVirtual)]; if (!v) return;
+            state.items.unshift({ ...v, id: `i-${Date.now().toString(36)}`, wearCount: 0, lastWorn: null, price: null, active: true, isDemo: false, photo: null });
+            saveState(); currentOutfit = null; renderChrome(); renderStyles();
+            showToast(`«${v.name}» añadida (+${v.gain} looks).`);
+          }));
+        } else mBox.classList.add('hidden');
+      } else mBox.classList.add('hidden');
+
+      if (state.features?.cpw !== false) {
+        const priced = state.items.filter(i => i.price > 0 && i.wearCount > 0).sort((a, b) => (a.price/a.wearCount) - (b.price/b.wearCount)).slice(0, 3);
+        const wornTop = state.items.filter(i => i.wearCount > 0).sort((a, b) => b.wearCount - a.wearCount).slice(0, 3);
+        if (priced.length || wornTop.length) {
+          cBox.classList.remove('hidden');
+          const rows = (priced.length ? priced : wornTop);
+          cBox.innerHTML = `<div class="ios-row px-4 py-3 flex items-center justify-between"><span class="text-xs font-semibold text-[var(--muted-foreground)]">${priced.length?'Coste por puesta':'Más usadas'}</span><span class="text-xs text-[var(--muted-foreground)]">Basado en «Me lo puse»</span></div>` +
+            rows.map(it => `<div class="ios-row px-4 py-2.5 flex items-center justify-between gap-3">
+              <span class="text-sm truncate">${escapeHtml(it.name)}</span>
+              <span class="text-xs font-semibold tabular-nums shrink-0">${it.price>0?`${(it.price/it.wearCount).toFixed(2).replace('.',',')} €/uso · `:''}${it.wearCount}×</span>
+            </div>`).join('');
+        } else cBox.classList.add('hidden');
+      } else cBox.classList.add('hidden');
+    }
+
+    // 4) MODO MALETA / CÁPSULA DE VIAJE
+    function openPackingModal() {
+      document.getElementById('pack-temp').value = state.prefs.temp;
+      document.getElementById('pack-rain').checked = state.prefs.rain;
+      packChecked = new Set();
+      renderPackingModal();
+      document.getElementById('modal-packing').classList.remove('hidden');
+    }
+    function closePackingModal() { document.getElementById('modal-packing').classList.add('hidden'); }
+    function buildPackingCapsule() {
+      const temp = document.getElementById('pack-temp').value;
+      const rain = document.getElementById('pack-rain').checked;
+      const eligible = state.items.filter(it => {
+        if (it.active === false) return false;
+        if (temp === 'hot' && (it.warmth||2) >= 3) return false;
+        if ((temp === 'cold' || temp === 'cool') && it.shape === 'sandal') return false;
+        if (temp === 'cold' && it.shape === 'shorts') return false;
+        if (rain && it.category === 'shoes' && !it.rainOk) return false;
+        if (packOcc !== 'all' && !(it.occasions||['casual']).includes(packOcc)) return false;
+        return true;
+      });
+      const neutrality = it => (COLOR_MAP[it.colorId]?.neutral ? 25 : 0) + (rain && it.rainOk ? 15 : 0);
+      const sortPick = (list, n) => [...list].sort((a, b) => neutrality(b) - neutrality(a)).slice(0, n);
+      const nTops = packDays <= 3 ? 3 : packDays <= 5 ? 4 : 5;
+      const nBots = packDays <= 3 ? 2 : 3;
+      const nSho = packDays <= 3 ? 1 : 2;
+      const nOut = temp === 'hot' ? 0 : (packDays <= 5 ? 1 : 2);
+      const capsule = [
+        ...sortPick(eligible.filter(i=>i.category==='top'), nTops),
+        ...sortPick(eligible.filter(i=>i.category==='bottom'), nBots),
+        ...sortPick(eligible.filter(i=>i.category==='shoes'), nSho),
+        ...sortPick(eligible.filter(i=>i.category==='outer'), nOut)
+      ];
+      return { capsule, combos: countSimpleCombos(capsule) };
+    }
+    function renderPackingModal() {
+      document.querySelectorAll('.pd-btn').forEach(b => { const a = Number(b.dataset.pd) === packDays; b.className = `pd-btn py-1 rounded-full text-xs font-semibold cursor-pointer ${a?'ios-seg-active':'text-[var(--muted-foreground)]'}`; });
+      document.querySelectorAll('.po-btn').forEach(b => { const a = b.dataset.po === packOcc; b.className = `po-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${a?'bg-[var(--foreground)] text-[var(--background)]':'ios-fill text-[var(--muted-foreground)]'}`; });
+      const { capsule, combos } = buildPackingCapsule();
+      const box = document.getElementById('pack-result');
+      if (!capsule.length) { box.innerHTML = `<p class="text-xs text-[var(--muted-foreground)] py-4 text-center">No hay suficientes prendas para este filtro de viaje.</p>`; return; }
+      box.innerHTML = `<div class="flex items-center justify-between text-xs"><span class="font-semibold">${capsule.length} prendas · ${combos} outfits distintos</span><span class="text-[var(--muted-foreground)] tabular-nums">${packChecked.size}/${capsule.length} en maleta</span></div>
+        <div class="ios-group">${capsule.map(it => {
+          const chk = packChecked.has(it.id);
+          return `<button type="button" data-pack-id="${it.id}" class="ios-row w-full px-3.5 py-2.5 flex items-center gap-3 text-left cursor-pointer ${chk?'opacity-50':''}">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${chk?'bg-[#34C759] text-white':'ios-fill'}">${chk?'<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>':''}</span>
+            <div class="w-8 h-8 rounded-lg ios-fill p-0.5 overflow-hidden shrink-0">${renderGarmentVisual(it)}</div>
+            <span class="text-xs font-medium flex-1 truncate ${chk?'line-through':''}">${escapeHtml(it.name)}</span>
+            <span class="text-xs text-[var(--muted-foreground)]">${CAT_LABELS[it.category]}</span>
+          </button>`;
+        }).join('')}</div>`;
+      box.querySelectorAll('[data-pack-id]').forEach(b => b.addEventListener('click', () => {
+        const id = b.dataset.packId; if (packChecked.has(id)) packChecked.delete(id); else packChecked.add(id);
+        renderPackingModal();
+      }));
+    }
+
+    // 5) EXPORTAR COLLAGE 9:16 EDITORIAL (TikTok / Instagram Stories)
+    function loadImgAsync(src) {
+      return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+    }
+    async function exportOutfitCollage(entry) {
+      const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
+      const pcs = (entry.itemIds || []).map(id => byId[id]).filter(Boolean);
+      if (!pcs.length) return;
+      const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#F2F2F7'; ctx.fillRect(0, 0, W, H);
+      // Clean title header
+      ctx.fillStyle = '#1D1D1F';
+      ctx.textAlign = 'center';
+      ctx.font = '700 66px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      ctx.fillText((entry.name || entry.rule || 'Outfit').slice(0, 26), W / 2, 230);
+      ctx.fillStyle = 'rgba(60,60,67,0.6)';
+      ctx.font = '500 32px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      ctx.fillText(`${entry.styleName || entry.rule || ''}`.trim(), W / 2, 290);
+      // White editorial card frame
+      const cardX = 90, cardY = 370, cardW = W - 180, cardH = 1120;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.roundRect(cardX, cardY, cardW, cardH, 52); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,60,67,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+      // Draw 2x2 or 3-tile grid
+      const cols = 2, rows = Math.ceil(pcs.length / 2);
+      const gap = 36, pad = 54;
+      const cellW = (cardW - pad * 2 - gap) / cols;
+      const cellH = (cardH - pad * 2 - gap * (rows - 1)) / rows;
+      for (let i = 0; i < pcs.length; i++) {
+        const it = pcs[i];
+        const col = i % cols, row = Math.floor(i / cols);
+        const x = cardX + pad + col * (cellW + gap);
+        const y = cardY + pad + row * (cellH + gap);
+        ctx.fillStyle = '#F5F5F7';
+        ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH - 58, 34); ctx.fill();
+        let src = it.photo;
+        if (!src) {
+          const svg = renderGarmentVisual(it).replace('class="garment-svg"', 'width="420" height="420" xmlns="http://www.w3.org/2000/svg"');
+          src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        const im = await loadImgAsync(src);
+        if (im) {
+          ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, cellW, cellH - 58, 34); ctx.clip();
+          const p = it.photo ? 0 : 28;
+          ctx.drawImage(im, x + p, y + p, cellW - p * 2, (cellH - 58) - p * 2);
+          ctx.restore();
+        }
+        ctx.fillStyle = '#1D1D1F'; ctx.textAlign = 'center';
+        ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+        ctx.fillText(it.name.slice(0, 22), x + cellW / 2, y + cellH - 16);
+      }
+      // Palette dots
+      const uCols = entry.colorIds || [];
+      const dotR = 20, dotGap = 24, totalW = uCols.length * (dotR * 2) + Math.max(0, uCols.length - 1) * dotGap;
+      uCols.forEach((cid, i) => {
+        const cx = (W - totalW) / 2 + dotR + i * (dotR * 2 + dotGap);
+        ctx.beginPath(); ctx.arc(cx, 1595, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = (COLOR_MAP[cid] || PALETTE[0]).hex; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      // Discreet Hilo watermark
+      ctx.fillStyle = 'rgba(29,29,31,0.48)';
+      ctx.font = '600 32px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      ctx.fillText('Hilo', W / 2, 1780);
+
+      c.toBlob(async blob => {
+        if (!blob) return;
+        const file = new File([blob], 'hilo-outfit.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: entry.name || 'Mi outfit' }); return; } catch {}
+        }
+        const url = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = url; a.download = 'hilo-outfit-9x16.png'; a.click();
+        URL.revokeObjectURL(url); showToast('Collage 9:16 descargado.');
+      }, 'image/png');
+    }
+
+    // 6) SUBIDA EN LOTE (BATCH UPLOAD QUEUE)
+    function loadBatchItem(index) {
+      if (index >= batchQueue.length) {
+        closeItemModal(); currentOutfit = null; renderChrome(); switchTab('closet');
+        showToast('Subida en lote completada.'); return;
+      }
+      batchIndex = index;
+      const entry = batchQueue[index];
+      document.getElementById('modal-item').classList.remove('hidden');
+      document.getElementById('item-id').value = '';
+      document.getElementById('modal-item-title').textContent = 'Añadir prenda';
+      document.getElementById('batch-bar').classList.remove('hidden');
+      document.getElementById('batch-status').textContent = `Foto ${index + 1} de ${batchQueue.length}`;
+      editingRawImage = entry.canvas;
+      editingFilename = entry.name || '';
+      editingFitMode = 'auto';
+      editingCleanBg = false;
+      document.getElementById('photo-clean-bg').checked = false;
+      document.getElementById('item-price').value = '';
+      const autoDeg = suggestGarmentRotation(entry.canvas);
+      editingRotation = autoDeg;
+      const statusMsg = autoDeg ? `Auto-orientada ${autoDeg}°` : '';
+      nameWasAuto = true;
+      const res = updatePhotoFraming(statusMsg);
+      if (res) {
+        if (res.detected?.length) editingColorId = res.detected[0].paletteId;
+        if (res.garment?.confident && res.garment.predictions[0]) applyDetectedGarment(res.garment.predictions[0]);
+        else applyAutoName(true);
+        renderPalettePicker(); renderShapePicker();
+        renderDetectionChips(res.detected, res.garment, res.bgNotice, statusMsg);
+      }
+    }
+    document.getElementById('item-batch-input').addEventListener('change', async e => {
+      const files = [...(e.target.files || [])].slice(0, 15);
+      if (!files.length) return;
+      batchQueue = [];
+      for (const f of files) {
+        try {
+          const canvas = await decodePhotoFile(f);
+          batchQueue.push({ canvas, name: f.name || '' });
+        } catch {}
+      }
+      e.target.value = '';
+      if (batchQueue.length) loadBatchItem(0);
+    });
+    document.getElementById('btn-batch-skip').addEventListener('click', () => loadBatchItem(batchIndex + 1));
+    document.getElementById('btn-batch-save-all').addEventListener('click', () => {
+      const remaining = batchQueue.length - batchIndex;
+      for (let i = batchIndex; i < batchQueue.length; i++) {
+        const entry = batchQueue[i];
+        const deg = suggestGarmentRotation(entry.canvas);
+        const rot = getRotatedCanvas(entry.canvas, deg);
+        const { dataUrl, detected, garment } = renderStudioPhoto(rot, 'auto', false, entry.name);
+        const col = detected[0]?.paletteId || 'negro';
+        const pred = garment?.confident ? garment.predictions[0] : null;
+        const cat = pred ? pred.category : document.getElementById('item-category').value;
+        const sh = pred ? pred.shape : (editingShapeId || 'tshirt');
+        const meta = SHAPE_MAP[sh] || { warmth: 2, seasons: ['spring','summer','autumn','winter'], rainOk: false };
+        state.items.unshift({ id: `i-${Date.now().toString(36)}-${i}`, name: buildAutoName(sh, col), category: cat, shape: sh, colorId: col, occasions: ['casual'], seasons: meta.seasons, warmth: meta.warmth, rainOk: meta.rainOk, price: null, wearCount: 0, lastWorn: null, active: true, isDemo: false, photo: dataUrl });
+      }
+      saveState();
+      closeItemModal(); currentOutfit = null; renderChrome(); switchTab('closet');
+      showToast(remaining === 1 ? '1 prenda guardada.' : `${remaining} prendas guardadas.`);
+    });
+
+    // Feature toggle listeners inside Ajustes
+    [['feat-daily','daily'],['feat-multiplier','multiplier'],['feat-packing','packing'],['feat-cpw','cpw']].forEach(([elId, key]) => {
+      document.getElementById(elId)?.addEventListener('change', e => {
+        state.features = { ...(state.features || { daily:true, multiplier:true, packing:true, cpw:true }), [key]: e.target.checked };
+        saveState(); renderChrome();
+        if (activeTab === 'discover') renderDiscover();
+        if (activeTab === 'styles') renderStyles();
+        if (activeTab === 'closet') renderCloset();
+      });
+    });
+
+    // Packing modal events
+    document.getElementById('modal-packing-close').addEventListener('click', closePackingModal);
+    document.getElementById('modal-packing').addEventListener('click', e => { if (e.target.id === 'modal-packing') closePackingModal(); });
+    document.querySelectorAll('.pd-btn').forEach(b => b.addEventListener('click', () => { packDays = Number(b.dataset.pd); packChecked.clear(); renderPackingModal(); }));
+    document.querySelectorAll('.po-btn').forEach(b => b.addEventListener('click', () => { packOcc = b.dataset.po; packChecked.clear(); renderPackingModal(); }));
+    document.getElementById('pack-temp').addEventListener('change', () => { packChecked.clear(); renderPackingModal(); });
+    document.getElementById('pack-rain').addEventListener('change', () => { packChecked.clear(); renderPackingModal(); });
+
     // Boot
     (async () => {
       await HiloDB.init();
       let loaded = await HiloDB.get(STATE_KEY);
+      if (!loaded) {
+        for (const k of LEGACY_KEYS) {
+          loaded = await HiloDB.get(k);
+          if (loaded) break;
+        }
+      }
       if (!loaded) {
         try {
           let raw = localStorage.getItem(STATE_KEY);
