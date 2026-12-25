@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hilo — Tu armario, bien combinado</title>
   <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
-  <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
   <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -45,100 +44,211 @@
       text-rendering: optimizeLegibility;
     }
 
-    /* Apple-inspired derived material & hairline tokens */
+    /* ---------- OPTICAL MATERIAL, DEPTH & MOTION SYSTEM ---------- */
+    :root {
+      --spring-apple: cubic-bezier(0.32, 0.72, 0, 1);
+      --spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+      --hairline: color-mix(in srgb, var(--foreground) 8%, transparent);
+      --specular: rgba(255, 255, 255, 0.68);
+      --specular-soft: rgba(255, 255, 255, 0.38);
+      --shadow-ambient: rgba(0, 0, 0, 0.045);
+      --shadow-key: rgba(0, 0, 0, 0.075);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --hairline: color-mix(in srgb, var(--foreground) 12%, transparent);
+        --specular: rgba(255, 255, 255, 0.14);
+        --specular-soft: rgba(255, 255, 255, 0.07);
+        --shadow-ambient: rgba(0, 0, 0, 0.35);
+        --shadow-key: rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; }
+
     .surface-glass {
-      background: color-mix(in srgb, var(--background) 80%, transparent);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      background: color-mix(in srgb, var(--background) 76%, transparent);
+      backdrop-filter: saturate(190%) blur(26px);
+      -webkit-backdrop-filter: saturate(190%) blur(26px);
+      transition: background-color 320ms var(--spring-apple), border-color 260ms ease, box-shadow 260ms ease;
     }
     .surface-glass-card {
-      background: color-mix(in srgb, var(--card) 86%, transparent);
-      backdrop-filter: saturate(180%) blur(22px);
-      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      background: color-mix(in srgb, var(--card) 82%, transparent);
+      backdrop-filter: saturate(190%) blur(26px);
+      -webkit-backdrop-filter: saturate(190%) blur(26px);
+      box-shadow: inset 0 1px 0 var(--specular-soft);
     }
+    .header-scrolled {
+      border-bottom-color: var(--hairline) !important;
+      box-shadow: 0 1px 12px -4px var(--shadow-ambient);
+    }
+
+    /* Elevated architectural cards with specular top edge */
     .ios-card {
       background: var(--card);
-      border: 0.5px solid color-mix(in srgb, var(--foreground) 9%, transparent);
-      border-radius: 24px;
+      border: 0.5px solid var(--hairline);
+      border-radius: 26px;
       box-shadow:
-        0 1px 2px color-mix(in srgb, var(--foreground) 4%, transparent),
-        0 8px 24px -10px color-mix(in srgb, var(--foreground) 7%, transparent);
+        inset 0 1px 0 var(--specular),
+        0 1px 2px var(--shadow-ambient),
+        0 10px 28px -12px var(--shadow-key),
+        0 26px 52px -26px var(--shadow-ambient);
+      transition: transform 280ms var(--spring-apple), box-shadow 280ms var(--spring-apple), border-color 220ms ease;
     }
+    .ios-card-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 var(--specular),
+        0 2px 6px var(--shadow-ambient),
+        0 16px 36px -14px var(--shadow-key),
+        0 32px 60px -28px var(--shadow-ambient);
+    }
+
     .ios-tile {
-      background: var(--background);
-      border: 0.5px solid color-mix(in srgb, var(--foreground) 8%, transparent);
-      border-radius: 18px;
+      background: color-mix(in srgb, var(--background) 88%, var(--card));
+      border: 0.5px solid var(--hairline);
+      border-radius: 20px;
+      box-shadow:
+        inset 0 1px 0 var(--specular-soft),
+        0 1px 2px rgba(0, 0, 0, 0.025);
+      transition: transform 240ms var(--spring-apple), box-shadow 240ms var(--spring-apple), border-color 220ms ease;
     }
+    .ios-tile:hover {
+      transform: translateY(-1.5px);
+      box-shadow:
+        inset 0 1px 0 var(--specular),
+        0 8px 20px -10px var(--shadow-key);
+    }
+
     .ios-group {
       background: var(--card);
-      border: 0.5px solid color-mix(in srgb, var(--foreground) 9%, transparent);
-      border-radius: 18px;
+      border: 0.5px solid var(--hairline);
+      border-radius: 20px;
       overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 var(--specular),
+        0 1px 2px var(--shadow-ambient),
+        0 8px 24px -14px var(--shadow-key);
     }
     .ios-row + .ios-row {
-      border-top: 0.5px solid color-mix(in srgb, var(--foreground) 9%, transparent);
+      border-top: 0.5px solid var(--hairline);
     }
     .ios-fill {
-      background: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
     }
     .ios-fill-strong {
-      background: color-mix(in srgb, var(--foreground) 11%, transparent);
+      background: color-mix(in srgb, var(--foreground) 10.5%, transparent);
     }
     .ios-sep {
-      border-color: color-mix(in srgb, var(--foreground) 10%, transparent);
+      border-color: var(--hairline);
     }
+
+    /* Recessed Apple Segmented Control */
     .ios-segmented {
-      background: color-mix(in srgb, var(--foreground) 7.5%, transparent);
+      background: color-mix(in srgb, var(--foreground) 6.8%, transparent);
       border-radius: 9999px;
       padding: 3px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.045);
+      border: 0.5px solid color-mix(in srgb, var(--foreground) 4%, transparent);
     }
     .ios-seg-active {
       background: var(--card);
       color: var(--foreground);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.11), 0 0.5px 1px rgba(0, 0, 0, 0.05);
+      box-shadow:
+        inset 0 1px 0 var(--specular),
+        0 2px 7px -1px rgba(0, 0, 0, 0.13),
+        0 0.5px 1px rgba(0, 0, 0, 0.06);
     }
+
+    /* Floating Mobile Glass Capsule Tab Bar */
+    .floating-tab-bar {
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+      backdrop-filter: saturate(200%) blur(28px);
+      -webkit-backdrop-filter: saturate(200%) blur(28px);
+      border: 0.5px solid var(--hairline);
+      box-shadow:
+        inset 0 1px 0 var(--specular),
+        0 10px 30px -10px rgba(0, 0, 0, 0.18),
+        0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+    .m-tab-btn {
+      transition: color 220ms var(--spring-apple), background-color 220ms var(--spring-apple), transform 140ms var(--spring-apple);
+    }
+    .m-tab-btn:active { transform: scale(0.92); }
+    .m-tab-btn[aria-current="page"] {
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+    }
+    html[data-style-theme]:not([data-style-theme="all"]) .m-tab-btn[aria-current="page"] {
+      background: color-mix(in srgb, var(--style-accent) 12%, transparent);
+    }
+
+    /* Tactile Buttons with Optical Specular Edge */
     .ios-btn-primary {
       background: var(--primary);
       color: var(--primary-foreground);
       border-radius: 9999px;
       font-weight: 600;
-      letter-spacing: -0.01em;
-      transition: transform 140ms cubic-bezier(0.28, 0.11, 0.32, 1), opacity 140ms ease;
+      letter-spacing: -0.012em;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 4px 14px -4px rgba(0, 0, 0, 0.26),
+        0 1px 2px rgba(0, 0, 0, 0.12);
+      transition: transform 150ms var(--spring-apple), opacity 140ms ease, box-shadow 200ms var(--spring-apple);
     }
-    .ios-btn-primary:hover { opacity: 0.92; }
-    .ios-btn-primary:active { transform: scale(0.97); }
+    .ios-btn-primary:hover {
+      opacity: 0.94;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 6px 20px -6px rgba(0, 0, 0, 0.32),
+        0 2px 4px rgba(0, 0, 0, 0.12);
+    }
+    .ios-btn-primary:active { transform: scale(0.96); }
+
     .ios-btn-secondary {
-      background: color-mix(in srgb, var(--foreground) 6.5%, transparent);
+      background: color-mix(in srgb, var(--foreground) 6.2%, transparent);
       color: var(--foreground);
       border-radius: 9999px;
       font-weight: 600;
-      letter-spacing: -0.01em;
-      transition: transform 140ms cubic-bezier(0.28, 0.11, 0.32, 1), background-color 140ms ease;
+      letter-spacing: -0.012em;
+      border: 0.5px solid color-mix(in srgb, var(--foreground) 4%, transparent);
+      transition: transform 150ms var(--spring-apple), background-color 160ms ease, color 160ms ease;
     }
     .ios-btn-secondary:hover { background: color-mix(in srgb, var(--foreground) 10%, transparent); }
-    .ios-btn-secondary:active { transform: scale(0.97); }
+    .ios-btn-secondary:active { transform: scale(0.96); }
+
+    /* Brand Logo Squircle Bevel */
+    .hilo-logo-mark {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        0 2px 8px -2px rgba(0, 0, 0, 0.22);
+      transition: transform 200ms var(--spring-apple), background-color 320ms ease;
+    }
+    .hilo-logo-mark:hover { transform: scale(1.05); }
+
+    /* Editorial SF Pro Typography Scale */
     .ios-large-title {
-      font-size: 32px;
-      line-height: 1.08;
+      font-size: 33px;
+      line-height: 1.06;
       font-weight: 700;
-      letter-spacing: -0.032em;
+      letter-spacing: -0.036em;
     }
     @media (min-width: 640px) {
-      .ios-large-title { font-size: 36px; }
+      .ios-large-title { font-size: 38px; letter-spacing: -0.038em; }
     }
     .ios-title-2 {
       font-size: 21px;
-      line-height: 1.2;
+      line-height: 1.18;
       font-weight: 700;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.028em;
     }
 
     /* Authentic iOS Toggle Switch */
     .ios-switch {
       position: relative;
       display: inline-flex;
-      width: 46px;
-      height: 27px;
+      width: 48px;
+      height: 28px;
       flex-shrink: 0;
       cursor: pointer;
     }
@@ -152,63 +262,108 @@
       position: absolute;
       inset: 0;
       border-radius: 9999px;
-      background: color-mix(in srgb, var(--foreground) 16%, transparent);
-      transition: background-color 200ms cubic-bezier(0.28, 0.11, 0.32, 1);
+      background: color-mix(in srgb, var(--foreground) 15%, transparent);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background-color 220ms var(--spring-apple);
     }
     .ios-switch-thumb {
       position: absolute;
       top: 2.5px;
       left: 2.5px;
-      width: 22px;
-      height: 22px;
+      width: 23px;
+      height: 23px;
       border-radius: 9999px;
       background: #FFFFFF;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), 0 0.5px 1px rgba(0, 0, 0, 0.1);
-      transition: transform 200ms cubic-bezier(0.28, 0.11, 0.32, 1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), 0 0.5px 1px rgba(0, 0, 0, 0.1);
+      transition: transform 240ms var(--spring-apple), width 160ms var(--spring-apple);
     }
-    .ios-switch input:checked ~ .ios-switch-track {
-      background: #34C759;
-    }
-    .ios-switch input:checked ~ .ios-switch-thumb {
-      transform: translateX(19px);
-    }
+    .ios-switch:active .ios-switch-thumb { width: 27px; }
+    .ios-switch input:checked ~ .ios-switch-track { background: #34C759; }
+    .ios-switch input:checked ~ .ios-switch-thumb { transform: translateX(20px); }
+    .ios-switch:active input:checked ~ .ios-switch-thumb { transform: translateX(16px); }
 
-    .garment-svg { width: 100%; height: 100%; display: block; }
-    .card-enter { animation: cardIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    /* Micro-animations & Physics */
+    .garment-svg { width: 100%; height: 100%; display: block; transition: transform 320ms var(--spring-apple); }
+    .card-enter { animation: cardIn 340ms var(--spring-snappy) both; }
     .card-exit-left { animation: exitLeft 210ms cubic-bezier(0.4, 0, 1, 1) both; }
     .card-exit-right { animation: exitRight 210ms cubic-bezier(0.4, 0, 1, 1) both; }
-    .ob-step-in { animation: obIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .view-enter { animation: viewIn 280ms var(--spring-snappy) both; }
+    .ob-step-in { animation: obIn 300ms var(--spring-snappy) both; }
+    .stagger-item { animation: staggerUp 340ms var(--spring-snappy) both; }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes staggerUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     @keyframes obIn {
       from { opacity: 0; transform: translateX(18px); }
       to { opacity: 1; transform: translateX(0); }
     }
     @keyframes cardIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      from { opacity: 0; transform: translateY(12px) scale(0.978); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     @keyframes exitLeft {
       from { opacity: 1; transform: translateX(0) rotate(0deg); }
-      to { opacity: 0; transform: translateX(-52px) rotate(-3deg); }
+      to { opacity: 0; transform: translateX(-56px) rotate(-3.5deg); }
     }
     @keyframes exitRight {
       from { opacity: 1; transform: translateX(0) rotate(0deg); }
-      to { opacity: 0; transform: translateX(52px) rotate(3deg); }
+      to { opacity: 0; transform: translateX(56px) rotate(3.5deg); }
     }
-    .modal-backdrop { animation: fadeIn 170ms ease-out both; }
-    .modal-sheet { animation: sheetUp 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .modal-backdrop { animation: fadeIn 190ms ease-out both; }
+    .modal-sheet {
+      animation: sheetUp 320ms var(--spring-snappy) both;
+      box-shadow: inset 0 1px 0 var(--specular), 0 24px 70px -12px rgba(0, 0, 0, 0.35);
+    }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp {
-      from { opacity: 0; transform: translateY(22px) scale(0.985); }
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
+    #toast > div {
+      animation: toastPop 260ms var(--spring-snappy) both;
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.38), 0 0 0 0.5px rgba(255, 255, 255, 0.14) inset;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Color Harmony DNA Strip */
+    .color-dna-bar {
+      display: flex;
+      height: 5px;
+      border-radius: 9999px;
+      overflow: hidden;
+      gap: 2px;
+      width: 56px;
+      flex-shrink: 0;
+    }
+    .color-dna-bar > i {
+      flex: 1;
+      height: 100%;
+      border-radius: 9999px;
+      box-shadow: inset 0 0 0 0.5px rgba(128, 128, 128, 0.22);
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .swatch-ring { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.25); }
-    .folder-drop-active { outline: 2px dashed var(--foreground); outline-offset: 2px; transform: scale(1.03); }
-    .dragging-card { opacity: 0.5; transform: scale(0.96); }
+    .swatch-ring { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.24); }
+    .folder-drop-active { outline: 2px dashed var(--style-accent, var(--foreground)); outline-offset: 3px; transform: scale(1.03); }
+    .dragging-card { opacity: 0.45; transform: scale(0.96); }
     .swipe-card { touch-action: pan-y; user-select: none; will-change: transform; }
-    .bottom-nav-pad { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
+    .bottom-nav-pad { padding-bottom: max(0.7rem, env(safe-area-inset-bottom)); }
     .top-safe-pad { padding-top: max(0.65rem, env(safe-area-inset-top)); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
     /* ---------- SUBTLE ADAPTIVE APPLE STYLE THEMES ---------- */
     :root {
       --style-accent: var(--primary);
@@ -303,11 +458,11 @@
   </div>
 
   <!-- STICKY TRANSLUCENT APPLE TOP BAR -->
-  <header class="sticky top-0 z-30 surface-glass border-b ios-sep top-safe-pad">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
+  <header id="app-header" class="sticky top-0 z-30 surface-glass border-b border-transparent top-safe-pad">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-3">
       <!-- Mini Brand -->
-      <button id="brand-home" type="button" class="flex items-center gap-2 text-left cursor-pointer shrink-0">
-        <span class="w-7 h-7 rounded-[9px] bg-[var(--foreground)] text-[var(--background)] flex items-center justify-center shrink-0">
+      <button id="brand-home" type="button" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0 group">
+        <span class="hilo-logo-mark w-7 h-7 rounded-[9px] bg-[var(--foreground)] text-[var(--background)] flex items-center justify-center shrink-0">
           <svg class="w-[17px] h-[17px]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <path d="M8 6.5V21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
             <path d="M20 6.5V21.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
@@ -449,28 +604,30 @@
     </section>
   </div>
 
-  <!-- iOS TRANSLUCENT BOTTOM TAB BAR (Mobile) -->
-  <nav aria-label="Navegación móvil" class="sm:hidden fixed bottom-0 inset-x-0 z-40 surface-glass-card border-t ios-sep bottom-nav-pad px-2 pt-1.5">
-    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
-      <button data-tab="discover" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
-        <span>Descubrir</span>
-      </button>
-      <button data-tab="styles" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072"/></svg>
-        <span>Estilos</span>
-      </button>
-      <button data-tab="saved" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer relative">
-        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg>
-        <span>Outfits</span>
-        <span id="m-badge-saved" class="absolute top-0.5 right-3 text-xs font-semibold opacity-65 tabular-nums"></span>
-      </button>
-      <button data-tab="closet" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs cursor-pointer">
-        <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>
-        <span>Prendas</span>
-      </button>
-    </div>
-  </nav>
+  <!-- iOS FLOATING GLASS CAPSULE TAB BAR (Mobile) -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 pointer-events-none bottom-nav-pad px-4">
+    <nav aria-label="Navegación móvil" class="pointer-events-auto floating-tab-bar max-w-sm mx-auto rounded-full p-1.5">
+      <div class="grid grid-cols-4 gap-1">
+        <button data-tab="discover" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium cursor-pointer">
+          <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z"/></svg>
+          <span>Descubrir</span>
+        </button>
+        <button data-tab="styles" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium cursor-pointer">
+          <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 0 0 5.304 0l6.401-6.402M6.75 21A3.75 3.75 0 0 1 3 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 0 0 3.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072"/></svg>
+          <span>Estilos</span>
+        </button>
+        <button data-tab="saved" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium cursor-pointer relative">
+          <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z"/></svg>
+          <span>Outfits</span>
+          <span id="m-badge-saved" class="absolute top-0.5 right-3.5 text-[10px] font-semibold opacity-70 tabular-nums"></span>
+        </button>
+        <button data-tab="closet" type="button" class="m-tab-btn flex flex-col items-center gap-0.5 py-1.5 rounded-full text-[11px] font-medium cursor-pointer">
+          <svg class="w-[21px] h-[21px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z"/></svg>
+          <span>Prendas</span>
+        </button>
+      </div>
+    </nav>
+  </div>
 
   <!-- SHEET: CREATE / EDIT FOLDER -->
   <div id="modal-folder" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
@@ -2091,15 +2248,116 @@
       };
     }
 
+    function scoreUprightMask(g, G, aspect) {
+      // Measure 10 horizontal bands: width profile & internal leg gap
+      const wB = [], gapB = [];
+      let upperSplit = 0, upperTot = 0, lowerSplit = 0, lowerTot = 0;
+      for (let b = 0; b < 10; b++) {
+        const y0 = Math.floor(b * G / 10), y1 = Math.floor((b + 1) * G / 10);
+        let ws = 0, gs = 0, rc = 0;
+        for (let y = y0; y < y1; y++) {
+          let lx = -1, rx = -1;
+          for (let x = 0; x < G; x++) if (g[y * G + x]) { if (lx < 0) lx = x; rx = x; }
+          if (rx > lx) {
+            const span = rx - lx + 1;
+            let empty = 0;
+            for (let x = lx + 1; x < rx; x++) if (!g[y * G + x]) empty++;
+            const gr = empty / G;
+            ws += span / G; gs += gr; rc++;
+            if (b >= 1 && b <= 4) { upperTot++; if (gr >= 0.065) upperSplit++; }
+            if (b >= 5 && b <= 8) { lowerTot++; if (gr >= 0.065) lowerSplit++; }
+          }
+        }
+        wB.push(rc ? ws / rc : 0);
+        gapB.push(rc ? gs / rc : 0);
+      }
+      let lrM = 0, lrT = 0;
+      for (let y = 0; y < G; y++) for (let x = 0; x < G / 2; x++) {
+        const a1 = g[y * G + x], a2 = g[y * G + (G - 1 - x)];
+        if (a1 || a2) { lrT++; if (a1 === a2) lrM++; }
+      }
+      const symLR = lrT ? lrM / lrT : 0;
+      const uSplit = upperTot ? upperSplit / upperTot : 0;
+      const lSplit = lowerTot ? lowerSplit / lowerTot : 0;
+      const topW = (wB[1] + wB[2] + wB[3]) / 3;
+      const botW = (wB[6] + wB[7] + wB[8]) / 3;
+
+      let score = 0;
+      // Garments standing upright are bilaterally symmetric left-to-right
+      score += symLR * 45;
+      // Upright trousers/shorts: leg split is at the bottom, solid waistband at top
+      if (lSplit > 0.25 && lSplit > uSplit + 0.12) score += 45 + (lSplit - uSplit) * 35;
+      else if (uSplit > 0.25 && uSplit > lSplit + 0.12) score -= 45 + (uSplit - lSplit) * 35;
+      // Upright tops/jackets/hoodies: wider shoulder/sleeve mass sits above narrower hem
+      if (lSplit < 0.25 && uSplit < 0.25) {
+        score += (topW - botW) * 55;
+      }
+      // Subtle preference for portrait/square framing of clothing over wide sideways framing
+      if (aspect >= 0.45 && aspect <= 1.18) score += 16;
+      else if (aspect > 1.32) score -= 18;
+      // Reward top-band neck/collar indent vs completely flat hem
+      if (wB[0] > 0.15 && wB[0] < topW * 0.85 && gapB[0] < 0.08) score += 12;
+      return score;
+    }
+
+    function rotateSquareMask(src, G, deg) {
+      if (deg === 0) return src;
+      const out = new Uint8Array(G * G);
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        let sx = x, sy = y;
+        if (deg === 90) { sx = y; sy = G - 1 - x; }
+        else if (deg === 180) { sx = G - 1 - x; sy = G - 1 - y; }
+        else if (deg === 270) { sx = G - 1 - y; sy = x; }
+        out[y * G + x] = src[sy * G + sx];
+      }
+      return out;
+    }
+
     function suggestGarmentRotation(srcCanvas) {
       const a = analyzePhoto(srcCanvas);
       const geo = extractMaskGeometry(a);
       if (!geo || geo.pairOfShoes) return 0;
-      if (geo.aspect > 1.48 && geo.symTB > 0.68 && (geo.symTB - geo.symLR) > 0.09) {
-        return 90;
+
+      // Never rotate a clear side-profile shoe (low LR & TB symmetry, wide horizontal silhouette)
+      if (geo.aspect >= 1.25 && geo.symLR < 0.72 && geo.symTB < 0.72 && geo.lowerSplitRatio < 0.20) {
+        return 0;
       }
-      if (geo.aspect < 1.15 && geo.upperSplitRatio > 0.60 && (geo.upperSplitRatio - geo.lowerSplitRatio) > 0.35) {
-        return 180;
+
+      // Build normalized 48x48 mask inside garment bbox
+      const { w, h, fgMask } = a;
+      let minX = w, maxX = 0, minY = h, maxY = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (fgMask[y * w + x]) {
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      if (bw < 10 || bh < 10) return 0;
+
+      const G = 48, base = new Uint8Array(G * G);
+      for (let gy = 0; gy < G; gy++) {
+        const sy = Math.min(maxY, minY + Math.floor((gy + 0.5) * bh / G));
+        for (let gx = 0; gx < G; gx++) {
+          const sx = Math.min(maxX, minX + Math.floor((gx + 0.5) * bw / G));
+          if (fgMask[sy * w + sx]) base[gy * G + gx] = 1;
+        }
+      }
+
+      // Score all 4 cardinal angles; only rotate if clearly better than 0° (margin avoids false flips)
+      const s0 = scoreUprightMask(base, G, geo.aspect);
+      let bestDeg = 0, bestScore = s0;
+      for (const deg of [90, 180, 270]) {
+        const rotMask = rotateSquareMask(base, G, deg);
+        const rotAspect = (deg === 90 || deg === 270) ? (1 / geo.aspect) : geo.aspect;
+        const sc = scoreUprightMask(rotMask, G, rotAspect);
+        if (sc > bestScore) { bestScore = sc; bestDeg = deg; }
+      }
+
+      // Clear confidence margins: sideways swap needs strong improvement; 180° flip needs clear inversion
+      const minGain = bestDeg === 180 ? 11 : 14;
+      if (bestDeg !== 0 && (bestScore - s0) >= minGain) {
+        return bestDeg;
       }
       return 0;
     }
@@ -2405,18 +2663,38 @@
     }
     const BASE_TOP_SHAPES = new Set(['tshirt','tank','polo','linen_shirt','shirt','turtleneck']);
     const MID_TOP_SHAPES = new Set(['sweatshirt','hoodie','sweater','cardigan']);
+    // Realistic outer-layer compatibility (prevents e.g. overshirt over hoodie!)
+    const OUTER_BLOCKED_OVER = {
+      overshirt: new Set(['hoodie','sweatshirt','sweater','cardigan']),
+      blazer:    new Set(['hoodie','sweatshirt']),
+      denim_jacket: new Set([]),
+      bomber:    new Set([]),
+      trench:    new Set([]),
+      puffer:    new Set([]),
+      coat:      new Set([])
+    };
     function isMidLayerItem(it) { return it && it.category === 'top' && MID_TOP_SHAPES.has(it.shape); }
     function isBaseLayerItem(it) { return it && it.category === 'top' && BASE_TOP_SHAPES.has(it.shape); }
     function canLayerBaseUnderMid(base, mid) {
       if (!base || !mid || base.id === mid.id) return false;
-      // Avoid clunky turtleneck under hoodie/sweatshirt, or linen short-sleeve shirt under hoodie
+      // Avoid clunky collar/fabric stacking inside hoodies & sweatshirts
       if (base.shape === 'turtleneck' && (mid.shape === 'hoodie' || mid.shape === 'sweatshirt')) return false;
       if (base.shape === 'linen_shirt' && (mid.shape === 'hoodie' || mid.shape === 'sweatshirt')) return false;
+      if (base.shape === 'polo' && (mid.shape === 'hoodie' || mid.shape === 'sweatshirt')) return false;
       if (base.shape === 'shirt' && mid.shape === 'hoodie') return false;
       return true;
     }
+    function canLayerTopUnderOuter(topOrMid, outer) {
+      if (!outer || !topOrMid) return true;
+      const blocked = OUTER_BLOCKED_OVER[outer.shape];
+      return !blocked || !blocked.has(topOrMid.shape);
+    }
 
     function evaluateOutfit(combo) {
+      // Enforce realistic physical layering order everywhere (Discover, Outfit de hoy, locks)
+      if (combo.mid && !canLayerBaseUnderMid(combo.top, combo.mid)) return null;
+      if (combo.outer && combo.mid && !canLayerTopUnderOuter(combo.mid, combo.outer)) return null;
+      if (combo.outer && !combo.mid && !canLayerTopUnderOuter(combo.top, combo.outer)) return null;
       const pcs=[combo.outer, combo.mid, combo.top, combo.bottom, combo.shoes].filter(Boolean);
       const cols=pcs.map(p=>p.colorId), uCols=[...new Set(cols)];
       const nnFam=[...new Set(cols.map(id=>COLOR_MAP[id]).filter(c=>c&&!c.neutral).map(c=>c.family))];
@@ -2500,16 +2778,17 @@
         if (o && wantRealLayers && bases.length && mids.length) {
           const rankedBases = [...bases].sort((a,b)=>(['blanco','crema','negro','gris_claro'].includes(b.colorId)?1:0)-(['blanco','crema','negro','gris_claro'].includes(a.colorId)?1:0)).slice(0, lockedIds.top ? bases.length : 4);
           for (const m of mids) {
+            if (!canLayerTopUnderOuter(m, o)) continue;
             for (const t of rankedBases) {
               if (canLayerBaseUnderMid(t, m)) pushStack(t, m, o);
             }
           }
         } else if (!o && lockedIds.mid && mids.length) {
-          // If user locked a mid-layer (e.g. hoodie) and layerMode is mix, still keep it!
           for (const m of mids) pushStack(m, null, null);
         }
         if (!lockedIds.mid) {
           for (const t of anyTops) {
+            if (o && !canLayerTopUnderOuter(t, o)) continue;
             if (o && state.prefs.temp==='cold' && bases.length && mids.length && !['turtleneck','hoodie','sweater'].includes(t.shape) && !lockedIds.top) continue;
             pushStack(t, null, o);
           }
@@ -2728,7 +3007,8 @@
       const tilesHtml = is3Layer
         ? `<div class="space-y-2.5 sm:space-y-3"><div class="grid grid-cols-3 gap-2 sm:gap-3">${entries.slice(0,3).map(([c,i,lbl])=>renderPieceTile(c,i,lbl)).join('')}</div><div class="grid grid-cols-2 gap-2.5 sm:gap-3 max-w-[440px] mx-auto">${entries.slice(3).map(([c,i,lbl])=>renderPieceTile(c,i,lbl)).join('')}</div></div>`
         : `<div class="grid ${entries.length===4?'grid-cols-2 sm:grid-cols-4':'grid-cols-3'} gap-2.5 sm:gap-3">${entries.map(([c,i,lbl])=>renderPieceTile(c,i,lbl)).join('')}</div>`;
-      const swatches=o.colorIds.map(id=>{const c=COLOR_MAP[id]||PALETTE[0];return`<span title="${c.name}" class="inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)]"><i class="w-3 h-3 rounded-full swatch-ring inline-block" style="background:${c.hex}"></i><span class="hidden sm:inline">${c.name}</span></span>`;}).join('');
+      const dnaBar = `<span class="color-dna-bar" title="Armonía cromática">${o.colorIds.map(id=>`<i style="background:${(COLOR_MAP[id]||PALETTE[0]).hex}"></i>`).join('')}</span>`;
+      const swatches=o.colorIds.map(id=>{const c=COLOR_MAP[id]||PALETTE[0];return`<span title="${c.name}" class="hidden sm:inline-flex items-center gap-1 text-xs text-[var(--muted-foreground)]"><i class="w-2.5 h-2.5 rounded-full swatch-ring inline-block" style="background:${c.hex}"></i><span>${c.name}</span></span>`;}).join('');
       const lc=Object.values(lockedIds).filter(Boolean).length;
       const lockBarHtml = lc
         ? `<div class="flex items-center gap-2 shrink-0"><button id="btn-remix-locked" type="button" class="ios-btn-secondary px-3 py-1.5 text-xs cursor-pointer">${lc===1?'Otro con esta':`Otro (${lc} fijas)`}</button><button id="btn-clear-locks" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Soltar</button></div>`
@@ -2740,26 +3020,26 @@
           <div class="px-5 py-3.5 flex items-center justify-between gap-2 border-b ios-sep">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2.5 py-1 rounded-full ios-fill text-xs font-semibold shrink-0">${escapeHtml(o.rule)}</span>
-              <span class="text-xs font-medium text-[var(--muted-foreground)] tabular-nums shrink-0">${o.score}%</span>
+              <span class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums shrink-0">${o.score}%</span>
               <button type="button" id="card-style-link" class="hidden sm:inline text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] truncate cursor-pointer">· ${escapeHtml(o.styleName)}</button>
             </div>
-            <div class="flex items-center gap-2 min-w-0 overflow-hidden">${swatches}</div>
+            <div class="flex items-center gap-2.5 min-w-0 overflow-hidden">${swatches}${dnaBar}</div>
           </div>
           <div class="p-4 sm:p-5">
             ${tilesHtml}
             <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5"><p class="text-[13px] text-[var(--muted-foreground)] leading-snug min-w-0 flex-1">${escapeHtml(o.reason)}</p>${lockBarHtml}</div>
           </div>
           <div class="px-4 sm:px-5 pb-5 pt-1 flex items-center justify-center gap-2.5">
-            <button id="act-prev" type="button" title="Anterior" ${discoverHistory.length?'':'disabled'} class="w-11 h-11 shrink-0 rounded-full ios-fill text-[var(--foreground)] disabled:opacity-30 disabled:pointer-events-none transition inline-flex items-center justify-center cursor-pointer active:scale-95">
+            <button id="act-prev" type="button" title="Anterior" ${discoverHistory.length?'':'disabled'} class="w-11 h-11 shrink-0 rounded-full ios-fill text-[var(--foreground)] hover:ios-fill-strong disabled:opacity-30 disabled:pointer-events-none transition inline-flex items-center justify-center cursor-pointer active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg>
             </button>
-            <button id="act-dislike" type="button" class="flex-1 sm:flex-none sm:min-w-[130px] h-11 px-4 ios-btn-secondary text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <button id="act-dislike" type="button" class="flex-1 sm:flex-none sm:min-w-[132px] h-11 px-4 ios-btn-secondary hover:text-[#FF3B30] text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg><span>Quitar</span>
             </button>
             <button id="act-skip" type="button" title="${lc?'Otro con las prendas fijas':'Otro outfit'}" class="w-11 h-11 shrink-0 rounded-full ios-fill text-[var(--foreground)] transition inline-flex items-center justify-center cursor-pointer active:scale-95">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg>
             </button>
-            <button id="act-like" type="button" class="flex-1 sm:flex-none sm:min-w-[130px] h-11 px-4 ios-btn-primary text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
+            <button id="act-like" type="button" class="flex-1 sm:flex-none sm:min-w-[132px] h-11 px-4 ios-btn-primary text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/></svg><span>Guardar</span>
             </button>
           </div>
@@ -2812,7 +3092,7 @@
       document.getElementById('closet-analysis-card').innerHTML=`<div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold text-[var(--muted-foreground)]">Tu armario</p><p class="text-[15px] font-semibold mt-0.5">${a.total?`Afinidad natural: ${escapeHtml(a.topStyle.name)} (${a.topStyle.affinity}%)`:'Añade prendas para analizar'}</p></div><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${a.total}</span></div><div class="space-y-2"><div class="h-2.5 w-full rounded-full overflow-hidden flex ios-fill"><div style="width:${a.pureNeutralPct}%;background:var(--foreground);opacity:0.85"></div><div style="width:${a.earthNeutralPct}%;background:#B3885A"></div><div style="width:${a.accentPct}%;background:#5F6B4D"></div></div><div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--muted-foreground)]"><span>Neutros <strong class="text-[var(--foreground)] tabular-nums">${a.pureNeutralPct}%</strong></span><span>Tierra / Marino <strong class="text-[var(--foreground)] tabular-nums">${a.earthNeutralPct}%</strong></span><span>Acentos <strong class="text-[var(--foreground)] tabular-nums">${a.accentPct}%</strong></span></div></div>${topDots?`<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t ios-sep">${topDots}</div>`:''}<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(a.tip)}</p>`;
       const grid=document.getElementById('styles-grid');
       const STYLE_ACCENT = { old_money:'#2C3F32', clean_cani:'#1E324D', drip:'#1F3B78', stockholm:'#3C4A5E', starboy:'#5A2232', gorpcore:'#294A39', opium:'#09090B', y2k:'#4B3E7A' };
-      grid.innerHTML=a.styleStats.map(st=>{const act=state.prefs.activeStyle===st.id;const acc=STYLE_ACCENT[st.id]||'#1D1D1F';return`<article class="ios-card p-5 flex flex-col gap-3 ${act?'ios-locked-ring':''}"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${acc}"></span><h3 class="text-[15px] font-semibold tracking-tight truncate">${escapeHtml(st.name)}</h3><span class="px-2 py-0.5 rounded-full ios-fill text-xs font-medium text-[var(--muted-foreground)] shrink-0">${escapeHtml(st.badge||'')}</span></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(st.tag)}</p></div><span class="px-2.5 py-1 rounded-full ios-fill text-xs font-semibold tabular-nums shrink-0">${st.affinity}%</span></div><div class="flex items-center gap-1.5">${st.swatches.map(id=>`<i class="w-4 h-4 rounded-full swatch-ring inline-block" style="background:${COLOR_MAP[id].hex}"></i>`).join('')}</div><p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(st.desc)}</p><div class="rounded-xl ios-fill px-3 py-2 text-xs space-y-1 flex-1"><p class="leading-snug"><strong class="text-[var(--foreground)]">Sí:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.yesText||'')}</span></p><p class="leading-snug"><strong class="text-[var(--foreground)]">No:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.noText||'')}</span></p></div><div class="flex items-center justify-between gap-2 pt-2 border-t ios-sep"><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${st.count} ${st.count===1?'look':'looks'}</span><button type="button" data-select-style="${st.id}" class="px-4 py-1.5 text-xs cursor-pointer ${act?'ios-btn-primary':'ios-btn-secondary'}">${act?'Activo':'Elegir'}</button></div></article>`;}).join('');
+      grid.innerHTML=a.styleStats.map((st,idx)=>{const act=state.prefs.activeStyle===st.id;const acc=STYLE_ACCENT[st.id]||'#1D1D1F';return`<article style="animation-delay:${Math.min(idx,8)*28}ms" class="stagger-item ios-card ios-card-interactive p-5 flex flex-col gap-3 ${act?'ios-locked-ring':''}"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0 swatch-ring" style="background:${acc}"></span><h3 class="text-[15px] font-semibold tracking-tight truncate">${escapeHtml(st.name)}</h3><span class="px-2 py-0.5 rounded-full ios-fill text-xs font-medium text-[var(--muted-foreground)] shrink-0">${escapeHtml(st.badge||'')}</span></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(st.tag)}</p></div><span class="px-2.5 py-1 rounded-full ios-fill text-xs font-semibold tabular-nums shrink-0">${st.affinity}%</span></div><div class="flex items-center gap-1.5">${st.swatches.map(id=>`<i class="w-4 h-4 rounded-full swatch-ring inline-block" style="background:${COLOR_MAP[id].hex}"></i>`).join('')}</div><p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(st.desc)}</p><div class="rounded-xl ios-fill px-3 py-2 text-xs space-y-1 flex-1"><p class="leading-snug"><strong class="text-[var(--foreground)]">Sí:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.yesText||'')}</span></p><p class="leading-snug"><strong class="text-[var(--foreground)]">No:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.noText||'')}</span></p></div><div class="flex items-center justify-between gap-2 pt-2 border-t ios-sep"><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${st.count} ${st.count===1?'look':'looks'}</span><button type="button" data-select-style="${st.id}" class="px-4 py-1.5 text-xs cursor-pointer ${act?'ios-btn-primary':'ios-btn-secondary'}">${act?'Activo':'Elegir'}</button></div></article>`;}).join('');
       grid.querySelectorAll('[data-select-style]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.selectStyle;state.prefs.activeStyle=state.prefs.activeStyle===id?'all':id;saveState();currentOutfit=null;recentKeys=[];renderChrome();if(state.prefs.activeStyle!=='all'){showToast(`Estilo «${STYLE_MAP[state.prefs.activeStyle].name}» activo.`);switchTab('discover');}else renderStyles();}));
       renderMultiplierAndCPW();
     }
@@ -2920,9 +3200,9 @@
       const grid=document.getElementById('closet-grid'), q=closetQuery.trim().toLowerCase();
       const items=state.items.filter(i=>{if(closetFilterCat!=='all'&&i.category!==closetFilterCat)return false;if(!q)return true;return i.name.toLowerCase().includes(q)||(COLOR_MAP[i.colorId]?.name.toLowerCase()||'').includes(q)||(SHAPE_MAP[i.shape]?.label.toLowerCase()||'').includes(q);});
       if(!items.length){grid.innerHTML=`<div class="col-span-full ios-card p-10 text-center space-y-3"><p class="ios-title-2">${q?'Sin resultados':'Tu armario está vacío'}</p><button id="c-add" type="button" class="ios-btn-primary px-5 py-2.5 text-xs cursor-pointer">Añadir prenda</button></div>`;document.getElementById('c-add')?.addEventListener('click',()=>openItemModal());return;}
-      grid.innerHTML=items.map(it=>{
+      grid.innerHTML=items.map((it,idx)=>{
         const col=COLOR_MAP[it.colorId]||PALETTE[0], shL=SHAPE_MAP[it.shape]?.label||CAT_LABELS[it.category], inactive=it.active===false, sDots=(it.seasons||[]).map(s=>({spring:'P',summer:'V',autumn:'O',winter:'I'}[s])).join(' ');
-        return`<article class="ios-card overflow-hidden flex flex-col ${inactive?'opacity-50':''}" style="border-radius:20px"><div class="relative aspect-square bg-[var(--background)] ${it.photo?'p-0':'p-2.5'} flex items-center justify-center">${renderGarmentVisual(it)}${inactive?'<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full surface-glass-card text-xs font-semibold">Oculta</span>':''}</div><div class="p-3 flex-1 flex flex-col gap-2 border-t ios-sep"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full swatch-ring shrink-0" style="background:${col.hex}"></span><p class="text-xs font-semibold truncate">${escapeHtml(it.name)}</p></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(shL)} · ${sDots}${(state.features?.cpw!==false && it.price>0 && it.wearCount>0)?` · ${(it.price/it.wearCount).toFixed(2).replace('.',',')} €/uso`:''}</p></div><div class="mt-auto flex items-center justify-between gap-1 pt-2 border-t ios-sep"><button data-toggle-active="${it.id}" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">${inactive?'Activar':'Lavandería'}</button><div class="flex items-center gap-0.5"><button data-edit-item="${it.id}" type="button" title="Editar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"/></svg></button><button data-del-item="${it.id}" type="button" title="Eliminar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[#FF3B30] cursor-pointer"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button></div></div></div></article>`;
+        return`<article style="animation-delay:${Math.min(idx,12)*22}ms" class="stagger-item group ios-card ios-card-interactive overflow-hidden flex flex-col ${inactive?'opacity-50':''}" style="border-radius:20px"><div class="relative aspect-square bg-[var(--background)] overflow-hidden ${it.photo?'p-0':'p-2.5'} flex items-center justify-center [&>*]:transition-transform [&>*]:duration-300 group-hover:[&>*]:scale-[1.04]">${renderGarmentVisual(it)}${inactive?'<span class="absolute top-2 left-2 px-2 py-0.5 rounded-full surface-glass-card text-[11px] font-semibold">Oculta</span>':''}</div><div class="p-3 flex-1 flex flex-col gap-2 border-t ios-sep"><div class="min-w-0"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full swatch-ring shrink-0" style="background:${col.hex}"></span><p class="text-xs font-semibold truncate">${escapeHtml(it.name)}</p></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(shL)} · ${sDots}${(state.features?.cpw!==false && it.price>0 && it.wearCount>0)?` · ${(it.price/it.wearCount).toFixed(2).replace('.',',')} €/uso`:''}</p></div><div class="mt-auto flex items-center justify-between gap-1 pt-2 border-t ios-sep"><button data-toggle-active="${it.id}" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">${inactive?'Activar':'Lavandería'}</button><div class="flex items-center gap-0.5"><button data-edit-item="${it.id}" type="button" title="Editar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:ios-fill cursor-pointer transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"/></svg></button><button data-del-item="${it.id}" type="button" title="Eliminar" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--muted-foreground)] hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 cursor-pointer transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg></button></div></div></div></article>`;
       }).join('');
       grid.querySelectorAll('[data-toggle-active]').forEach(b=>b.addEventListener('click',()=>{const it=state.items.find(i=>i.id===b.dataset.toggleActive);if(!it)return;it.active=it.active===false;if(!it.active&&lockedIds[it.category]===it.id)lockedIds[it.category]=null;saveState();currentOutfit=null;renderCloset();}));
       grid.querySelectorAll('[data-edit-item]').forEach(b=>b.addEventListener('click',()=>{const it=state.items.find(i=>i.id===b.dataset.editItem);if(it)openItemModal(it);}));
@@ -2938,9 +3218,15 @@
 
     function switchTab(tab){
       activeTab=tab; renderChrome();
+      const map={discover:'view-discover',styles:'view-styles',saved:'view-saved',closet:'view-closet'};
+      const el=document.getElementById(map[tab]);
+      if(el){ el.classList.remove('view-enter'); void el.offsetWidth; el.classList.add('view-enter'); }
       if(tab==='discover')renderDiscover(); if(tab==='styles')renderStyles(); if(tab==='saved')renderSaved(); if(tab==='closet')renderCloset();
       window.scrollTo({top:0,behavior:'smooth'});
     }
+    window.addEventListener('scroll', () => {
+      document.getElementById('app-header')?.classList.toggle('header-scrolled', window.scrollY > 10);
+    }, { passive: true });
 
     // ---------- MODALS ----------
     function renderFolderCoverPreview(){
