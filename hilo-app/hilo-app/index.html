@@ -917,6 +917,7 @@
           </svg>
         </span>
         <span class="text-[15px] font-semibold tracking-tight">Hilo</span>
+        <span data-dev-version class="px-1.5 py-0.5 rounded-full ios-fill text-[10px] font-semibold text-[var(--muted-foreground)] tabular-nums leading-none">v27.2</span>
       </button>
 
       <!-- Desktop Segmented Tab Control -->
@@ -1549,6 +1550,10 @@
             <label class="ios-btn-secondary px-3 py-1.5 text-xs cursor-pointer">Importar<input id="input-import" type="file" accept="application/json" class="hidden" /></label>
           </div>
         </div>
+        <div data-dev-version class="ios-row px-4 py-2.5 flex items-center justify-between gap-3">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Versión de prueba</span>
+          <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">v27.2</span>
+        </div>
       </div>
     </div>
   </div>
@@ -1832,6 +1837,10 @@
   <script>
   (() => {
     'use strict';
+
+    const APP_VERSION = 'v27.2';
+    const SHOW_DEV_VERSION = true; // Cambiar a false (y quitar data-dev-version) en el lanzamiento oficial
+    if (!SHOW_DEV_VERSION) document.querySelectorAll('[data-dev-version]').forEach(el => el.remove());
 
     const DB_NAME = 'HiloAppDB';
     const DB_STORE = 'state';
@@ -5411,11 +5420,18 @@
             }
           }
         }
-        // 2) Base-only stacks (camiseta/camisa/polo/cuello alto directly under outer or solo)
+        // 2) Base-only stacks (camiseta/camisa/polo/cuello alto directly under light outer or solo)
         if (!lockedIds.mid) {
+          const HEAVY_OUTER_SHAPES = new Set(['coat', 'puffer', 'trench']);
+          const outerNeedsMid = o && (
+            HEAVY_OUTER_SHAPES.has(o.shape) ||
+            ((state.prefs.temp === 'cold' || state.prefs.temp === 'cool') && (o.shape === 'bomber' || o.shape === 'denim_jacket'))
+          );
+          const hasCompatibleMidForOuter = outerNeedsMid && mids.some(m => canLayerTopUnderOuter(m, o) && validBasesForMid(m).length > 0);
           for (const t of bases) {
             if (o && !canLayerTopUnderOuter(t, o)) continue;
-            if (o && state.prefs.temp==='cold' && mids.length && t.shape!=='turtleneck' && !lockedIds.top) continue;
+            // Strict rule: never pair tee/polo/shirt directly under abrigo/plumífero/gabardina when a mid layer exists
+            if (hasCompatibleMidForOuter && t.shape !== 'turtleneck' && !lockedIds.top) continue;
             pushStack(t, null, o);
           }
         }
@@ -7934,7 +7950,11 @@
           const hasBase = pcs.some(isBaseLayerItem);
           const activeBases = state.items.filter(i => i.active !== false && isBaseLayerItem(i));
           const missingBaseForMid = hasMid && !hasBase && pcs.filter(isMidLayerItem).some(m => activeBases.some(b => canLayerBaseUnderMid(b, m)));
-          if (!missingBaseForMid) return state.dailyPick;
+          const outerPiece = pcs.find(p => p.category === 'outer');
+          const basePiece = pcs.find(isBaseLayerItem);
+          const activeMids = state.items.filter(i => i.active !== false && isMidLayerItem(i));
+          const missingMidForHeavyOuter = outerPiece && ['coat','puffer','trench'].includes(outerPiece.shape) && !hasMid && basePiece && basePiece.shape !== 'turtleneck' && activeMids.some(m => canLayerTopUnderOuter(m, outerPiece) && activeBases.some(b => canLayerBaseUnderMid(b, m)));
+          if (!missingBaseForMid && !missingMidForHeavyOuter) return state.dailyPick;
         }
       }
       const { candidates } = generateCandidates();
