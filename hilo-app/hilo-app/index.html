@@ -782,7 +782,13 @@
       box-shadow: 0 0 0 2px var(--active-accent, var(--foreground)), 0 12px 28px -10px rgba(0, 0, 0, 0.28);
     }
     .mq-piece-photo {
-      background: #F5F4F0;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .mq-piece-photo > img {
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
     }
     .mq-floor-shadow {
       position: absolute;
@@ -3334,14 +3340,31 @@
       return cut;
     }
 
-    // ---------- ON-DEVICE NEURAL CUTOUT (ISNet quantized via @imgly/background-removal@1.7.0, 0€ server) ----------
-    const HD_BG_MODULE_URL = 'https://esm.sh/@imgly/background-removal@1.7.0';
-    const HD_BG_DATA_PATH = 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/';
-    const HD_BG_CACHED_FLAG = 'hilo_hd_bg_cached_v1';
-    let _hdBgModule = null;
+    // ---------- ON-DEVICE ULTRA-FAST NEURAL CUTOUT (u2netp 4.4MB, 320x320, Apache-2.0, 0€ server) ----------
+    const ORT_MODULE_URL = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/ort.wasm.min.mjs';
+    const ORT_WASM_PATHS = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.21.0/dist/';
+    const U2NETP_MODEL_URL = 'https://huggingface.co/nfa04/u2netp-onnx/resolve/main/u2netp.onnx';
+    const U2NETP_CACHE_NAME = 'hilo-models-v1';
+    const HD_BG_CACHED_FLAG = 'hilo_u2netp_cached_v1';
+    let _ortMod = null;
+    let _u2Session = null;
+    let _u2InitPromise = null;
     let _hdBgRunning = false;
 
+    function measureAlphaCoverage(canvas) {
+      const S = 96;
+      const tc = document.createElement('canvas'); tc.width = S; tc.height = S;
+      const tctx = tc.getContext('2d');
+      tctx.drawImage(canvas, 0, 0, S, S);
+      const d = tctx.getImageData(0, 0, S, S).data;
+      let fg = 0;
+      const total = S * S;
+      for (let i = 3; i < d.length; i += 4) if (d[i] >= 110) fg++;
+      return fg / total;
+    }
+
     function buildAnalysisFromAlphaCutout(cutoutCanvas, fallbackBg = { r: 245, g: 244, b: 240 }) {
+      if (!cutoutCanvas) return null;
       const MAX = 112;
       const iw = cutoutCanvas.width, ih = cutoutCanvas.height;
       const sc = MAX / Math.max(iw, ih);
@@ -3354,14 +3377,18 @@
       const n = w * h;
       const raw = new Uint8Array(n);
       const labs = new Array(n);
+      let fgRaw = 0;
       for (let i = 0; i < n; i++) {
         const j = i * 4;
         labs[i] = rgbToLab(data[j], data[j + 1], data[j + 2]);
-        if (data[j + 3] >= 110) raw[i] = 1;
+        if (data[j + 3] >= 110) { raw[i] = 1; fgRaw++; }
       }
+      // Strict guardrail: reject empty/all-white OR untouched/all-opaque cutouts
+      const rawRatio = fgRaw / n;
+      if (rawRatio < 0.04 || rawRatio > 0.94) return null;
       const cleaned = keepMainComponents(raw, w, h);
       const bb = computeBboxFromMask(cleaned.mask, w, h);
-      if (bb.area < 0.03) return null;
+      if (bb.area < 0.04 || bb.area > 0.94) return null;
       const bgLab = rgbToLab(fallbackBg.r, fallbackBg.g, fallbackBg.b);
       return {
         w, h, data, labs,
@@ -3379,124 +3406,210 @@
       };
     }
 
-    let _hdBgDevice = null;
-    let _hdBgPreloading = false;
-    async function detectHdBgDevice() {
-      if (_hdBgDevice) return _hdBgDevice;
-      try {
-        if ('gpu' in navigator && navigator.gpu) {
-          const adapter = await navigator.gpu.requestAdapter();
-          if (adapter) { _hdBgDevice = 'gpu'; return 'gpu'; }
+    async function fetchModelBytesWithProgress(onProgress) {
+      // Try permanent Cache API first (0ms after first 4.4MB download!)
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(U2NETP_CACHE_NAME);
+          const hit = await cache.match(U2NETP_MODEL_URL);
+          if (hit && hit.ok) {
+            const buf = await hit.arrayBuffer();
+            if (buf.byteLength > 4_000_000) return new Uint8Array(buf);
+          }
+        } catch {}
+      }
+      onProgress?.('Descargando recorte rápido (4 MB)…', 10);
+      const res = await fetch(U2NETP_MODEL_URL, { mode: 'cors' });
+      if (!res.ok) throw new Error('Model HTTP ' + res.status);
+      const total = Number(res.headers.get('content-length')) || 4574861;
+      let bytes;
+      if (res.body && res.body.getReader) {
+        const reader = res.body.getReader();
+        const chunks = [];
+        let got = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          got += value.byteLength;
+          onProgress?.('Descargando recorte rápido (4 MB)…', Math.min(82, Math.max(12, Math.round((got / total) * 82))));
         }
-      } catch {}
-      _hdBgDevice = 'cpu';
-      return 'cpu';
+        bytes = new Uint8Array(got);
+        let off = 0;
+        for (const ch of chunks) { bytes.set(ch, off); off += ch.byteLength; }
+      } else {
+        bytes = new Uint8Array(await res.arrayBuffer());
+      }
+      if (bytes.byteLength < 4_000_000) throw new Error('Modelo incompleto');
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(U2NETP_CACHE_NAME);
+          await cache.put(U2NETP_MODEL_URL, new Response(bytes.slice(), { headers: { 'Content-Type': 'application/octet-stream' } }));
+        } catch {}
+      }
+      try { localStorage.setItem(HD_BG_CACHED_FLAG, '1'); } catch {}
+      return bytes;
+    }
+
+    async function ensureU2NetSession(onProgress) {
+      if (_u2Session) return _u2Session;
+      if (_u2InitPromise) return _u2InitPromise;
+      _u2InitPromise = (async () => {
+        if (!_ortMod) {
+          onProgress?.('Activando motor rápido…', 6);
+          _ortMod = await import(/* @vite-ignore */ ORT_MODULE_URL);
+        }
+        // Single-threaded WASM avoids SharedArrayBuffer hangs on GitHub Pages (no COOP/COEP headers)
+        if (_ortMod.env && _ortMod.env.wasm) {
+          _ortMod.env.wasm.wasmPaths = ORT_WASM_PATHS;
+          _ortMod.env.wasm.numThreads = 1;
+          _ortMod.env.wasm.proxy = false;
+        }
+        const modelBytes = await fetchModelBytesWithProgress(onProgress);
+        onProgress?.('Preparando escáner…', 86);
+        _u2Session = await _ortMod.InferenceSession.create(modelBytes, {
+          executionProviders: ['wasm'],
+          graphOptimizationLevel: 'all'
+        });
+        return _u2Session;
+      })().catch(err => {
+        _u2InitPromise = null;
+        throw err;
+      });
+      return _u2InitPromise;
     }
 
     async function warmHdBgEngine() {
-      // Only warm up quietly if user already downloaded the model once (0 unexpected data usage!)
+      // Quietly pre-load ONLY if the 4.4MB model was already downloaded once
       try { if (localStorage.getItem(HD_BG_CACHED_FLAG) !== '1') return; } catch { return; }
-      if (_hdBgPreloading || _hdBgRunning) return;
-      _hdBgPreloading = true;
-      try {
-        if (!_hdBgModule) _hdBgModule = await import(/* @vite-ignore */ HD_BG_MODULE_URL);
-        const preloadFn = _hdBgModule.preload;
-        if (typeof preloadFn === 'function') {
-          const dev = await detectHdBgDevice();
-          await preloadFn({ model: 'isnet_quint8', device: dev, publicPath: HD_BG_DATA_PATH, proxyToWorker: false });
-        }
-      } catch {}
-      finally { _hdBgPreloading = false; }
+      if (_u2Session || _u2InitPromise || _hdBgRunning) return;
+      try { await ensureU2NetSession(null); } catch {}
+    }
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
     }
 
     async function runHdBackgroundRemoval(srcCanvas, onProgress) {
-      if (!_hdBgModule) {
-        onProgress?.('Activando motor HD…', 6);
-        _hdBgModule = await import(/* @vite-ignore */ HD_BG_MODULE_URL);
+      const S = 320;
+      const session = await ensureU2NetSession(onProgress);
+      onProgress?.('Escaneando prenda…', 90);
+
+      // Draw directly onto 320x320 input canvas (zero JPEG/PNG encode overhead!)
+      const inC = document.createElement('canvas'); inC.width = S; inC.height = S;
+      const inCtx = inC.getContext('2d');
+      inCtx.drawImage(srcCanvas, 0, 0, S, S);
+      const px = inCtx.getImageData(0, 0, S, S).data;
+
+      // ImageNet normalized NCHW Float32 tensor
+      const plane = S * S;
+      const arr = new Float32Array(3 * plane);
+      const mR = 0.485, mG = 0.456, mB = 0.406;
+      const sR = 0.229, sG = 0.224, sB = 0.225;
+      for (let i = 0; i < plane; i++) {
+        const j = i * 4;
+        arr[i] = (px[j] / 255 - mR) / sR;
+        arr[plane + i] = (px[j + 1] / 255 - mG) / sG;
+        arr[2 * plane + i] = (px[j + 2] / 255 - mB) / sB;
       }
-      const removeBg = _hdBgModule.removeBackground || _hdBgModule.default;
-      if (typeof removeBg !== 'function') throw new Error('API de recorte no disponible');
 
-      // 640px matches our 560px studio card while cutting encode/inference/decode time ~2× vs 900px
-      const MAX_IN = 640;
-      const sw = srcCanvas.width, sh = srcCanvas.height;
-      let work = srcCanvas;
-      if (Math.max(sw, sh) > MAX_IN) {
-        const sc = MAX_IN / Math.max(sw, sh);
-        work = document.createElement('canvas');
-        work.width = Math.round(sw * sc);
-        work.height = Math.round(sh * sc);
-        work.getContext('2d').drawImage(srcCanvas, 0, 0, work.width, work.height);
+      const inputName = session.inputNames[0];
+      const outputName = session.outputNames[0];
+      const tensor = new _ortMod.Tensor('float32', arr, [1, 3, S, S]);
+      const feeds = { [inputName]: tensor };
+      const results = await session.run(feeds);
+      const outData = results[outputName].data;
+
+      // Normalize saliency range & compute crisp soft alpha mask
+      let mn = Infinity, mx = -Infinity;
+      for (let i = 0; i < plane; i++) {
+        const v = outData[i];
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
       }
-      const blob = await new Promise((resolve, reject) => {
-        work.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/jpeg', 0.85);
-      });
+      const span = mx - mn;
+      if (!Number.isFinite(span) || span < 0.08) {
+        throw new Error('Máscara sin contraste suficiente');
+      }
 
-      const isCached = (() => { try { return localStorage.getItem(HD_BG_CACHED_FLAG) === '1'; } catch { return false; } })();
-      onProgress?.(isCached ? 'Escaneando prenda…' : 'Descargando motor HD (1ª vez)…', 12);
-
-      const makeCfg = (dev) => ({
-        model: 'isnet_quint8',
-        device: dev,
-        publicPath: HD_BG_DATA_PATH,
-        proxyToWorker: false,
-        output: { format: 'image/png', quality: 0.88 },
-        progress: (key, current, total) => {
-          if (!onProgress) return;
-          const pct = total > 0 ? Math.min(99, Math.max(5, Math.round((current / total) * 100))) : 50;
-          if (/fetch/i.test(key)) {
-            onProgress(isCached ? 'Escaneando prenda…' : 'Descargando motor HD (1ª vez)…', pct);
-          } else {
-            onProgress(dev === 'gpu' ? 'Recortando (GPU)…' : 'Recortando prenda…', Math.max(70, pct));
+      const rawBin = new Uint8Array(plane);
+      const soft = new Float32Array(plane);
+      for (let i = 0; i < plane; i++) {
+        const nrm = (outData[i] - mn) / span;
+        soft[i] = smoothstep(0.18, 0.72, nrm);
+        if (nrm >= 0.42) rawBin[i] = 1;
+      }
+      const kept = keepMainComponents(rawBin, S, S);
+      // Dilate kept mask by 2px so soft anti-aliased garment edges remain intact
+      const allow = new Uint8Array(plane);
+      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+        const i = y * S + x;
+        if (!kept.mask[i]) continue;
+        for (let dy = -2; dy <= 2; dy++) {
+          const ny = y + dy; if (ny < 0 || ny >= S) continue;
+          for (let dx = -2; dx <= 2; dx++) {
+            const nx = x + dx; if (nx < 0 || nx >= S) continue;
+            allow[ny * S + nx] = 1;
           }
         }
-      });
-
-      const preferred = await detectHdBgDevice();
-      let outBlob;
-      try {
-        outBlob = await removeBg(blob, makeCfg(preferred));
-      } catch (gpuErr) {
-        if (preferred === 'gpu') {
-          _hdBgDevice = 'cpu';
-          onProgress?.('Recortando prenda…', 72);
-          outBlob = await removeBg(blob, makeCfg('cpu'));
-        } else {
-          throw gpuErr;
-        }
       }
 
-      try { localStorage.setItem(HD_BG_CACHED_FLAG, '1'); } catch {}
-      const url = URL.createObjectURL(outBlob);
-      try {
-        const img = await new Promise((res, rej) => {
-          const im = new Image();
-          im.onload = () => res(im);
-          im.onerror = rej;
-          im.src = url;
-        });
-        const out = document.createElement('canvas');
-        out.width = srcCanvas.width;
-        out.height = srcCanvas.height;
-        const octx = out.getContext('2d');
-        octx.imageSmoothingEnabled = true;
-        octx.imageSmoothingQuality = 'high';
-        octx.drawImage(img, 0, 0, out.width, out.height);
-        return out;
-      } finally {
-        URL.revokeObjectURL(url);
+      const maskC = document.createElement('canvas'); maskC.width = S; maskC.height = S;
+      const maskCtx = maskC.getContext('2d');
+      const mImg = maskCtx.createImageData(S, S);
+      let fgCnt = 0;
+      for (let i = 0; i < plane; i++) {
+        const aVal = allow[i] ? Math.round(soft[i] * 255) : 0;
+        if (aVal >= 110) fgCnt++;
+        const j = i * 4;
+        mImg.data[j] = 255; mImg.data[j + 1] = 255; mImg.data[j + 2] = 255; mImg.data[j + 3] = aVal;
       }
+      const cov = fgCnt / plane;
+      if (cov < 0.04 || cov > 0.94) {
+        throw new Error('Recorte vacío o completo (' + Math.round(cov * 100) + '%)');
+      }
+      maskCtx.putImageData(mImg, 0, 0);
+
+      // Composite crisp full-resolution cutout with true alpha transparency
+      const out = document.createElement('canvas');
+      out.width = srcCanvas.width;
+      out.height = srcCanvas.height;
+      const octx = out.getContext('2d');
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = 'high';
+      octx.drawImage(srcCanvas, 0, 0, out.width, out.height);
+      octx.globalCompositeOperation = 'destination-in';
+      octx.filter = 'blur(0.8px)';
+      octx.drawImage(maskC, 0, 0, out.width, out.height);
+      octx.filter = 'none';
+      octx.globalCompositeOperation = 'source-over';
+      return out;
+    }
+
+    function encodeStudioCanvas(canvas, hasAlpha) {
+      if (!hasAlpha) return canvas.toDataURL('image/jpeg', 0.81);
+      // True alpha transparency: prefer compact WebP, fall back cleanly to PNG
+      try {
+        const webp = canvas.toDataURL('image/webp', 0.86);
+        if (webp.startsWith('data:image/webp')) return webp;
+      } catch {}
+      return canvas.toDataURL('image/png');
+    }
+
+    function isTransparentCutoutUrl(url) {
+      return typeof url === 'string' && (url.startsWith('data:image/webp') || url.startsWith('data:image/png'));
     }
 
     function renderStudioPhoto(srcCanvas, fitMode = 'auto', cleanBg = false, filename = '', opts = {}) {
       const OUT = 560;
       const userZoom = Math.max(1, Math.min(2.5, opts.zoom || 1));
       const userAngle = opts.angle || 0;
-      const hasNeuralCutout = Boolean(cleanBg && opts.hdCutoutCanvas);
-      const bgSample = hasNeuralCutout
-        ? (buildAnalysisFromAlphaCutout(opts.hdCutoutCanvas) || analyzePhoto(srcCanvas))
-        : analyzePhoto(srcCanvas);
-      const fillHex = (cleanBg && (hasNeuralCutout || bgSample.bgCleanable)) ? '#F5F4F0' : rgbToHex(bgSample.bg.r, bgSample.bg.g, bgSample.bg.b);
+      // Validate neural cutout alpha BEFORE trusting it (mathematically prevents blank white squares!)
+      const neuralPre = (cleanBg && opts.hdCutoutCanvas) ? buildAnalysisFromAlphaCutout(opts.hdCutoutCanvas) : null;
+      const hasNeuralCutout = Boolean(neuralPre);
+      const bgSample = hasNeuralCutout ? neuralPre : analyzePhoto(srcCanvas);
+      const fillHex = rgbToHex(bgSample.bg.r, bgSample.bg.g, bgSample.bg.b);
 
       // Preliminary detection for category-aware PCA deskew & zoom
       const preColors = extractDominantColorsLab(bgSample, false);
@@ -3526,8 +3639,12 @@
         cutout = workCanvas;
       } else if (cleanBg) {
         if (a.bgCleanable) {
-          cutout = buildCutoutCanvas(workCanvas, a);
-          if (!cutout) bgNotice = 'Fondo parecido a la prenda: se mantiene original.';
+          const classical = buildCutoutCanvas(workCanvas, a);
+          if (classical && measureAlphaCoverage(classical) >= 0.04 && measureAlphaCoverage(classical) <= 0.94) {
+            cutout = classical;
+          } else {
+            bgNotice = 'Fondo parecido a la prenda: se mantiene original.';
+          }
         } else {
           bgNotice = 'Fondo complejo: se mantiene la foto original nítida.';
         }
@@ -3535,8 +3652,13 @@
       const wantCutout = !!cutout;
       const drawSrc = cutout || workCanvas;
 
-      ctx.fillStyle = wantCutout ? '#F5F4F0' : rgbToHex(a.bg.r, a.bg.g, a.bg.b);
-      ctx.fillRect(0, 0, OUT, OUT);
+      // TRUE transparency when cutout succeeds; original backdrop color otherwise
+      if (wantCutout) {
+        ctx.clearRect(0, 0, OUT, OUT);
+      } else {
+        ctx.fillStyle = rgbToHex(a.bg.r, a.bg.g, a.bg.b);
+        ctx.fillRect(0, 0, OUT, OUT);
+      }
 
       // Compute final category-aware optical crop + auto-zoom
       let detected = extractDominantColorsLab(a, false);
@@ -3551,26 +3673,12 @@
       const catHint = garment.predictions[0]?.category || preCat;
 
       let appliedScale = 1;
-      const drawWithStudioPolish = (dx, dy, dw, dh) => {
-        if (wantCutout) {
-          ctx.save();
-          ctx.shadowColor = 'rgba(20, 18, 15, 0.14)';
-          ctx.shadowBlur = 24;
-          ctx.shadowOffsetX = 0;
-          ctx.shadowOffsetY = 12;
-          ctx.drawImage(drawSrc, dx, dy, dw, dh);
-          ctx.restore();
-        } else {
-          ctx.drawImage(drawSrc, dx, dy, dw, dh);
-        }
-      };
-
       if (fitMode === 'cover' || (fitMode === 'auto' && !a.fgMask)) {
         appliedScale = Math.max(OUT / iw, OUT / ih) * userZoom;
-        drawWithStudioPolish((OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
+        ctx.drawImage(drawSrc, (OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
       } else if (fitMode === 'contain') {
         appliedScale = Math.min(OUT / iw, OUT / ih) * userZoom;
-        drawWithStudioPolish((OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
+        ctx.drawImage(drawSrc, (OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
       } else {
         const crop = computeStudioCrop(a, catHint);
         const sw = crop.w * iw, sh = crop.h * ih;
@@ -3580,19 +3688,22 @@
         const dw = iw * appliedScale, dh = ih * appliedScale;
         const dx = OUT / 2 - (crop.cx * dw);
         const dy = (OUT * crop.targetCy) - (crop.cy * dh);
-        drawWithStudioPolish(dx, dy, dw, dh);
+        ctx.drawImage(drawSrc, dx, dy, dw, dh);
       }
 
-      // Gentle luminance-only unsharp mask when heavily zoomed in
-      if (appliedScale > Math.max(OUT / iw, OUT / ih) * 1.28) {
+      // Gentle luminance-only unsharp mask when heavily zoomed in (skip on transparent edge alpha to avoid dark halos)
+      if (!wantCutout && appliedScale > Math.max(OUT / iw, OUT / ih) * 1.28) {
         applyLightSharpen(ctx, OUT, OUT, 0.22);
       }
 
-      return { dataUrl: c.toDataURL('image/jpeg', 0.81), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality, autoDeskew };
+      return { dataUrl: encodeStudioCanvas(c, wantCutout), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality, autoDeskew, isTransparent: wantCutout };
     }
 
     function renderGarmentVisual(item, sizeClass='w-full h-full') {
-      if (item.photo) return `<img src="${item.photo}" alt="${escapeHtml(item.name)}" decoding="async" loading="lazy" class="${sizeClass} object-cover" />`;
+      if (item.photo) {
+        const fitCls = isTransparentCutoutUrl(item.photo) ? 'object-contain p-1' : 'object-cover';
+        return `<img src="${item.photo}" alt="${escapeHtml(item.name)}" decoding="async" loading="lazy" class="${sizeClass} ${fitCls}" />`;
+      }
       const hex=(COLOR_MAP[item.colorId]||PALETTE[0]).hex, light=isLightColor(hex);
       const st=light?'rgba(26,24,20,0.44)':'rgba(255,255,255,0.26)', stSoft=light?'rgba(26,24,20,0.18)':'rgba(255,255,255,0.15)';
       const inner=shadeHex(hex,light?-28:-22), shade=shadeHex(hex,light?-13:16), hi='rgba(255,255,255,0.16)', sh='rgba(15,12,8,0.10)';
@@ -4164,7 +4275,7 @@
         const locked = lockedIds[cat] === item.id;
         return `<div role="button" tabindex="0" data-lock-tile="${cat}" data-lock-id="${item.id}" data-locked="${locked?'1':'0'}" title="${escapeHtml(item.name)}"
           style="left:${p.left};top:${p.top}px;width:${p.w}px;height:${p.h}px;z-index:${locked?20:p.z}"
-          class="mq-piece ${item.photo?'mq-piece-photo p-0':'p-1.5'} flex items-center justify-center">
+          class="mq-piece ${(!item.photo || isTransparentCutoutUrl(item.photo))?'mq-piece-photo p-0':'p-0'} flex items-center justify-center">
           ${renderGarmentVisual(item)}
           ${locked?`<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full ios-lock-badge-active flex items-center justify-center shadow"><svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clip-rule="evenodd"/></svg></span>`:''}
           ${roleLabel?`<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-full text-[9px] font-semibold leading-none surface-glass-card">${roleLabel}</span>`:''}
