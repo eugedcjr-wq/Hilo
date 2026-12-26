@@ -1,4 +1,4 @@
-const CACHE = 'hilo-pwa-v18';
+const CACHE = 'hilo-pwa-v22';
 const ASSETS = [
   './',
   './index.html',
