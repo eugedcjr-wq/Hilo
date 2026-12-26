@@ -5375,22 +5375,29 @@
         upperStacks.push([t, m, o]);
       };
 
+      const rankedBases = [...bases].sort((a,b)=>(['blanco','crema','negro','gris_claro'].includes(b.colorId)?1:0)-(['blanco','crema','negro','gris_claro'].includes(a.colorId)?1:0)).slice(0, lockedIds.top ? bases.length : 4);
+      const validBasesForMid = (m) => rankedBases.filter(t => canLayerBaseUnderMid(t, m));
+
       for (const o of outers) {
-        if (o && wantRealLayers && bases.length && mids.length) {
-          const rankedBases = [...bases].sort((a,b)=>(['blanco','crema','negro','gris_claro'].includes(b.colorId)?1:0)-(['blanco','crema','negro','gris_claro'].includes(a.colorId)?1:0)).slice(0, lockedIds.top ? bases.length : 4);
+        // 1) Whenever a mid layer (sudadera/hoodie/jersey/cárdigan) is used, ALWAYS pair it
+        //    with a compatible base layer (camiseta/camisa) if one exists — with or without outer!
+        if (mids.length && (!o || wantRealLayers || lockedIds.mid || bases.length)) {
           for (const m of mids) {
-            if (!canLayerTopUnderOuter(m, o)) continue;
-            for (const t of rankedBases) {
-              if (canLayerBaseUnderMid(t, m)) pushStack(t, m, o);
+            if (o && !canLayerTopUnderOuter(m, o)) continue;
+            const okBases = validBasesForMid(m);
+            if (okBases.length) {
+              for (const t of okBases) pushStack(t, m, o);
+            } else if (!lockedIds.top) {
+              // Only fallback to mid alone if literally no compatible base exists
+              pushStack(m, null, o);
             }
           }
-        } else if (!o && lockedIds.mid && mids.length) {
-          for (const m of mids) pushStack(m, null, null);
         }
+        // 2) Base-only stacks (camiseta/camisa/polo/cuello alto directly under outer or solo)
         if (!lockedIds.mid) {
-          for (const t of anyTops) {
+          for (const t of bases) {
             if (o && !canLayerTopUnderOuter(t, o)) continue;
-            if (o && state.prefs.temp==='cold' && bases.length && mids.length && !['turtleneck','hoodie','sweatshirt','sweater','cardigan'].includes(t.shape) && !lockedIds.top) continue;
+            if (o && state.prefs.temp==='cold' && mids.length && t.shape!=='turtleneck' && !lockedIds.top) continue;
             pushStack(t, null, o);
           }
         }
@@ -5398,7 +5405,13 @@
 
       if (!upperStacks.length) {
         if (lockedIds.mid && mids.length) {
-          for (const o of outers) for (const m of mids) pushStack(m, null, o);
+          for (const o of outers) {
+            for (const m of mids) {
+              const okBases = validBasesForMid(m);
+              if (okBases.length) { for (const t of okBases) pushStack(t, m, o); }
+              else pushStack(m, null, o);
+            }
+          }
         } else {
           for (const o of outers) for (const t of anyTops) pushStack(t, null, o);
         }
@@ -5760,6 +5773,10 @@
           if (cat === 'top' || cat === 'mid') return { left: '36%', top: 54, w: 102, h: 112, z: 9 };
           if (cat === 'outer') return { left: '64%', top: 38, w: 116, h: 130, z: 12 };
         }
+        if (hasMid) {
+          if (cat === 'top')   return { left: '36%', top: 54, w: 102, h: 112, z: 9 };
+          if (cat === 'mid')   return { left: '64%', top: 40, w: 116, h: 126, z: 12 };
+        }
         return { left: '50%', top: 44, w: 132, h: 122, z: 10 };
       };
       const layerHtml = entries.map(([cat, item, roleLabel]) => {
@@ -5823,7 +5840,9 @@
         ? [['outer',o.pieces.outer,'Abrigo'],['mid',o.pieces.mid,upperLayerLabel(o.pieces.mid,'Media')],['top',o.pieces.top,'Base'],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
         : o.pieces.outer
           ? [['outer',o.pieces.outer,'Capa'],[topSlot,o.pieces.top,upperLayerLabel(o.pieces.top,'Base')],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
-          : [[topSlot,o.pieces.top,upperLayerLabel(o.pieces.top,'')],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']];
+          : o.pieces.mid
+            ? [['mid',o.pieces.mid,upperLayerLabel(o.pieces.mid,'Media')],['top',o.pieces.top,'Base'],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
+            : [[topSlot,o.pieces.top,upperLayerLabel(o.pieces.top,'')],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']];
       const bodyHtml = viewMode === 'mannequin'
         ? renderMannequinView(o, entries)
         : (is3Layer
