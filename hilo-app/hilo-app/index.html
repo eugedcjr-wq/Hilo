@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hilo — Tu armario, bien combinado</title>
-  <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
   <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -13,28 +12,9 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    :root {
-      --background: #F2F2F7;
-      --card: #FFFFFF;
-      --border: rgba(60, 60, 67, 0.14);
-      --foreground: #1D1D1F;
-      --muted-foreground: rgba(60, 60, 67, 0.6);
-      --primary: #1D1D1F;
-      --primary-foreground: #FFFFFF;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --background: #000000;
-        --card: #1C1C1E;
-        --border: rgba(84, 84, 88, 0.55);
-        --foreground: #FFFFFF;
-        --muted-foreground: rgba(235, 235, 245, 0.6);
-        --primary: #FFFFFF;
-        --primary-foreground: #000000;
-      }
-    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
@@ -705,10 +685,8 @@
           <label class="ios-switch"><input id="weather-rain-toggle" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
         </div>
       </div>
-      <div class="flex items-center gap-2.5">
-        <button id="btn-weather-gps" type="button" class="flex-1 h-11 ios-btn-secondary text-xs cursor-pointer">Tiempo real (GPS)</button>
-        <button id="btn-weather-done" type="button" class="flex-1 h-11 ios-btn-primary text-sm cursor-pointer">Aplicar</button>
-      </div>
+      <button id="btn-weather-gps" type="button" class="flex-1 h-11 ios-btn-secondary text-xs cursor-pointer">Tiempo real (GPS)</button>
+        <button id="btn-weather-done" type="button" class="w-full h-11 ios-btn-primary text-sm cursor-pointer">Aplicar</button>
     </div>
   </div>
 
@@ -756,7 +734,20 @@
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182"/></svg>
                   <span>Girar</span>
                 </button>
+                <button id="btn-toggle-adjust" type="button" class="px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer">Ajustar</button>
                 <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs cursor-pointer"><input id="photo-clean-bg" type="checkbox" class="accent-[var(--primary)]" /><span>Recortar fondo</span></label>
+              </div>
+              <div id="photo-adjust-panel" class="hidden rounded-xl bg-[var(--card)] p-2.5 space-y-2 border ios-sep">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-[11px] font-medium text-[var(--muted-foreground)] w-12 shrink-0">Zoom</span>
+                  <input id="photo-zoom-range" type="range" min="1" max="2.5" step="0.05" value="1" class="flex-1 accent-[var(--foreground)] cursor-pointer" />
+                  <span id="photo-zoom-val" class="text-[11px] font-semibold tabular-nums w-9 text-right">1,0×</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                  <span class="text-[11px] font-medium text-[var(--muted-foreground)] w-12 shrink-0">Ángulo</span>
+                  <input id="photo-angle-range" type="range" min="-30" max="30" step="1" value="0" class="flex-1 accent-[var(--foreground)] cursor-pointer" />
+                  <span id="photo-angle-val" class="text-[11px] font-semibold tabular-nums w-9 text-right">0°</span>
+                </div>
               </div>
               <div id="detected-colors" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
               <div id="detected-garments" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5"></div>
@@ -779,46 +770,54 @@
             </select>
           </div>
         </div>
-        <div>
-          <div class="flex items-center justify-between mb-2"><label class="text-xs font-semibold text-[var(--muted-foreground)]">Silueta</label><span id="selected-shape-label" class="text-xs font-semibold"></span></div>
-          <div id="shape-picker-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-2"><label class="text-xs font-semibold text-[var(--muted-foreground)]">Color</label><span id="selected-color-label" class="text-xs font-semibold">Blanco</span></div>
-          <div id="color-palette-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-2"></div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-2">Temporada</label>
-          <div class="flex flex-wrap gap-1.5">
-            <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="spring" class="accent-[var(--primary)]" /><span>Primavera</span></label>
-            <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="summer" class="accent-[var(--primary)]" /><span>Verano</span></label>
-            <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="autumn" class="accent-[var(--primary)]" /><span>Otoño</span></label>
-            <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="winter" class="accent-[var(--primary)]" /><span>Invierno</span></label>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-2">Ocasión</label>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="casual" checked class="accent-[var(--primary)]" /><span>Casual</span></label>
-              <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="smart" class="accent-[var(--primary)]" /><span>Oficina</span></label>
-              <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full ios-fill text-xs font-medium cursor-pointer"><input type="checkbox" value="night" class="accent-[var(--primary)]" /><span>Salir</span></label>
+        <details id="item-more-details" class="rounded-2xl ios-fill/70 group">
+          <summary class="px-3.5 py-2.5 flex items-center justify-between cursor-pointer select-none list-none text-xs font-semibold text-[var(--muted-foreground)]">
+            <span>Más detalles (silueta, color, temporada, precio)</span>
+            <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+          </summary>
+          <div class="px-3.5 pb-3.5 pt-2 space-y-4 border-t ios-sep">
+            <div>
+              <div class="flex items-center justify-between mb-2"><label class="text-xs font-semibold text-[var(--muted-foreground)]">Silueta</label><span id="selected-shape-label" class="text-xs font-semibold"></span></div>
+              <div id="shape-picker-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-2"><label class="text-xs font-semibold text-[var(--muted-foreground)]">Color</label><span id="selected-color-label" class="text-xs font-semibold">Blanco</span></div>
+              <div id="color-palette-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-2"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-2">Temporada</label>
+              <div class="flex flex-wrap gap-1.5">
+                <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="spring" class="accent-[var(--primary)]" /><span>Primavera</span></label>
+                <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="summer" class="accent-[var(--primary)]" /><span>Verano</span></label>
+                <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="autumn" class="accent-[var(--primary)]" /><span>Otoño</span></label>
+                <label class="season-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="winter" class="accent-[var(--primary)]" /><span>Invierno</span></label>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-2">Ocasión</label>
+                <div class="flex flex-wrap gap-1.5">
+                  <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="casual" checked class="accent-[var(--primary)]" /><span>Casual</span></label>
+                  <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="smart" class="accent-[var(--primary)]" /><span>Oficina</span></label>
+                  <label class="occ-check inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer"><input type="checkbox" value="night" class="accent-[var(--primary)]" /><span>Salir</span></label>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 mt-2 sm:mt-4">
+                <div class="w-24">
+                  <input id="item-price" type="number" min="0" step="0.5" placeholder="Precio €" title="Opcional: calcula coste por puesta"
+                    class="w-full h-9 px-3 rounded-full bg-[var(--card)] text-xs text-[var(--foreground)] focus:outline-none" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-medium">Lluvia</span>
+                  <label class="ios-switch"><input id="item-rain-ok" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex items-center gap-3 mt-3 sm:mt-5">
-            <div class="w-24">
-              <input id="item-price" type="number" min="0" step="0.5" placeholder="Precio €" title="Opcional: calcula coste por puesta"
-                class="w-full h-9 px-3 rounded-full ios-fill text-xs text-[var(--foreground)] focus:outline-none" />
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-medium">Lluvia</span>
-              <label class="ios-switch"><input id="item-rain-ok" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
-            </div>
-          </div>
-        </div>
+        </details>
         <div class="flex items-center justify-end gap-2 pt-3 border-t ios-sep">
           <button id="btn-cancel-item" type="button" class="ios-btn-secondary px-4 h-10 text-xs cursor-pointer">Cancelar</button>
-          <button type="submit" class="ios-btn-primary px-6 h-10 text-xs cursor-pointer">Guardar</button>
+          <button type="submit" class="ios-btn-primary px-6 h-10 text-xs cursor-pointer">Guardar prenda</button>
         </div>
       </form>
     </div>
@@ -1369,6 +1368,7 @@
     let recentKeys = [], recentTopIds = [], recentBottomIds = [], recentShoeIds = [], recentRules = [];
     let editingRawImage = null, editingPhotoDataUrl = null, editingFitMode = 'auto', editingCleanBg = false, editingRotation = 0, editingFilename = '';
     let editingRenderedCanvas = null, editingLastAnalysis = null, editingLastResult = null;
+    let editingZoom = 1, editingFineAngle = 0;
     let editingColorId = 'blanco', editingShapeId = 'tshirt', nameWasAuto = true;
     let folderEditingCover = null, newFolderColor = FOLDER_COLORS[0], draggedOutfitKey = null, toastTimer = null;
 
@@ -2292,6 +2292,10 @@
       if (lSplit < 0.25 && uSplit < 0.25) {
         score += (topW - botW) * 55;
       }
+      // Side-view shoe sitting flat on its sole: wide horizontal framing + wider sole at bottom than collar at top
+      if (aspect >= 1.55 && lSplit < 0.15 && uSplit < 0.15 && botW > topW * 1.12 && wB[8] > wB[1] * 1.25) {
+        score += 56;
+      }
       // Subtle preference for portrait/square framing of clothing over wide sideways framing
       if (aspect >= 0.45 && aspect <= 1.18) score += 16;
       else if (aspect > 1.32) score -= 18;
@@ -2430,7 +2434,7 @@
           bump('shoes', 'runner', 18);
         }
         if (isPantsShape) {
-          if (geo.aspect >= 0.80) bump('bottom', 'shorts', 54);
+          if (geo.aspect >= 0.80) bump('bottom', 'shorts', 86);
           if (col === 'denim' || col === 'azul_int' || col === 'celeste') bump('bottom', 'jeans', 56);
           else if (col === 'oliva' || col === 'taupe') bump('bottom', 'cargo', 50);
           else if (col === 'beige' || col === 'camel' || col === 'marino' || col === 'crema') bump('bottom', 'chino', 45);
@@ -2476,8 +2480,8 @@
           if (geo.sleeveFlare > 0.10) {
             if (geo.aspect >= 0.84) { bump('top', 'tshirt', geo.placketScore > 1.65 ? 24 : 48); bump('top', 'polo', 26); }
             else { bump('top', 'shirt', 36); bump('top', 'sweatshirt', 34); bump('top', 'hoodie', 30); bump('outer', 'overshirt', 24); }
-          } else if (geo.widthB[0] < 0.56 && geo.widthB[1] < 0.72 && !geo.hoodPeak) {
-            bump('top', 'tank', 46);
+          } else if ((geo.gapB[0] > 0.22 && geo.gapB[1] > 0.16 && geo.lowerSplitRatio < 0.10) || (geo.widthB[0] < 0.56 && geo.widthB[1] < 0.72 && !geo.hoodPeak)) {
+            bump('top', 'tank', 52);
           } else if (geo.fill > 0.68 && geo.aspect >= 0.70 && geo.aspect <= 1.05) {
             bump('top', 'hoodie', 38);
             bump('top', 'sweatshirt', 36);
@@ -2507,11 +2511,166 @@
       return { predictions: list, confident: (list[0]?.score || 0) >= 42 };
     }
 
-    function renderStudioPhoto(srcCanvas, fitMode = 'auto', cleanBg = false, filename = '') {
-      const OUT = 560, c = document.createElement('canvas'); c.width = OUT; c.height = OUT;
+    // ---------- PRO SCANNER V4: PCA DESKEW, VISUAL-MASS CENTROID, CATEGORY AUTO-ZOOM, LIGHT SHARPEN ----------
+    function estimateFineDeskewDeg(a, categoryHint = 'top') {
+      if (!a || !a.fgMask || a.pairOfShoes) return 0;
+      const { w, h, fgMask } = a;
+      // Compute bounding box & centroid of foreground mask
+      let minX = w, maxX = 0, minY = h, maxY = 0, n = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (fgMask[y * w + x]) {
+          n++;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+      if (n < 60) return 0;
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+
+      // For boxy sleeved tops, run PCA on the central vertical band to avoid sleeve asymmetry skewing the axis
+      const isShoe = categoryHint === 'shoes' || (bw / bh >= 1.32);
+      const yStart = (categoryHint === 'top' || categoryHint === 'outer') ? Math.floor(minY + bh * 0.34) : minY;
+      const yEnd   = (categoryHint === 'top' || categoryHint === 'outer') ? Math.ceil(minY + bh * 0.96) : maxY;
+      const xStart = (categoryHint === 'top' || categoryHint === 'outer') ? Math.floor(minX + bw * 0.16) : minX;
+      const xEnd   = (categoryHint === 'top' || categoryHint === 'outer') ? Math.ceil(minX + bw * 0.84) : maxX;
+
+      let sx = 0, sy = 0, cnt = 0;
+      for (let y = yStart; y <= yEnd; y++) for (let x = xStart; x <= xEnd; x++) {
+        if (fgMask[y * w + x]) { sx += x; sy += y; cnt++; }
+      }
+      if (cnt < 40) return 0;
+      const mx = sx / cnt, my = sy / cnt;
+
+      let cxx = 0, cxy = 0, cyy = 0;
+      for (let y = yStart; y <= yEnd; y++) for (let x = xStart; x <= xEnd; x++) {
+        if (!fgMask[y * w + x]) continue;
+        const dx = x - mx, dy = y - my;
+        cxx += dx * dx; cxy += dx * dy; cyy += dy * dy;
+      }
+      cxx /= cnt; cxy /= cnt; cyy /= cnt;
+
+      // Principal axis angle (radians)
+      const trace = cxx + cyy;
+      const det = cxx * cyy - cxy * cxy;
+      const disc = Math.sqrt(Math.max(0, (trace * trace) / 4 - det));
+      const l1 = trace / 2 + disc;
+      const l2 = Math.max(1e-6, trace / 2 - disc);
+      const elong = l1 / l2;
+
+      const minElong = isShoe ? 1.55 : (categoryHint === 'bottom' ? 1.40 : 1.75);
+      if (elong < minElong) return 0;
+
+      const theta = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+      let deg;
+      if (isShoe) {
+        // Align major axis horizontally
+        deg = -(theta * 180) / Math.PI;
+      } else {
+        // Align major axis vertically (closest of +90 or -90)
+        const majorDeg = (theta * 180) / Math.PI;
+        deg = majorDeg >= 0 ? (90 - majorDeg) : (-90 - majorDeg);
+      }
+      // Guardrails: ignore tiny natural noise (<2.5°) and wild angles (>30°)
+      if (Math.abs(deg) < 2.5 || Math.abs(deg) > 30) return 0;
+      return Math.max(-28, Math.min(28, Math.round(deg * 2) / 2));
+    }
+
+    function rotateCanvasFine(srcCanvas, deg, fillHex = '#F5F4F0') {
+      if (!deg || Math.abs(deg) < 0.25) return srcCanvas;
+      const rad = (deg * Math.PI) / 180;
+      const w = srcCanvas.width, h = srcCanvas.height;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
       const ctx = c.getContext('2d');
-      const a = analyzePhoto(srcCanvas);
-      const iw = srcCanvas.width, ih = srcCanvas.height;
+      ctx.fillStyle = fillHex;
+      ctx.fillRect(0, 0, w, h);
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(rad);
+      ctx.drawImage(srcCanvas, -w / 2, -h / 2);
+      return c;
+    }
+
+    function computeStudioCrop(a, categoryHint = 'top') {
+      if (!a || !a.fgMask) {
+        return { x: 0, y: 0, w: 1, h: 1, cx: 0.5, cy: 0.5, fillRatio: 0.96, targetCy: 0.5 };
+      }
+      const { w, h, fgMask } = a;
+      const xs = [], ys = [];
+      let sumX = 0, sumY = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (fgMask[y * w + x]) {
+          xs.push(x); ys.push(y);
+          sumX += x; sumY += y;
+        }
+      }
+      if (xs.length < 30) {
+        return { x: 0, y: 0, w: 1, h: 1, cx: 0.5, cy: 0.5, fillRatio: 0.94, targetCy: 0.5 };
+      }
+      xs.sort((p, q) => p - q);
+      ys.sort((p, q) => p - q);
+      const lo = Math.floor(xs.length * 0.015), hi = Math.floor(xs.length * 0.985);
+      const minX = xs[lo] / w, maxX = (xs[hi] + 1) / w;
+      const minY = ys[lo] / h, maxY = (ys[hi] + 1) / h;
+      const bw = Math.max(0.16, maxX - minX);
+      const bh = Math.max(0.16, maxY - minY);
+
+      // Blend geometric bbox center with visual-mass centroid for natural optical balance
+      const bbCx = (minX + maxX) / 2, bbCy = (minY + maxY) / 2;
+      const cmCx = (sumX / xs.length) / w, cmCy = (sumY / ys.length) / h;
+      const cx = bbCx * 0.72 + cmCx * 0.28;
+      const cy = bbCy * 0.72 + cmCy * 0.28;
+
+      // Category-aware studio framing ratios
+      const fillRatio = categoryHint === 'bottom' ? 0.88 : (categoryHint === 'shoes' ? 0.86 : 0.84);
+      const targetCy = categoryHint === 'shoes' ? 0.53 : 0.50;
+      return { x: minX, y: minY, w: bw, h: bh, cx, cy, fillRatio, targetCy };
+    }
+
+    // Light luminance-only unsharp mask when heavily zooming in (never adds white veil!)
+    function applyLightSharpen(ctx, W, H, amount = 0.22) {
+      const img = ctx.getImageData(0, 0, W, H);
+      const d = img.data, src = new Uint8ClampedArray(d);
+      const row = W * 4;
+      for (let y = 1; y < H - 1; y++) {
+        for (let x = 1; x < W - 1; x++) {
+          const i = y * row + x * 4;
+          const lumC = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
+          const lumN = 0.299 * (src[i - row] + src[i + row] + src[i - 4] + src[i + 4]) * 0.25
+                     + 0.587 * (src[i - row + 1] + src[i + row + 1] + src[i - 3] + src[i + 5]) * 0.25
+                     + 0.114 * (src[i - row + 2] + src[i + row + 2] + src[i - 2] + src[i + 6]) * 0.25;
+          const delta = (lumC - lumN) * amount;
+          if (Math.abs(delta) < 1.2) continue;
+          const cl = Math.max(-18, Math.min(18, delta));
+          d[i]     = Math.max(0, Math.min(255, src[i] + cl));
+          d[i + 1] = Math.max(0, Math.min(255, src[i + 1] + cl));
+          d[i + 2] = Math.max(0, Math.min(255, src[i + 2] + cl));
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function renderStudioPhoto(srcCanvas, fitMode = 'auto', cleanBg = false, filename = '', opts = {}) {
+      const OUT = 560;
+      const userZoom = Math.max(1, Math.min(2.5, opts.zoom || 1));
+      const userAngle = opts.angle || 0;
+      const bgSample = analyzePhoto(srcCanvas);
+      const fillHex = (cleanBg && bgSample.bgCleanable) ? '#F5F4F0' : rgbToHex(bgSample.bg.r, bgSample.bg.g, bgSample.bg.b);
+
+      // Preliminary detection for category-aware PCA deskew & zoom
+      const preColors = extractDominantColorsLab(bgSample, false);
+      const preGarment = detectGarmentFromAnalysis(bgSample, preColors[0]?.paletteId, filename);
+      const preCat = preGarment.predictions[0]?.category || 'top';
+
+      // Auto PCA deskew + optional manual fine angle
+      const autoDeskew = (fitMode === 'auto' && opts.autoDeskew !== false) ? estimateFineDeskewDeg(bgSample, preCat) : 0;
+      const totalFineAngle = autoDeskew + userAngle;
+      const workCanvas = Math.abs(totalFineAngle) >= 0.25 ? rotateCanvasFine(srcCanvas, totalFineAngle, fillHex) : srcCanvas;
+      const a = Math.abs(totalFineAngle) >= 0.25 ? analyzePhoto(workCanvas) : bgSample;
+
+      const iw = workCanvas.width, ih = workCanvas.height;
+      const c = document.createElement('canvas'); c.width = OUT; c.height = OUT;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
 
       const wantCutout = cleanBg && a.bgCleanable;
       const bgNotice = (cleanBg && !a.bgCleanable) ? 'Fondo complejo: se mantiene la foto original nítida.' : '';
@@ -2519,17 +2678,41 @@
       ctx.fillStyle = wantCutout ? '#F5F4F0' : rgbToHex(a.bg.r, a.bg.g, a.bg.b);
       ctx.fillRect(0, 0, OUT, OUT);
 
+      // Compute final category-aware optical crop + auto-zoom
+      let detected = extractDominantColorsLab(a, false);
+      let garment = detectGarmentFromAnalysis(a, detected[0]?.paletteId, filename);
+      if (garment.predictions[0]?.category === 'shoes') {
+        const refined = extractDominantColorsLab(a, true);
+        if (refined.length) {
+          detected = refined;
+          garment = detectGarmentFromAnalysis(a, detected[0]?.paletteId, filename);
+        }
+      }
+      const catHint = garment.predictions[0]?.category || preCat;
+
+      let appliedScale = 1;
       if (fitMode === 'cover' || (fitMode === 'auto' && !a.fgMask)) {
-        const s = Math.max(OUT / iw, OUT / ih);
-        ctx.drawImage(srcCanvas, (OUT - iw * s) / 2, (OUT - ih * s) / 2, iw * s, ih * s);
+        appliedScale = Math.max(OUT / iw, OUT / ih) * userZoom;
+        ctx.drawImage(workCanvas, (OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
       } else if (fitMode === 'contain') {
-        const s = Math.min(OUT / iw, OUT / ih);
-        ctx.drawImage(srcCanvas, (OUT - iw * s) / 2, (OUT - ih * s) / 2, iw * s, ih * s);
+        appliedScale = Math.min(OUT / iw, OUT / ih) * userZoom;
+        ctx.drawImage(workCanvas, (OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
       } else {
-        const sx = a.bbox.x * iw, sy = a.bbox.y * ih, sw = a.bbox.w * iw, sh = a.bbox.h * ih;
-        const pad = OUT * (a.bgCleanable ? 0.05 : 0.01);
-        const s = Math.min((OUT - pad * 2) / sw, (OUT - pad * 2) / sh);
-        ctx.drawImage(srcCanvas, sx, sy, sw, sh, (OUT - sw * s) / 2, (OUT - sh * s) / 2, sw * s, sh * s);
+        const crop = computeStudioCrop(a, catHint);
+        const sw = crop.w * iw, sh = crop.h * ih;
+        const maxBox = OUT * crop.fillRatio;
+        const baseScale = Math.min(maxBox / sw, maxBox / sh);
+        // Limit crazy magnification on tiny specks while giving crisp catalog zoom
+        appliedScale = Math.min(baseScale, Math.max(OUT / iw, OUT / ih) * 2.6) * userZoom;
+        const dw = iw * appliedScale, dh = ih * appliedScale;
+        const dx = OUT / 2 - (crop.cx * dw);
+        const dy = (OUT * crop.targetCy) - (crop.cy * dh);
+        ctx.drawImage(workCanvas, dx, dy, dw, dh);
+      }
+
+      // Gentle luminance-only unsharp mask when heavily zoomed in
+      if (appliedScale > Math.max(OUT / iw, OUT / ih) * 1.28) {
+        applyLightSharpen(ctx, OUT, OUT, 0.22);
       }
 
       if (wantCutout) {
@@ -2562,17 +2745,7 @@
         }
       }
 
-      // 2-pass color refinement: detect preliminary garment, re-extract color ignoring white shoe sole if shoe!
-      let detected = extractDominantColorsLab(a, false);
-      let garment = detectGarmentFromAnalysis(a, detected[0]?.paletteId, filename);
-      if (garment.predictions[0]?.category === 'shoes') {
-        const refined = extractDominantColorsLab(a, true);
-        if (refined.length) {
-          detected = refined;
-          garment = detectGarmentFromAnalysis(a, detected[0]?.paletteId, filename);
-        }
-      }
-      return { dataUrl: c.toDataURL('image/jpeg', 0.86), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality };
+      return { dataUrl: c.toDataURL('image/jpeg', 0.87), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality, autoDeskew };
     }
 
     function renderGarmentVisual(item, sizeClass='w-full h-full') {
@@ -3318,10 +3491,17 @@
       st.textContent = msg;
       st.classList.toggle('hidden', !msg);
     }
+    function resetAdjustSliders() {
+      editingZoom = 1; editingFineAngle = 0;
+      const zr = document.getElementById('photo-zoom-range'), zv = document.getElementById('photo-zoom-val');
+      const ar = document.getElementById('photo-angle-range'), av = document.getElementById('photo-angle-val');
+      if (zr) zr.value = '1'; if (zv) zv.textContent = '1,0×';
+      if (ar) ar.value = '0'; if (av) av.textContent = '0°';
+    }
     function updatePhotoFraming(autoStatus = '') {
       if (!editingRawImage) return null;
       const rotated = getRotatedCanvas(editingRawImage, editingRotation);
-      const res = renderStudioPhoto(rotated, editingFitMode, editingCleanBg, editingFilename);
+      const res = renderStudioPhoto(rotated, editingFitMode, editingCleanBg, editingFilename, { zoom: editingZoom, angle: editingFineAngle });
       editingPhotoDataUrl = res.dataUrl;
       editingRenderedCanvas = res.canvas;
       editingLastAnalysis = res.analysis;
@@ -3331,7 +3511,9 @@
         const a = b.dataset.fit === editingFitMode;
         b.className = `fit-btn px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer ${a ? 'bg-[var(--foreground)] text-[var(--background)]' : 'bg-[var(--card)] text-[var(--muted-foreground)]'}`;
       });
-      renderDetectionChips(res.detected, res.garment, res.bgNotice, autoStatus);
+      const stParts = [autoStatus];
+      if (!autoStatus && res.autoDeskew && Math.abs(res.autoDeskew) >= 2.5) stParts.push(`Enderezada ${res.autoDeskew > 0 ? '+' : ''}${res.autoDeskew}°`);
+      renderDetectionChips(res.detected, res.garment, res.bgNotice, stParts.filter(Boolean).join(' · '));
       return res;
     }
     function renderShapePicker(){
@@ -3364,6 +3546,9 @@
       editingShapeId=item?item.shape:'tshirt'; editingColorId=item?item.colorId:'blanco';
       editingRawImage=null; editingPhotoDataUrl=item?item.photo||null:null; editingFitMode='auto'; editingCleanBg=false; editingRotation=0; editingFilename='';
       editingRenderedCanvas=null; editingLastAnalysis=null; editingLastResult=null;
+      resetAdjustSliders();
+      document.getElementById('photo-adjust-panel')?.classList.add('hidden');
+      const md=document.getElementById('item-more-details'); if(md) md.open=Boolean(item);
       document.getElementById('photo-clean-bg').checked=false; document.getElementById('item-photo-input').value=''; document.getElementById('detected-colors').innerHTML=''; document.getElementById('detected-garments').innerHTML='';
       const pst=document.getElementById('photo-status'); pst.textContent=''; pst.classList.add('hidden');
       if(item){document.getElementById('item-name').value=item.name;nameWasAuto=false;}else{nameWasAuto=true;document.getElementById('item-name').value=buildAutoName(editingShapeId,editingColorId);}
@@ -3455,9 +3640,23 @@
     document.getElementById('item-category').addEventListener('change', () => { renderShapePicker();applyAutoName();renderModalPreview(); });
     document.querySelectorAll('.fit-btn').forEach(b => b.addEventListener('click', () => { editingFitMode=b.dataset.fit;updatePhotoFraming(); }));
     document.getElementById('photo-clean-bg').addEventListener('change', e => { editingCleanBg=e.target.checked; updatePhotoFraming(); });
+    document.getElementById('btn-toggle-adjust').addEventListener('click', () => {
+      document.getElementById('photo-adjust-panel')?.classList.toggle('hidden');
+    });
+    document.getElementById('photo-zoom-range').addEventListener('input', e => {
+      editingZoom = Number(e.target.value) || 1;
+      document.getElementById('photo-zoom-val').textContent = `${editingZoom.toFixed(1).replace('.', ',')}×`;
+      updatePhotoFraming();
+    });
+    document.getElementById('photo-angle-range').addEventListener('input', e => {
+      editingFineAngle = Number(e.target.value) || 0;
+      document.getElementById('photo-angle-val').textContent = `${editingFineAngle > 0 ? '+' : ''}${editingFineAngle}°`;
+      updatePhotoFraming();
+    });
     document.getElementById('btn-rotate-photo').addEventListener('click', () => {
       if (!editingRawImage) return;
       editingRotation = (editingRotation + 90) % 360;
+      resetAdjustSliders();
       const res = updatePhotoFraming(`Girada ${editingRotation}°`);
       if (res?.detected?.length && nameWasAuto) {
         editingColorId = res.detected[0].paletteId;
@@ -3470,6 +3669,8 @@
     document.getElementById('btn-remove-photo').addEventListener('click', () => {
       editingRawImage=null; editingPhotoDataUrl=null; editingRotation=0; editingFilename='';
       editingRenderedCanvas=null; editingLastAnalysis=null; editingLastResult=null;
+      resetAdjustSliders();
+      document.getElementById('photo-adjust-panel')?.classList.add('hidden');
       document.getElementById('item-photo-input').value='';
       document.getElementById('detected-colors').innerHTML='';
       document.getElementById('detected-garments').innerHTML='';
@@ -3988,8 +4189,7 @@
       renderDiscover();
       if (!state.profile?.completed) openOnboarding(false);
     })();
-
-    // Live free weather via Open-Meteo (zero API key, zero AI, 0 EUR)
+  
     document.getElementById("btn-weather-gps")?.addEventListener("click", () => {
       if (!navigator.geolocation) { showToast("Tu navegador no permite geolocalización."); return; }
       const btn = document.getElementById("btn-weather-gps");
