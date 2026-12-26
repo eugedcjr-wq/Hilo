@@ -5375,8 +5375,22 @@
         upperStacks.push([t, m, o]);
       };
 
-      const rankedBases = [...bases].sort((a,b)=>(['blanco','crema','negro','gris_claro'].includes(b.colorId)?1:0)-(['blanco','crema','negro','gris_claro'].includes(a.colorId)?1:0)).slice(0, lockedIds.top ? bases.length : 4);
-      const validBasesForMid = (m) => rankedBases.filter(t => canLayerBaseUnderMid(t, m));
+      const rankBaseForMid = (a, b, m) => {
+        const score = (x) => {
+          let s = 0;
+          if (['blanco','crema','negro','gris_claro'].includes(x.colorId)) s += 2;
+          if (x.shape === 'tshirt' || (m.shape === 'cardigan' && x.shape === 'tshirt') || ((m.shape === 'sweater' || m.shape === 'cardigan') && x.shape === 'shirt')) s += 1;
+          return s;
+        };
+        return score(b) - score(a);
+      };
+      const allActiveBases = state.items.filter(i => i.active !== false && isBaseLayerItem(i) && (!lockedIds.top || i.id === lockedIds.top));
+      const validBasesForMid = (m) => {
+        const primary = bases.filter(t => canLayerBaseUnderMid(t, m)).sort((a, b) => rankBaseForMid(a, b, m));
+        if (primary.length) return primary.slice(0, lockedIds.top ? primary.length : 4);
+        const fallback = allActiveBases.filter(t => canLayerBaseUnderMid(t, m)).sort((a, b) => rankBaseForMid(a, b, m));
+        return fallback.slice(0, lockedIds.top ? fallback.length : 4);
+      };
 
       for (const o of outers) {
         // 1) Whenever a mid layer (sudadera/hoodie/jersey/cárdigan) is used, ALWAYS pair it
@@ -7910,7 +7924,14 @@
       const today = todayStamp();
       if (!forceNew && state.dailyPick && state.dailyPick.date === today) {
         const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
-        if (state.dailyPick.itemIds.every(id => byId[id] && byId[id].active !== false)) return state.dailyPick;
+        if (state.dailyPick.itemIds.every(id => byId[id] && byId[id].active !== false)) {
+          const pcs = state.dailyPick.itemIds.map(id => byId[id]);
+          const hasMid = pcs.some(isMidLayerItem);
+          const hasBase = pcs.some(isBaseLayerItem);
+          const activeBases = state.items.filter(i => i.active !== false && isBaseLayerItem(i));
+          const missingBaseForMid = hasMid && !hasBase && pcs.filter(isMidLayerItem).some(m => activeBases.some(b => canLayerBaseUnderMid(b, m)));
+          if (!missingBaseForMid) return state.dailyPick;
+        }
       }
       const { candidates } = generateCandidates();
       if (!candidates.length) return null;
