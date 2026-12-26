@@ -12,6 +12,7 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
+  <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
   <script>
     (function () {
       try {
@@ -1081,8 +1082,10 @@
           <label class="ios-switch"><input id="weather-rain-toggle" type="checkbox" /><span class="ios-switch-track"></span><span class="ios-switch-thumb"></span></label>
         </div>
       </div>
-      <button id="btn-weather-gps" type="button" class="flex-1 h-11 ios-btn-secondary text-xs cursor-pointer">Tiempo real (GPS)</button>
-        <button id="btn-weather-done" type="button" class="w-full h-11 ios-btn-primary text-sm cursor-pointer">Aplicar</button>
+      <div class="flex gap-2">
+        <button id="btn-weather-gps" type="button" class="flex-1 h-11 ios-btn-secondary text-xs cursor-pointer">Tiempo real (GPS)</button>
+        <button id="btn-weather-done" type="button" class="flex-1 h-11 ios-btn-primary text-sm cursor-pointer">Aplicar</button>
+      </div>
     </div>
   </div>
 
@@ -1123,6 +1126,11 @@
                 <span>Varias</span>
                 <input id="item-batch-input" type="file" accept="image/*" multiple class="hidden" />
               </label>
+              <label class="ios-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs cursor-pointer" title="Sube una foto con un outfit entero para separarlo en prendas individuales (Beta)">
+                <span>Outfit</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide bg-[var(--active-accent)] text-white leading-none">BETA</span>
+                <input id="item-outfit-input" type="file" accept="image/*" class="hidden" />
+              </label>
               <button id="btn-remove-photo" type="button" class="hidden text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">Quitar</button>
             </div>
             <p id="photo-hint" class="text-xs text-[var(--muted-foreground)]">Haz foto o sube una imagen. Incluye recorte de fondo HD en tu móvil (0€).</p>
@@ -1136,7 +1144,8 @@
                   <span>Girar</span>
                 </button>
                 <button id="btn-toggle-adjust" type="button" class="px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer">Ajustar</button>
-                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer border ios-sep" title="Recorte de fondo neuronal local (tipo remove.bg, gratis y privado)"><input id="photo-clean-bg" type="checkbox" class="accent-[var(--active-accent)]" /><span>Quitar fondo HD</span></label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer border ios-sep" title="Mejora luz, balance de blancos, contraste y nitidez sin IA"><input id="photo-enhance" type="checkbox" checked class="accent-[var(--active-accent)]" /><span>Luz estudio</span></label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--card)] text-xs font-medium cursor-pointer border ios-sep" title="Recorte rápido neuronal en tu móvil (4 MB, gratis y privado)"><input id="photo-clean-bg" type="checkbox" class="accent-[var(--active-accent)]" /><span>Quitar fondo</span></label>
               </div>
               <div id="hd-bg-progress" class="hidden inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--card)] border ios-sep shadow-sm">
                 <span class="hd-pulse-dot"></span>
@@ -1453,6 +1462,74 @@
         </div>
       </div>
       <div id="pack-result" class="space-y-3 pt-2 border-t ios-sep"></div>
+    </div>
+  </div>
+
+  <!-- SHEET: SEPARAR OUTFIT ENTERO (BETA) -->
+  <div id="modal-outfit-split" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="modal-sheet w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="grabber sm:hidden"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="ios-title-2">Separar outfit</h3>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-[var(--active-accent)] text-white">BETA</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Ajusta las líneas si hace falta y elige qué prendas guardar.</p>
+        </div>
+        <button id="modal-outfit-split-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-[190px_1fr] gap-4 items-start">
+        <div class="space-y-2.5">
+          <div id="os-stage" class="relative w-full aspect-[3/4] max-w-[220px] mx-auto rounded-2xl ios-fill overflow-hidden flex items-center justify-center border ios-sep">
+            <canvas id="os-preview-canvas" class="w-full h-full object-contain"></canvas>
+            <div id="os-guides" class="hidden absolute inset-0 pointer-events-none">
+              <div id="os-line-top" class="absolute left-0 right-0 border-t-2 border-dashed border-[var(--active-accent)] flex justify-end"><span class="px-1.5 py-0.5 -mt-4 mr-1 rounded text-[9px] font-bold bg-[var(--active-accent)] text-white shadow">Cuello</span></div>
+              <div id="os-line-waist" class="absolute left-0 right-0 border-t-2 border-dashed border-[var(--foreground)] flex justify-end"><span class="px-1.5 py-0.5 -mt-4 mr-1 rounded text-[9px] font-bold bg-[var(--foreground)] text-[var(--background)] shadow">Cintura</span></div>
+              <div id="os-line-ankle" class="absolute left-0 right-0 border-t-2 border-dashed border-[var(--muted-foreground)] flex justify-end"><span class="px-1.5 py-0.5 -mt-4 mr-1 rounded text-[9px] font-bold bg-[var(--card)] text-[var(--foreground)] border ios-sep shadow">Tobillos</span></div>
+            </div>
+            <div id="os-progress" class="hidden absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 px-3 py-1.5 rounded-full bg-[var(--card)] border ios-sep shadow">
+              <span class="hd-pulse-dot"></span>
+              <span id="os-progress-text" class="text-[11px] font-semibold truncate">Analizando outfit…</span>
+            </div>
+          </div>
+
+          <div id="os-sliders" class="space-y-2 px-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-medium text-[var(--muted-foreground)] w-14 shrink-0">Cuello</span>
+              <input id="os-range-top" type="range" min="0" max="35" step="1" value="0" class="flex-1 accent-[var(--active-accent)] cursor-pointer" />
+              <span id="os-val-top" class="text-[11px] font-semibold tabular-nums w-8 text-right">0%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-medium text-[var(--muted-foreground)] w-14 shrink-0">Cintura</span>
+              <input id="os-range-waist" type="range" min="30" max="78" step="1" value="52" class="flex-1 accent-[var(--foreground)] cursor-pointer" />
+              <span id="os-val-waist" class="text-[11px] font-semibold tabular-nums w-8 text-right">52%</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-medium text-[var(--muted-foreground)] w-14 shrink-0">Tobillos</span>
+              <input id="os-range-ankle" type="range" min="68" max="98" step="1" value="86" class="flex-1 accent-[var(--muted-foreground)] cursor-pointer" />
+              <span id="os-val-ankle" class="text-[11px] font-semibold tabular-nums w-8 text-right">86%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 min-w-0">
+          <div id="os-pieces" class="space-y-2"></div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="btn-os-toggle-outer" type="button" class="text-xs font-semibold text-[var(--active-accent)] hover:opacity-80 cursor-pointer">+ Añadir capa exterior</button>
+            <button id="btn-os-auto" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">Autoajustar</button>
+          </div>
+          <p id="os-note" class="text-[11px] text-[var(--muted-foreground)] leading-snug">Funciona mejor con fotos de cuerpo entero y fondo despejado. Todo ocurre en tu móvil (0€).</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t ios-sep">
+        <button id="btn-os-cancel" type="button" class="h-11 px-4 ios-btn-secondary text-sm cursor-pointer">Cancelar</button>
+        <button id="btn-os-save" type="button" class="flex-1 sm:flex-none h-11 px-5 ios-btn-primary text-sm cursor-pointer">Añadir prendas</button>
+      </div>
     </div>
   </div>
 
@@ -1901,7 +1978,7 @@
     let lockedIds = { top: null, mid: null, bottom: null, shoes: null, outer: null };
     let currentOutfit = null, discoverHistory = [];
     let recentKeys = [], recentTopIds = [], recentBottomIds = [], recentShoeIds = [], recentRules = [];
-    let editingRawImage = null, editingPhotoDataUrl = null, editingFitMode = 'auto', editingCleanBg = false, editingRotation = 0, editingFilename = '';
+    let editingRawImage = null, editingPhotoDataUrl = null, editingFitMode = 'auto', editingCleanBg = false, editingEnhance = true, editingRotation = 0, editingFilename = '';
     let editingRenderedCanvas = null, editingLastAnalysis = null, editingLastResult = null;
     let editingZoom = 1, editingFineAngle = 0;
     let editingHdCutoutCanvas = null, editingHdCutoutKey = '';
@@ -3264,14 +3341,17 @@
       return { x: minX, y: minY, w: bw, h: bh, cx, cy, fillRatio, targetCy };
     }
 
-    // Light luminance-only unsharp mask when heavily zooming in (never adds white veil!)
-    function applyLightSharpen(ctx, W, H, amount = 0.22) {
+    // Light luminance-only unsharp mask (never adds white veil; alphaSafe skips cutout borders)
+    function applyLightSharpen(ctx, W, H, amount = 0.22, alphaSafe = false) {
       const img = ctx.getImageData(0, 0, W, H);
       const d = img.data, src = new Uint8ClampedArray(d);
       const row = W * 4;
       for (let y = 1; y < H - 1; y++) {
         for (let x = 1; x < W - 1; x++) {
           const i = y * row + x * 4;
+          if (alphaSafe) {
+            if (src[i + 3] < 250 || src[i - row + 3] < 250 || src[i + row + 3] < 250 || src[i - 1] < 250 || src[i + 7] < 250) continue;
+          }
           const lumC = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
           const lumN = 0.299 * (src[i - row] + src[i + row] + src[i - 4] + src[i + 4]) * 0.25
                      + 0.587 * (src[i - row + 1] + src[i + row + 1] + src[i - 3] + src[i + 5]) * 0.25
@@ -3491,18 +3571,207 @@
       return t * t * (3 - 2 * t);
     }
 
+    function computeBorderMedianRgb(px, w, h) {
+      const rs = [], gs = [], bs = [];
+      const stepX = Math.max(1, Math.floor(w / 48));
+      const stepY = Math.max(1, Math.floor(h / 48));
+      const push = (x, y) => {
+        const j = (y * w + x) * 4;
+        if (px[j + 3] < 200) return;
+        rs.push(px[j]); gs.push(px[j + 1]); bs.push(px[j + 2]);
+      };
+      for (let x = 0; x < w; x += stepX) { push(x, 0); push(x, h - 1); }
+      for (let y = 1; y < h - 1; y += stepY) { push(0, y); push(w - 1, y); }
+      if (!rs.length) return { r: 245, g: 244, b: 240 };
+      rs.sort((a, b) => a - b); gs.sort((a, b) => a - b); bs.sort((a, b) => a - b);
+      const mid = rs.length >> 1;
+      return { r: rs[mid], g: gs[mid], b: bs[mid] };
+    }
+
+    // Separable O(N) box mean filter for Fast Guided Image Filter
+    function boxBlurFloat(src, w, h, r) {
+      const tmp = new Float32Array(w * h);
+      const dst = new Float32Array(w * h);
+      const inv = 1 / (2 * r + 1);
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let sum = src[row] * (r + 1);
+        for (let k = 1; k <= r; k++) sum += src[row + (k < w ? k : w - 1)];
+        for (let x = 0; x < w; x++) {
+          tmp[row + x] = sum * inv;
+          const xOut = x - r;
+          const xIn = x + r + 1;
+          sum += src[row + (xIn < w ? xIn : w - 1)] - src[row + (xOut > 0 ? xOut : 0)];
+        }
+      }
+      for (let x = 0; x < w; x++) {
+        let sum = tmp[x] * (r + 1);
+        for (let k = 1; k <= r; k++) sum += tmp[(k < h ? k : h - 1) * w + x];
+        for (let y = 0; y < h; y++) {
+          dst[y * w + x] = sum * inv;
+          const yOut = y - r;
+          const yIn = y + r + 1;
+          sum += tmp[(yIn < h ? yIn : h - 1) * w + x] - tmp[(yOut > 0 ? yOut : 0) * w + x];
+        }
+      }
+      return dst;
+    }
+
+    // He et al. Fast Guided Filter: snaps soft saliency mask tightly onto real fabric edges
+    function fastGuidedFilterAlpha(guideLuma, probAlpha, w, h, r = 3, eps = 0.0025) {
+      const n = w * h;
+      const II = new Float32Array(n);
+      const IP = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const gi = guideLuma[i];
+        II[i] = gi * gi;
+        IP[i] = gi * probAlpha[i];
+      }
+      const meanI = boxBlurFloat(guideLuma, w, h, r);
+      const meanP = boxBlurFloat(probAlpha, w, h, r);
+      const corrI = boxBlurFloat(II, w, h, r);
+      const corrIP = boxBlurFloat(IP, w, h, r);
+      const aArr = new Float32Array(n);
+      const bArr = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const mI = meanI[i], mP = meanP[i];
+        const varI = Math.max(0, corrI[i] - mI * mI);
+        const covIP = corrIP[i] - mI * mP;
+        const a = covIP / (varI + eps);
+        aArr[i] = a;
+        bArr[i] = mP - a * mI;
+      }
+      const meanA = boxBlurFloat(aArr, w, h, r);
+      const meanB = boxBlurFloat(bArr, w, h, r);
+      const out = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const v = meanA[i] * guideLuma[i] + meanB[i];
+        out[i] = v < 0 ? 0 : (v > 1 ? 1 : v);
+      }
+      return out;
+    }
+
+    // Fill tiny enclosed background holes inside the garment (buttons, zippers, white logos, eyelets)
+    function fillTinyAlphaHoles(binMask, w, h, maxRatio = 0.014) {
+      const n = w * h;
+      const ext = new Uint8Array(n);
+      const q = new Int32Array(n);
+      let head = 0, tail = 0;
+      const seed = (idx) => {
+        if (!binMask[idx] && !ext[idx]) { ext[idx] = 1; q[tail++] = idx; }
+      };
+      for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+      for (let y = 1; y < h - 1; y++) { seed(y * w); seed(y * w + (w - 1)); }
+      while (head < tail) {
+        const idx = q[head++];
+        const x = idx % w, y = (idx / w) | 0;
+        if (x > 0) seed(idx - 1);
+        if (x < w - 1) seed(idx + 1);
+        if (y > 0) seed(idx - w);
+        if (y < h - 1) seed(idx + w);
+      }
+      const maxHole = Math.max(4, Math.floor(n * maxRatio));
+      const seen = new Uint8Array(n);
+      const comp = [];
+      let filled = 0;
+      for (let i = 0; i < n; i++) {
+        if (binMask[i] || ext[i] || seen[i]) continue;
+        head = 0; tail = 0; comp.length = 0;
+        seen[i] = 1; q[tail++] = i;
+        while (head < tail) {
+          const idx = q[head++];
+          comp.push(idx);
+          const x = idx % w, y = (idx / w) | 0;
+          const tryPush = (ni) => {
+            if (!binMask[ni] && !ext[ni] && !seen[ni]) { seen[ni] = 1; q[tail++] = ni; }
+          };
+          if (x > 0) tryPush(idx - 1);
+          if (x < w - 1) tryPush(idx + 1);
+          if (y > 0) tryPush(idx - w);
+          if (y < h - 1) tryPush(idx + w);
+        }
+        if (comp.length <= maxHole) {
+          for (let k = 0; k < comp.length; k++) binMask[comp[k]] = 1;
+          filled += comp.length;
+        }
+      }
+      return filled;
+    }
+
+    // 2-pass foreground color bleed onto semi-transparent boundary pixels to kill light/yellow halos
+    function decontaminateCutoutEdges(rgba, w, h) {
+      const n = w * h;
+      const known = new Uint8Array(n);
+      const nextKnown = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (rgba[i * 4 + 3] >= 244) { known[i] = 1; nextKnown[i] = 1; }
+      }
+      for (let pass = 0; pass < 2; pass++) {
+        const snap = new Uint8ClampedArray(rgba);
+        for (let y = 1; y < h - 1; y++) {
+          const row = y * w;
+          for (let x = 1; x < w - 1; x++) {
+            const idx = row + x;
+            if (known[idx]) continue;
+            const j = idx * 4;
+            const a = snap[j + 3];
+            if (a <= 8 || a >= 244) continue;
+            let sr = 0, sg = 0, sb = 0, sw = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              const nr = (y + dy) * w;
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                const ni = nr + x + dx;
+                if (!known[ni]) continue;
+                const nj = ni * 4;
+                const wt = snap[nj + 3];
+                sr += snap[nj] * wt; sg += snap[nj + 1] * wt; sb += snap[nj + 2] * wt; sw += wt;
+              }
+            }
+            if (sw > 0) {
+              const fr = sr / sw, fg = sg / sw, fb = sb / sw;
+              const blend = Math.min(1, (255 - a) / 140);
+              rgba[j]     = Math.round(snap[j]     * (1 - blend) + fr * blend);
+              rgba[j + 1] = Math.round(snap[j + 1] * (1 - blend) + fg * blend);
+              rgba[j + 2] = Math.round(snap[j + 2] * (1 - blend) + fb * blend);
+              nextKnown[idx] = 1;
+            }
+          }
+        }
+        known.set(nextKnown);
+      }
+    }
+
     async function runHdBackgroundRemoval(srcCanvas, onProgress) {
       const S = 320;
       const session = await ensureU2NetSession(onProgress);
       onProgress?.('Escaneando prenda…', 90);
 
-      // Draw directly onto 320x320 input canvas (zero JPEG/PNG encode overhead!)
+      // 1) Sample border median color for aspect-preserving letterbox padding
+      const sw = srcCanvas.width, sh = srcCanvas.height;
+      const prC = document.createElement('canvas');
+      prC.width = Math.min(96, sw); prC.height = Math.min(96, sh);
+      const prCtx = prC.getContext('2d');
+      prCtx.drawImage(srcCanvas, 0, 0, prC.width, prC.height);
+      const med = computeBorderMedianRgb(prCtx.getImageData(0, 0, prC.width, prC.height).data, prC.width, prC.height);
+
+      // 2) Aspect-preserving letterbox into 320x320 (prevents distorting tall trousers / wide shoes!)
+      const lScale = S / Math.max(sw, sh);
+      const lw = Math.max(16, Math.round(sw * lScale));
+      const lh = Math.max(16, Math.round(sh * lScale));
+      const padX = Math.floor((S - lw) / 2);
+      const padY = Math.floor((S - lh) / 2);
+
       const inC = document.createElement('canvas'); inC.width = S; inC.height = S;
       const inCtx = inC.getContext('2d');
-      inCtx.drawImage(srcCanvas, 0, 0, S, S);
+      inCtx.fillStyle = `rgb(${med.r},${med.g},${med.b})`;
+      inCtx.fillRect(0, 0, S, S);
+      inCtx.imageSmoothingEnabled = true;
+      inCtx.imageSmoothingQuality = 'high';
+      inCtx.drawImage(srcCanvas, padX, padY, lw, lh);
       const px = inCtx.getImageData(0, 0, S, S).data;
 
-      // ImageNet normalized NCHW Float32 tensor
+      // 3) ImageNet normalized NCHW Float32 tensor
       const plane = S * S;
       const arr = new Float32Array(3 * plane);
       const mR = 0.485, mG = 0.456, mB = 0.406;
@@ -3517,74 +3786,224 @@
       const inputName = session.inputNames[0];
       const outputName = session.outputNames[0];
       const tensor = new _ortMod.Tensor('float32', arr, [1, 3, S, S]);
-      const feeds = { [inputName]: tensor };
-      const results = await session.run(feeds);
+      const results = await session.run({ [inputName]: tensor });
       const outData = results[outputName].data;
 
-      // Normalize saliency range & compute crisp soft alpha mask
+      // 4) Un-crop active region back to real aspect ratio (lw x lh)
+      const activeN = lw * lh;
+      const cropProb = new Float32Array(activeN);
+      const guideLuma = new Float32Array(activeN);
       let mn = Infinity, mx = -Infinity;
-      for (let i = 0; i < plane; i++) {
-        const v = outData[i];
-        if (v < mn) mn = v;
-        if (v > mx) mx = v;
+      for (let y = 0; y < lh; y++) {
+        const sy = y + padY;
+        for (let x = 0; x < lw; x++) {
+          const sx = x + padX;
+          const si = sy * S + sx;
+          const di = y * lw + x;
+          const v = outData[si];
+          cropProb[di] = v;
+          if (v < mn) mn = v;
+          if (v > mx) mx = v;
+          const j = si * 4;
+          guideLuma[di] = (0.299 * px[j] + 0.587 * px[j + 1] + 0.114 * px[j + 2]) / 255;
+        }
       }
       const span = mx - mn;
       if (!Number.isFinite(span) || span < 0.08) {
         throw new Error('Máscara sin contraste suficiente');
       }
 
-      const rawBin = new Uint8Array(plane);
-      const soft = new Float32Array(plane);
-      for (let i = 0; i < plane; i++) {
-        const nrm = (outData[i] - mn) / span;
-        soft[i] = smoothstep(0.18, 0.72, nrm);
-        if (nrm >= 0.42) rawBin[i] = 1;
+      const rawBin = new Uint8Array(activeN);
+      const probNorm = new Float32Array(activeN);
+      for (let i = 0; i < activeN; i++) {
+        const nrm = (cropProb[i] - mn) / span;
+        probNorm[i] = nrm;
+        if (nrm >= 0.40) rawBin[i] = 1;
       }
-      const kept = keepMainComponents(rawBin, S, S);
-      // Dilate kept mask by 2px so soft anti-aliased garment edges remain intact
-      const allow = new Uint8Array(plane);
-      for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-        const i = y * S + x;
+
+      // 5) Keep main garment + fill tiny enclosed holes (buttons, zippers, white logos)
+      const kept = keepMainComponents(rawBin, lw, lh);
+      fillTinyAlphaHoles(kept.mask, lw, lh, 0.014);
+
+      // 6) Fast Guided Image Filter snaps soft mask edges onto real fabric contours
+      const guided = fastGuidedFilterAlpha(guideLuma, probNorm, lw, lh, 3, 0.0025);
+      const allow = new Uint8Array(activeN);
+      for (let y = 0; y < lh; y++) for (let x = 0; x < lw; x++) {
+        const i = y * lw + x;
         if (!kept.mask[i]) continue;
         for (let dy = -2; dy <= 2; dy++) {
-          const ny = y + dy; if (ny < 0 || ny >= S) continue;
+          const ny = y + dy; if (ny < 0 || ny >= lh) continue;
           for (let dx = -2; dx <= 2; dx++) {
-            const nx = x + dx; if (nx < 0 || nx >= S) continue;
-            allow[ny * S + nx] = 1;
+            const nx = x + dx; if (nx < 0 || nx >= lw) continue;
+            allow[ny * lw + nx] = 1;
           }
         }
       }
 
-      const maskC = document.createElement('canvas'); maskC.width = S; maskC.height = S;
+      const maskC = document.createElement('canvas'); maskC.width = lw; maskC.height = lh;
       const maskCtx = maskC.getContext('2d');
-      const mImg = maskCtx.createImageData(S, S);
+      const mImg = maskCtx.createImageData(lw, lh);
       let fgCnt = 0;
-      for (let i = 0; i < plane; i++) {
-        const aVal = allow[i] ? Math.round(soft[i] * 255) : 0;
+      for (let i = 0; i < activeN; i++) {
+        const blended = 0.78 * guided[i] + 0.22 * probNorm[i];
+        const crisp = smoothstep(0.22, 0.74, blended);
+        const aVal = allow[i] ? Math.round(crisp * 255) : 0;
         if (aVal >= 110) fgCnt++;
         const j = i * 4;
         mImg.data[j] = 255; mImg.data[j + 1] = 255; mImg.data[j + 2] = 255; mImg.data[j + 3] = aVal;
       }
-      const cov = fgCnt / plane;
+      const cov = fgCnt / activeN;
       if (cov < 0.04 || cov > 0.94) {
         throw new Error('Recorte vacío o completo (' + Math.round(cov * 100) + '%)');
       }
       maskCtx.putImageData(mImg, 0, 0);
 
-      // Composite crisp full-resolution cutout with true alpha transparency
+      // 7) Composite crisp cutout capped at 720px (> OUT=560) & decontaminate edge halos
+      const MAX_CUT = 720;
+      const cScale = Math.min(1, MAX_CUT / Math.max(sw, sh));
+      const ow = Math.max(32, Math.round(sw * cScale));
+      const oh = Math.max(32, Math.round(sh * cScale));
       const out = document.createElement('canvas');
-      out.width = srcCanvas.width;
-      out.height = srcCanvas.height;
+      out.width = ow; out.height = oh;
       const octx = out.getContext('2d');
       octx.imageSmoothingEnabled = true;
       octx.imageSmoothingQuality = 'high';
-      octx.drawImage(srcCanvas, 0, 0, out.width, out.height);
+      octx.drawImage(srcCanvas, 0, 0, ow, oh);
       octx.globalCompositeOperation = 'destination-in';
-      octx.filter = 'blur(0.8px)';
-      octx.drawImage(maskC, 0, 0, out.width, out.height);
+      octx.filter = 'blur(0.45px)';
+      octx.drawImage(maskC, 0, 0, ow, oh);
       octx.filter = 'none';
       octx.globalCompositeOperation = 'source-over';
+
+      const oImg = octx.getImageData(0, 0, ow, oh);
+      decontaminateCutoutEdges(oImg.data, ow, oh);
+      octx.putImageData(oImg, 0, 0);
       return out;
+    }
+
+    // Deterministic non-AI "Luz estudio" photo enhancer (neutral-aware WB + adaptive tone LUT + natural vibrance)
+    function applyStudioLightEnhance(ctx, W, H, hasAlpha = false) {
+      const img = ctx.getImageData(0, 0, W, H);
+      const d = img.data;
+      const n = W * H;
+
+      // 1) Sample foreground pixels (never let room walls or transparent pixels skew light stats)
+      const hist = new Uint32Array(256);
+      let sCnt = 0, satSum = 0;
+      let p6R = 0, p6G = 0, p6B = 0;
+      let neutR = 0, neutG = 0, neutB = 0, neutCnt = 0;
+      const xMin = hasAlpha ? 0 : Math.floor(W * 0.06), xMax = hasAlpha ? W : Math.ceil(W * 0.94);
+      const yMin = hasAlpha ? 0 : Math.floor(H * 0.06), yMax = hasAlpha ? H : Math.ceil(H * 0.94);
+      const step = n > 120000 ? 2 : 1;
+
+      for (let y = yMin; y < yMax; y += step) {
+        const row = y * W;
+        for (let x = xMin; x < xMax; x += step) {
+          const j = (row + x) * 4;
+          if (hasAlpha && d[j + 3] < 180) continue;
+          const r = d[j] / 255, g = d[j + 1] / 255, b = d[j + 2] / 255;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          const sat = mx > 0.01 ? (mx - mn) / mx : 0;
+          hist[Math.min(255, Math.round(lum * 255))]++;
+          sCnt++;
+          satSum += sat;
+          // Shades-of-Gray Minkowski p=6 accumulator
+          const r2 = r * r, g2 = g * g, b2 = b * b;
+          p6R += r2 * r2 * r2; p6G += g2 * g2 * g2; p6B += b2 * b2 * b2;
+          // Bright near-neutral pixels serve as clean white-balance anchors
+          if (lum >= 0.42 && lum <= 0.96 && sat <= 0.14) {
+            neutR += r; neutG += g; neutB += b; neutCnt++;
+          }
+        }
+      }
+      if (sCnt < 120) return;
+
+      // 2) Compute conservative damped white-balance gains (neutralizes warm 2800K lamps while protecting vivid garments)
+      const meanSat = satSum / sCnt;
+      let estR = 1, estG = 1, estB = 1, wbStrength = 0;
+      if (neutCnt >= Math.max(40, sCnt * 0.02)) {
+        estR = neutR / neutCnt; estG = neutG / neutCnt; estB = neutB / neutCnt;
+        wbStrength = 0.48;
+      } else {
+        estR = Math.pow(p6R / sCnt, 1 / 6);
+        estG = Math.pow(p6G / sCnt, 1 / 6);
+        estB = Math.pow(p6B / sCnt, 1 / 6);
+        // Full gentle WB for typical/warm indoor shots (meanSat <= 0.32), smoothly fades to 0 for vivid solid colors
+        wbStrength = 0.42 * (1 - smoothstep(0.30, 0.62, meanSat));
+      }
+      const estLum = (estR + estG + estB) / 3;
+      const clampGain = (g) => Math.max(0.88, Math.min(1.12, g));
+      const gR = (estR > 0.04 && estLum > 0.04) ? clampGain(1 + (estLum / estR - 1) * wbStrength) : 1;
+      const gG = (estG > 0.04 && estLum > 0.04) ? clampGain(1 + (estLum / estG - 1) * wbStrength) : 1;
+      const gB = (estB > 0.04 && estLum > 0.04) ? clampGain(1 + (estLum / estB - 1) * wbStrength) : 1;
+
+      // 3) Foreground luminance percentiles for adaptive shadow lift & highlight headroom
+      const findPct = (p) => {
+        const target = sCnt * p;
+        let acc = 0;
+        for (let i = 0; i < 256; i++) {
+          acc += hist[i];
+          if (acc >= target) return i / 255;
+        }
+        return 1;
+      };
+      const p02 = findPct(0.02);
+      const p50 = findPct(0.50);
+      const p98 = findPct(0.98);
+
+      // Gentle shadow lift (never washes out black hoodies where p98 < 0.55)
+      let gamma = 1.0;
+      if (p98 >= 0.55 && p50 > 0.08 && p50 < 0.48 && p02 > 0.02) {
+        const ideal = Math.log(0.50) / Math.log(p50);
+        gamma = Math.max(0.86, Math.min(1.0, 1 + (ideal - 1) * 0.55));
+      }
+      // Subtle highlight lift for dim indoor shots
+      let expGain = 1.0;
+      if (p98 > 0.58 && p98 < 0.89) {
+        expGain = Math.max(1.0, Math.min(1.12, 1 + (0.93 / p98 - 1) * 0.45));
+      }
+
+      // 4) Precompute 3 fused 256-entry LUTs (WB + exposure headroom + gamma + monotonic S-curve)
+      const makeLut = (gain) => {
+        const arr = new Float32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let x = (i / 255) * gain * expGain;
+          if (x > 1) x = 1;
+          x = Math.pow(x, gamma);
+          // Gentle monotonic S-curve (+~6% midtone contrast, 0 at 0/0.5/1)
+          x = x - 0.022 * Math.sin(2 * Math.PI * x);
+          arr[i] = x < 0 ? 0 : (x > 1 ? 1 : x);
+        }
+        return arr;
+      };
+      const lutR = makeLut(gR), lutG = makeLut(gG), lutB = makeLut(gB);
+
+      // 5) Apply fused LUTs + saturation-weighted natural vibrance (alpha preserved untouched)
+      for (let i = 0; i < n; i++) {
+        const j = i * 4;
+        if (hasAlpha && d[j + 3] === 0) continue;
+        let rf = lutR[d[j]], gf = lutG[d[j + 1]], bf = lutB[d[j + 2]];
+        const mx = rf > gf ? (rf > bf ? rf : bf) : (gf > bf ? gf : bf);
+        const mn = rf < gf ? (rf < bf ? rf : bf) : (gf < bf ? gf : bf);
+        const delta = mx - mn;
+        if (delta > 0.01 && mx > 0.02) {
+          const sat = delta / mx;
+          if (sat > 0.05) {
+            const t = sat >= 0.20 ? 1 : (sat - 0.05) / 0.15;
+            const vib = 0.08 * (1 - sat) * (t * t * (3 - 2 * t));
+            const Y = 0.299 * rf + 0.587 * gf + 0.114 * bf;
+            rf = Y + (rf - Y) * (1 + vib);
+            gf = Y + (gf - Y) * (1 + vib);
+            bf = Y + (bf - Y) * (1 + vib);
+          }
+        }
+        d[j]     = rf <= 0 ? 0 : (rf >= 1 ? 255 : (rf * 255 + 0.5) | 0);
+        d[j + 1] = gf <= 0 ? 0 : (gf >= 1 ? 255 : (gf * 255 + 0.5) | 0);
+        d[j + 2] = bf <= 0 ? 0 : (bf >= 1 ? 255 : (bf * 255 + 0.5) | 0);
+      }
+      ctx.putImageData(img, 0, 0);
     }
 
     function encodeStudioCanvas(canvas, hasAlpha) {
@@ -3605,6 +4024,7 @@
       const OUT = 560;
       const userZoom = Math.max(1, Math.min(2.5, opts.zoom || 1));
       const userAngle = opts.angle || 0;
+      const wantEnhance = opts.enhance !== false;
       // Validate neural cutout alpha BEFORE trusting it (mathematically prevents blank white squares!)
       const neuralPre = (cleanBg && opts.hdCutoutCanvas) ? buildAnalysisFromAlphaCutout(opts.hdCutoutCanvas) : null;
       const hasNeuralCutout = Boolean(neuralPre);
@@ -3691,12 +4111,18 @@
         ctx.drawImage(drawSrc, dx, dy, dw, dh);
       }
 
-      // Gentle luminance-only unsharp mask when heavily zoomed in (skip on transparent edge alpha to avoid dark halos)
-      if (!wantCutout && appliedScale > Math.max(OUT / iw, OUT / ih) * 1.28) {
-        applyLightSharpen(ctx, OUT, OUT, 0.22);
+      // Deterministic non-AI "Luz estudio" enhancement (instant toggle, never mutates raw photo or cutout cache)
+      if (wantEnhance) {
+        applyStudioLightEnhance(ctx, OUT, OUT, wantCutout);
       }
 
-      return { dataUrl: encodeStudioCanvas(c, wantCutout), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality, autoDeskew, isTransparent: wantCutout };
+      // Luminance-only micro-contrast / unsharp mask (alpha-safe on cutouts so edges stay halo-free)
+      const zoomedIn = appliedScale > Math.max(OUT / iw, OUT / ih) * 1.28;
+      if (wantEnhance || zoomedIn) {
+        applyLightSharpen(ctx, OUT, OUT, zoomedIn ? 0.22 : 0.14, wantCutout);
+      }
+
+      return { dataUrl: encodeStudioCanvas(c, wantCutout), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality, autoDeskew, isTransparent: wantCutout, enhanced: wantEnhance };
     }
 
     function renderGarmentVisual(item, sizeClass='w-full h-full') {
@@ -4697,7 +5123,7 @@
       if (!editingRawImage) return null;
       const rotated = getRotatedCanvas(editingRawImage, editingRotation);
       const cachedCut = (editingCleanBg && editingHdCutoutCanvas && editingHdCutoutKey === String(editingRotation)) ? editingHdCutoutCanvas : null;
-      const res = renderStudioPhoto(rotated, editingFitMode, editingCleanBg, editingFilename, { zoom: editingZoom, angle: editingFineAngle, hdCutoutCanvas: cachedCut });
+      const res = renderStudioPhoto(rotated, editingFitMode, editingCleanBg, editingFilename, { zoom: editingZoom, angle: editingFineAngle, hdCutoutCanvas: cachedCut, enhance: editingEnhance });
       editingPhotoDataUrl = res.dataUrl;
       editingRenderedCanvas = res.canvas;
       editingLastAnalysis = res.analysis;
@@ -4741,13 +5167,14 @@
       document.getElementById('item-id').value=item?item.id:'';
       document.getElementById('item-category').value=item?item.category:'top';
       editingShapeId=item?item.shape:'tshirt'; editingColorId=item?item.colorId:'blanco';
-      editingRawImage=null; editingPhotoDataUrl=item?item.photo||null:null; editingFitMode='auto'; editingCleanBg=false; editingRotation=0; editingFilename='';
+      editingRawImage=null; editingPhotoDataUrl=item?item.photo||null:null; editingFitMode='auto'; editingCleanBg=false; editingEnhance=true; editingRotation=0; editingFilename='';
       editingRenderedCanvas=null; editingLastAnalysis=null; editingLastResult=null;
       editingHdCutoutCanvas=null; editingHdCutoutKey='';
       setHdProgress(false);
       resetAdjustSliders();
       document.getElementById('photo-adjust-panel')?.classList.add('hidden');
       const md=document.getElementById('item-more-details'); if(md) md.open=Boolean(item);
+      const enhCb=document.getElementById('photo-enhance'); if(enhCb) enhCb.checked=true;
       document.getElementById('photo-clean-bg').checked=false;
       const camIn=document.getElementById('item-camera-input'); if(camIn) camIn.value='';
       document.getElementById('item-photo-input').value=''; document.getElementById('detected-colors').innerHTML=''; document.getElementById('detected-garments').innerHTML='';
@@ -4861,6 +5288,11 @@
     document.getElementById('btn-auto-name').addEventListener('click', () => applyAutoName(true));
     document.getElementById('item-category').addEventListener('change', () => { renderShapePicker();applyAutoName();renderModalPreview(); });
     document.querySelectorAll('.fit-btn').forEach(b => b.addEventListener('click', () => { editingFitMode=b.dataset.fit;updatePhotoFraming(); }));
+    document.getElementById('photo-enhance')?.addEventListener('change', e => {
+      editingEnhance = e.target.checked;
+      if (!editingRawImage) return;
+      updatePhotoFraming(editingEnhance ? 'Luz estudio aplicada' : 'Foto sin filtro');
+    });
     document.getElementById('photo-clean-bg').addEventListener('change', async e => {
       const wantClean = e.target.checked;
       editingCleanBg = wantClean;
@@ -5015,10 +5447,12 @@
         editingFilename = f.name || '';
         editingFitMode = 'auto';
         editingCleanBg = false;
+        editingEnhance = true;
         editingHdCutoutCanvas = null;
         editingHdCutoutKey = '';
         setHdProgress(false);
         resetAdjustSliders();
+        const enhCb = document.getElementById('photo-enhance'); if (enhCb) enhCb.checked = true;
         document.getElementById('photo-clean-bg').checked = false;
         const autoDeg = suggestGarmentRotation(canvas);
         editingRotation = autoDeg;
@@ -5078,7 +5512,7 @@
     window.addEventListener('keydown', e => {
       if (activeTab !== 'discover') return;
       if (!document.getElementById('onboarding-overlay').classList.contains('hidden')) return;
-      if (['modal-item','modal-prefs','modal-weather','modal-folder','modal-rename-outfit','modal-packing'].some(id=>!document.getElementById(id).classList.contains('hidden'))) return;
+      if (['modal-item','modal-prefs','modal-weather','modal-folder','modal-rename-outfit','modal-packing','modal-outfit-split'].some(id=>!document.getElementById(id).classList.contains('hidden'))) return;
       if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); handleDislike(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); handleLike(); }
@@ -5415,10 +5849,12 @@
       editingFilename = entry.name || '';
       editingFitMode = 'auto';
       editingCleanBg = false;
+      editingEnhance = true;
       editingHdCutoutCanvas = null;
       editingHdCutoutKey = '';
       setHdProgress(false);
       resetAdjustSliders();
+      const enhCb = document.getElementById('photo-enhance'); if (enhCb) enhCb.checked = true;
       document.getElementById('photo-clean-bg').checked = false;
       document.getElementById('item-price').value = '';
       const autoDeg = suggestGarmentRotation(entry.canvas);
@@ -5454,7 +5890,7 @@
         const entry = batchQueue[i];
         const deg = suggestGarmentRotation(entry.canvas);
         const rot = getRotatedCanvas(entry.canvas, deg);
-        const { dataUrl, detected, garment } = renderStudioPhoto(rot, 'auto', false, entry.name);
+        const { dataUrl, detected, garment } = renderStudioPhoto(rot, 'auto', false, entry.name, { enhance: true });
         const col = detected[0]?.paletteId || 'negro';
         const pred = garment?.confident ? garment.predictions[0] : null;
         const cat = pred ? pred.category : document.getElementById('item-category').value;
@@ -5465,6 +5901,552 @@
       saveState();
       closeItemModal(); currentOutfit = null; renderChrome(); switchTab('closet');
       showToast(remaining === 1 ? '1 prenda guardada.' : `${remaining} prendas guardadas.`);
+    });
+
+    // 7) SEPARAR OUTFIT ENTERO EN PRENDAS INDIVIDUALES (BETA, 100% LOCAL)
+    const osState = {
+      rawCanvas: null,
+      workCanvas: null,
+      hasAlpha: false,
+      bbox: { minX: 0, minY: 0, maxX: 1, maxY: 1, bw: 1, bh: 1 },
+      topPct: 0,
+      waistPct: 52,
+      anklePct: 86,
+      autoSeam: null,
+      includeOuter: false,
+      pieces: {},
+      running: false,
+      resliceTimer: null
+    };
+
+    function detectOutfitSeamsFromRgba(rgba, w, h, hasAlpha = true) {
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        for (let x = 0; x < w; x++) {
+          const j = (row + x) * 4;
+          const ok = hasAlpha ? rgba[j + 3] >= 120 : true;
+          if (!ok) continue;
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+      }
+      if (maxX <= minX || maxY <= minY) {
+        minX = 0; minY = 0; maxX = w - 1; maxY = h - 1;
+      }
+      const bw = Math.max(1, maxX - minX + 1);
+      const bh = Math.max(1, maxY - minY + 1);
+      const widths = new Float32Array(bh);
+      const labL = new Float32Array(bh);
+      const labA = new Float32Array(bh);
+      const labB = new Float32Array(bh);
+      const skinFrac = new Float32Array(bh);
+      let totalFg = 0;
+
+      for (let r = 0; r < bh; r++) {
+        const y = minY + r;
+        const row = y * w;
+        let cnt = 0, sL = 0, sA = 0, sB = 0, skin = 0;
+        for (let x = minX; x <= maxX; x++) {
+          const j = (row + x) * 4;
+          if (hasAlpha && rgba[j + 3] < 120) continue;
+          const R = rgba[j], G = rgba[j + 1], B = rgba[j + 2];
+          const lab = rgbToLab(R, G, B);
+          sL += lab.L; sA += lab.a; sB += lab.b;
+          cnt++;
+          const mnRgb = Math.min(R, G, B);
+          if (R > 95 && G > 40 && B > 20 && R > G && R > B && (R - mnRgb) > 15 && Math.abs(R - G) > 12) skin++;
+        }
+        widths[r] = cnt;
+        totalFg += cnt;
+        if (cnt > 0) {
+          labL[r] = sL / cnt; labA[r] = sA / cnt; labB[r] = sB / cnt;
+          skinFrac[r] = skin / cnt;
+        }
+      }
+
+      // 1) Detect optional head+neck dip so faces/heads are excluded automatically
+      let topR = 0, hasHead = false;
+      if (hasAlpha && bh >= 40) {
+        const hEnd = Math.max(4, Math.floor(bh * 0.16));
+        const nStart = Math.max(3, Math.floor(bh * 0.06));
+        const nEnd = Math.min(bh - 10, Math.floor(bh * 0.27));
+        const sEnd = Math.min(bh - 1, Math.floor(bh * 0.40));
+        let neckR = -1, neckW = Infinity;
+        for (let r = nStart; r <= nEnd; r++) {
+          if (widths[r] > 0 && widths[r] < neckW) { neckW = widths[r]; neckR = r; }
+        }
+        let headMax = 0, shoulderMax = 0;
+        for (let r = 0; r < Math.min(neckR > 0 ? neckR : hEnd, hEnd); r++) if (widths[r] > headMax) headMax = widths[r];
+        for (let r = Math.max(nStart, neckR + 1); r <= sEnd; r++) if (widths[r] > shoulderMax) shoulderMax = widths[r];
+
+        let topSkinSum = 0, topSkinCnt = 0;
+        for (let r = 0; r < hEnd; r++) if (widths[r] > 0) { topSkinSum += skinFrac[r]; topSkinCnt++; }
+        const avgTopSkin = topSkinCnt ? topSkinSum / topSkinCnt : 0;
+
+        if (neckR > 0 && neckW > 0 && ((headMax >= neckW * 1.08 && shoulderMax >= neckW * 1.30) || (avgTopSkin >= 0.28 && shoulderMax >= neckW * 1.24))) {
+          topR = Math.min(Math.floor(bh * 0.34), neckR + Math.max(1, Math.round(bh * 0.015)));
+          hasHead = true;
+        }
+      }
+
+      // 2) Row-to-row Lab color transition energy (smoothed ±4 rows to ignore prints/wrinkles)
+      const band = Math.max(2, Math.min(6, Math.round(bh * 0.025)));
+      const jump = new Float32Array(bh);
+      for (let r = band; r < bh - band; r++) {
+        let aL = 0, aA = 0, aB = 0, aC = 0;
+        let bL = 0, bA = 0, bB = 0, bC = 0;
+        for (let k = 1; k <= band; k++) {
+          if (widths[r - k] > 0) { aL += labL[r - k]; aA += labA[r - k]; aB += labB[r - k]; aC++; }
+          if (widths[r + k] > 0) { bL += labL[r + k]; bA += labA[r + k]; bB += labB[r + k]; bC++; }
+        }
+        if (aC && bC) {
+          jump[r] = deltaELab(
+            { L: aL / aC, a: aA / aC, b: aB / aC },
+            { L: bL / bC, a: bA / bC, b: bB / bC }
+          );
+        }
+      }
+
+      const ch = Math.max(1, bh - topR);
+      const gauss = (x, mu, sig) => {
+        const d = (x - mu) / sig;
+        return Math.exp(-0.5 * d * d);
+      };
+
+      // 3) Waist seam inside [36%..66%] of clothing height
+      let bestWaistR = Math.round(topR + ch * 0.50), bestWaistScore = -1;
+      const wStart = Math.max(topR + 3, Math.floor(topR + ch * 0.36));
+      const wEnd = Math.min(bh - 5, Math.ceil(topR + ch * 0.66));
+      for (let r = wStart; r <= wEnd; r++) {
+        const f = (r - topR) / ch;
+        let pinch = 0;
+        const refSpan = Math.max(3, Math.round(ch * 0.08));
+        const rA = widths[Math.max(topR, r - refSpan)], rB = widths[Math.min(bh - 1, r + refSpan)];
+        const refAvg = (rA + rB) * 0.5;
+        if (refAvg > 0 && widths[r] < refAvg) {
+          pinch = Math.min(4, ((refAvg - widths[r]) / refAvg) * 14);
+        }
+        const score = jump[r] + gauss(f, 0.50, 0.11) * 14 + pinch;
+        if (score > bestWaistScore) { bestWaistScore = score; bestWaistR = r; }
+      }
+
+      // 4) Ankle / shoe seam inside [76%..94%] of clothing height
+      let bestAnkleR = Math.round(topR + ch * 0.86), bestAnkleScore = -1;
+      const aStart = Math.max(bestWaistR + 4, Math.floor(topR + ch * 0.76));
+      const aEnd = Math.min(bh - 3, Math.ceil(topR + ch * 0.94));
+      for (let r = aStart; r <= aEnd; r++) {
+        const f = (r - topR) / ch;
+        const score = jump[r] + gauss(f, 0.85, 0.07) * 12;
+        if (score > bestAnkleScore) { bestAnkleScore = score; bestAnkleR = r; }
+      }
+
+      let shoeFg = 0;
+      for (let r = bestAnkleR; r < bh; r++) shoeFg += widths[r];
+      const hasShoes = (bh - bestAnkleR) >= Math.max(3, ch * 0.06) && (totalFg > 0 ? shoeFg / totalFg >= 0.045 : true);
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const topFrac = clamp(topR / bh, 0, 0.35);
+      const waistFrac = clamp(bestWaistR / bh, topFrac + 0.18, 0.80);
+      const ankleFrac = clamp(bestAnkleR / bh, waistFrac + 0.14, 0.97);
+
+      return {
+        bbox: {
+          minX: minX / w,
+          minY: minY / h,
+          maxX: (maxX + 1) / w,
+          maxY: (maxY + 1) / h,
+          bw: bw / w,
+          bh: bh / h
+        },
+        topFrac,
+        waistFrac,
+        ankleFrac,
+        hasHead,
+        hasShoes
+      };
+    }
+
+    function detectOutfitSeams(canvas, hasAlpha) {
+      const MS = 180;
+      const sc = Math.min(1, MS / Math.max(canvas.width, canvas.height));
+      const mw = Math.max(24, Math.round(canvas.width * sc));
+      const mh = Math.max(24, Math.round(canvas.height * sc));
+      const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
+      const mctx = mc.getContext('2d');
+      mctx.drawImage(canvas, 0, 0, mw, mh);
+      const rgba = mctx.getImageData(0, 0, mw, mh).data;
+      return detectOutfitSeamsFromRgba(rgba, mw, mh, hasAlpha);
+    }
+
+    function cropOutfitSliceCanvas(srcCanvas, bbox, f0, f1, hasAlpha) {
+      const W = srcCanvas.width, H = srcCanvas.height;
+      const bY0 = bbox.minY * H, bH = Math.max(1, bbox.bh * H);
+      const bX0 = bbox.minX * W, bW = Math.max(1, bbox.bw * W);
+      const padV = Math.max(2, bH * 0.015);
+      const sy0 = Math.max(0, Math.floor(bY0 + f0 * bH - padV));
+      const sy1 = Math.min(H, Math.ceil(bY0 + f1 * bH + padV));
+      const sh = Math.max(12, sy1 - sy0);
+
+      let sx0 = Math.max(0, Math.floor(bX0));
+      let sx1 = Math.min(W, Math.ceil(bX0 + bW));
+
+      // Tight horizontal trim around foreground pixels inside this vertical zone
+      if (hasAlpha) {
+        const tmp = document.createElement('canvas');
+        const tw = Math.max(16, Math.min(200, sx1 - sx0));
+        const th = Math.max(16, Math.min(200, sh));
+        tmp.width = tw; tmp.height = th;
+        const tctx = tmp.getContext('2d');
+        tctx.drawImage(srcCanvas, sx0, sy0, sx1 - sx0, sh, 0, 0, tw, th);
+        const td = tctx.getImageData(0, 0, tw, th).data;
+        let lx = tw, rx = -1;
+        for (let y = 0; y < th; y++) {
+          const row = y * tw;
+          for (let x = 0; x < tw; x++) {
+            if (td[(row + x) * 4 + 3] >= 120) {
+              if (x < lx) lx = x;
+              if (x > rx) rx = x;
+            }
+          }
+        }
+        if (rx > lx + 2) {
+          const origSx0 = sx0;
+          const fullSpan = sx1 - origSx0;
+          const trimPad = Math.max(4, ((rx - lx + 1) / tw) * fullSpan * 0.08);
+          sx0 = Math.max(0, Math.floor(origSx0 + (lx / tw) * fullSpan - trimPad));
+          sx1 = Math.min(W, Math.ceil(origSx0 + ((rx + 1) / tw) * fullSpan + trimPad));
+        }
+      }
+
+      const sw = Math.max(12, sx1 - sx0);
+      const out = document.createElement('canvas');
+      out.width = sw; out.height = sh;
+      out.getContext('2d').drawImage(srcCanvas, sx0, sy0, sw, sh, 0, 0, sw, sh);
+      return out;
+    }
+
+    function updateOutfitGuideLines() {
+      const cv = document.getElementById('os-preview-canvas');
+      const stage = document.getElementById('os-stage');
+      const guides = document.getElementById('os-guides');
+      if (!cv || !stage || !guides || !osState.workCanvas) return;
+      const sW = stage.clientWidth || 190, sH = stage.clientHeight || 253;
+      const iw = osState.workCanvas.width, ih = osState.workCanvas.height;
+      const sc = Math.min(sW / iw, sH / ih);
+      const drawH = ih * sc, offsetY = (sH - drawH) * 0.5;
+      const bY0 = offsetY + osState.bbox.minY * drawH;
+      const bH = osState.bbox.bh * drawH;
+      const toTopPx = (pct) => Math.max(2, Math.min(sH - 4, bY0 + (pct / 100) * bH));
+
+      document.getElementById('os-line-top').style.top = `${toTopPx(osState.topPct)}px`;
+      document.getElementById('os-line-waist').style.top = `${toTopPx(osState.waistPct)}px`;
+      document.getElementById('os-line-ankle').style.top = `${toTopPx(osState.anklePct)}px`;
+      document.getElementById('os-val-top').textContent = `${Math.round(osState.topPct)}%`;
+      document.getElementById('os-val-waist').textContent = `${Math.round(osState.waistPct)}%`;
+      document.getElementById('os-val-ankle').textContent = `${Math.round(osState.anklePct)}%`;
+    }
+
+    function drawOutfitPreviewCanvas() {
+      const cv = document.getElementById('os-preview-canvas');
+      const src = osState.workCanvas || osState.rawCanvas;
+      if (!cv || !src) return;
+      cv.width = src.width; cv.height = src.height;
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(src, 0, 0);
+    }
+
+    function getOutfitDefaultShape(cat, pred) {
+      if (pred && pred.category === cat && SHAPE_MAP[pred.shape]) return pred.shape;
+      if (cat === 'outer') return 'jacket';
+      if (cat === 'bottom') return 'jeans';
+      if (cat === 'shoes') return 'sneakers';
+      return 'tshirt';
+    }
+
+    function getOutfitActiveSlots() {
+      const fTop = osState.topPct / 100;
+      const fWaist = osState.waistPct / 100;
+      const fAnkle = osState.anklePct / 100;
+      const slots = [
+        { key: 'top', label: 'Parte superior', category: 'top', f0: fTop, f1: fWaist }
+      ];
+      if (osState.includeOuter) {
+        slots.push({ key: 'outer', label: 'Capa exterior', category: 'outer', f0: fTop, f1: Math.min(0.95, fWaist + 0.06) });
+      }
+      slots.push({ key: 'bottom', label: 'Parte inferior', category: 'bottom', f0: fWaist, f1: fAnkle });
+      slots.push({ key: 'shoes', label: 'Calzado', category: 'shoes', f0: fAnkle, f1: 1.0 });
+      return slots;
+    }
+
+    function resliceOutfitPieces(resetMeta = false) {
+      if (!osState.workCanvas) return;
+      const slots = getOutfitActiveSlots();
+      for (const s of slots) {
+        const slice = cropOutfitSliceCanvas(osState.workCanvas, osState.bbox, s.f0, s.f1, osState.hasAlpha);
+        const res = renderStudioPhoto(slice, 'auto', osState.hasAlpha, '', {
+          enhance: true,
+          autoDeskew: false,
+          hdCutoutCanvas: osState.hasAlpha ? slice : null
+        });
+        const prev = osState.pieces[s.key];
+        const pred = res.garment?.confident ? res.garment.predictions[0] : null;
+        const detCol = res.detected?.[0]?.paletteId || (s.category === 'shoes' ? 'blanco' : 'negro');
+        const keepUser = prev && !resetMeta;
+        const colorId = keepUser && prev.userColor ? prev.colorId : detCol;
+        const shape = keepUser && prev.userShape ? prev.shape : getOutfitDefaultShape(s.category, pred);
+        const include = keepUser ? prev.include : (s.key === 'shoes' ? Boolean(osState.autoSeam?.hasShoes ?? true) : true);
+        const name = keepUser && prev.userName ? prev.name : buildAutoName(shape, colorId);
+        osState.pieces[s.key] = {
+          key: s.key,
+          label: s.label,
+          category: s.category,
+          dataUrl: res.dataUrl,
+          colorId,
+          shape,
+          name,
+          include,
+          userColor: keepUser ? prev.userColor : false,
+          userShape: keepUser ? prev.userShape : false,
+          userName: keepUser ? prev.userName : false
+        };
+      }
+      renderOutfitSplitPieces();
+    }
+
+    function renderOutfitSplitPieces() {
+      const box = document.getElementById('os-pieces');
+      const saveBtn = document.getElementById('btn-os-save');
+      const outerBtn = document.getElementById('btn-os-toggle-outer');
+      if (!box) return;
+      const slots = getOutfitActiveSlots();
+      if (outerBtn) outerBtn.textContent = osState.includeOuter ? '− Quitar capa exterior' : '+ Añadir capa exterior';
+
+      box.innerHTML = slots.map(s => {
+        const p = osState.pieces[s.key];
+        if (!p) return '';
+        const col = COLOR_MAP[p.colorId] || PALETTE[0];
+        const shapes = SHAPES_BY_CAT[s.category] || SHAPES_BY_CAT.top;
+        const fitCls = isTransparentCutoutUrl(p.dataUrl) ? 'object-contain p-1' : 'object-cover';
+        const dimCls = p.include ? '' : 'opacity-50';
+        return `<div data-os-card="${p.key}" class="flex items-center gap-2.5 p-2 rounded-2xl ios-fill border ios-sep transition ${dimCls}">
+          <input type="checkbox" data-os-inc="${p.key}" ${p.include ? 'checked' : ''} class="w-4 h-4 accent-[var(--active-accent)] cursor-pointer shrink-0" />
+          <div class="w-14 h-14 rounded-xl bg-[var(--card)] border ios-sep overflow-hidden flex items-center justify-center shrink-0">
+            <img src="${p.dataUrl}" alt="${escapeHtml(p.name)}" class="w-full h-full ${fitCls}" />
+          </div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0 border border-black/15" style="background:${col.hex}" title="${escapeHtml(col.name)}"></span>
+              <input type="text" data-os-name="${p.key}" value="${escapeHtml(p.name)}" class="w-full bg-transparent text-xs font-semibold text-[var(--foreground)] focus:outline-none truncate" />
+            </div>
+            <div class="flex items-center gap-1.5">
+              <select data-os-shape="${p.key}" class="flex-1 min-w-0 h-7 px-2 rounded-lg bg-[var(--card)] border ios-sep text-[11px] font-medium text-[var(--foreground)] focus:outline-none cursor-pointer">
+                ${shapes.map(sh => `<option value="${sh.id}" ${sh.id === p.shape ? 'selected' : ''}>${escapeHtml(sh.label)}</option>`).join('')}
+              </select>
+              <span class="text-[10px] font-medium text-[var(--muted-foreground)] shrink-0">${escapeHtml(col.name)}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-os-inc]').forEach(cb => cb.addEventListener('change', e => {
+        const p = osState.pieces[e.target.dataset.osInc];
+        if (!p) return;
+        p.include = e.target.checked;
+        renderOutfitSplitPieces();
+      }));
+      box.querySelectorAll('[data-os-name]').forEach(inp => inp.addEventListener('input', e => {
+        const p = osState.pieces[e.target.dataset.osName];
+        if (!p) return;
+        p.name = e.target.value;
+        p.userName = true;
+      }));
+      box.querySelectorAll('[data-os-shape]').forEach(sel => sel.addEventListener('change', e => {
+        const p = osState.pieces[e.target.dataset.osShape];
+        if (!p) return;
+        p.shape = e.target.value;
+        p.userShape = true;
+        if (!p.userName) p.name = buildAutoName(p.shape, p.colorId);
+        renderOutfitSplitPieces();
+      }));
+
+      const count = slots.filter(s => osState.pieces[s.key]?.include).length;
+      if (saveBtn) {
+        saveBtn.disabled = count === 0;
+        saveBtn.textContent = count === 0 ? 'Elige al menos 1' : (count === 1 ? 'Añadir 1 prenda' : `Añadir ${count} prendas`);
+      }
+    }
+
+    function openOutfitSplitModal() {
+      document.getElementById('modal-item')?.classList.add('hidden');
+      document.getElementById('modal-outfit-split')?.classList.remove('hidden');
+    }
+
+    function closeOutfitSplitModal() {
+      clearTimeout(osState.resliceTimer);
+      document.getElementById('modal-outfit-split')?.classList.add('hidden');
+      document.getElementById('os-stage')?.classList.remove('hd-scanning');
+      document.getElementById('os-progress')?.classList.add('hidden');
+    }
+
+    function scheduleOutfitReslice() {
+      updateOutfitGuideLines();
+      clearTimeout(osState.resliceTimer);
+      osState.resliceTimer = setTimeout(() => resliceOutfitPieces(false), 120);
+    }
+
+    function applyAutoOutfitSeams(resetMeta = true) {
+      if (!osState.autoSeam) return;
+      osState.topPct = Math.round(osState.autoSeam.topFrac * 100);
+      osState.waistPct = Math.round(osState.autoSeam.waistFrac * 100);
+      osState.anklePct = Math.round(osState.autoSeam.ankleFrac * 100);
+      document.getElementById('os-range-top').value = osState.topPct;
+      document.getElementById('os-range-waist').value = osState.waistPct;
+      document.getElementById('os-range-ankle').value = osState.anklePct;
+      updateOutfitGuideLines();
+      resliceOutfitPieces(resetMeta);
+    }
+
+    async function handleOutfitSplitFile(f) {
+      if (!f || osState.running) return;
+      osState.running = true;
+      osState.pieces = {};
+      osState.includeOuter = false;
+      openOutfitSplitModal();
+      const stage = document.getElementById('os-stage');
+      const guides = document.getElementById('os-guides');
+      const prog = document.getElementById('os-progress');
+      const progTxt = document.getElementById('os-progress-text');
+      const note = document.getElementById('os-note');
+      const piecesBox = document.getElementById('os-pieces');
+      const saveBtn = document.getElementById('btn-os-save');
+      guides.classList.add('hidden');
+      prog.classList.remove('hidden');
+      stage.classList.add('hd-scanning');
+      piecesBox.innerHTML = `<div class="p-4 rounded-2xl ios-fill text-xs text-[var(--muted-foreground)] text-center">Separando silueta y detectando prendas…</div>`;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Analizando…';
+
+      try {
+        const raw = await decodePhotoFile(f);
+        osState.rawCanvas = raw;
+        osState.workCanvas = raw;
+        osState.hasAlpha = false;
+        drawOutfitPreviewCanvas();
+
+        // Try fast v18 neural cutout first so every separated piece gets crisp transparency
+        let cutout = null;
+        try {
+          progTxt.textContent = 'Aislando outfit…';
+          cutout = await runHdBackgroundRemoval(raw, (msg, pct) => {
+            progTxt.textContent = pct ? `${msg} ${pct}%` : msg;
+          });
+        } catch (err) {
+          console.warn('Outfit split HD cutout fallback:', err);
+        }
+
+        if (cutout) {
+          osState.workCanvas = cutout;
+          osState.hasAlpha = true;
+          note.textContent = 'Silueta recortada con fondo transparente + Luz estudio. Ajusta las líneas si hace falta.';
+        } else {
+          osState.workCanvas = raw;
+          osState.hasAlpha = false;
+          note.textContent = 'Modo rápido sin recorte neuronal (sin conexión HD). Ajusta las líneas manualmente para encuadrar cada prenda.';
+        }
+
+        drawOutfitPreviewCanvas();
+        osState.autoSeam = detectOutfitSeams(osState.workCanvas, osState.hasAlpha);
+        osState.bbox = osState.autoSeam.bbox;
+        guides.classList.remove('hidden');
+        applyAutoOutfitSeams(true);
+        if (osState.autoSeam.hasHead) {
+          showToast('Cabeza descartada automáticamente. Revisa las 3 prendas.');
+        } else {
+          showToast('Outfit separado. Revisa y pulsa Añadir.');
+        }
+      } catch {
+        closeOutfitSplitModal();
+        showToast('No se pudo leer la foto del outfit.');
+      } finally {
+        osState.running = false;
+        stage.classList.remove('hd-scanning');
+        prog.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('item-outfit-input')?.addEventListener('change', async e => {
+      await handleOutfitSplitFile(e.target.files?.[0]);
+      e.target.value = '';
+    });
+    document.getElementById('modal-outfit-split-close')?.addEventListener('click', closeOutfitSplitModal);
+    document.getElementById('btn-os-cancel')?.addEventListener('click', closeOutfitSplitModal);
+    document.getElementById('modal-outfit-split')?.addEventListener('click', e => {
+      if (e.target.id === 'modal-outfit-split') closeOutfitSplitModal();
+    });
+    document.getElementById('os-range-top')?.addEventListener('input', e => {
+      osState.topPct = Math.min(Number(e.target.value) || 0, osState.waistPct - 16);
+      e.target.value = osState.topPct;
+      scheduleOutfitReslice();
+    });
+    document.getElementById('os-range-waist')?.addEventListener('input', e => {
+      const v = Number(e.target.value) || 52;
+      osState.waistPct = Math.max(osState.topPct + 16, Math.min(osState.anklePct - 14, v));
+      e.target.value = osState.waistPct;
+      scheduleOutfitReslice();
+    });
+    document.getElementById('os-range-ankle')?.addEventListener('input', e => {
+      const v = Number(e.target.value) || 86;
+      osState.anklePct = Math.max(osState.waistPct + 14, Math.min(98, v));
+      e.target.value = osState.anklePct;
+      scheduleOutfitReslice();
+    });
+    document.getElementById('btn-os-toggle-outer')?.addEventListener('click', () => {
+      osState.includeOuter = !osState.includeOuter;
+      resliceOutfitPieces(false);
+    });
+    document.getElementById('btn-os-auto')?.addEventListener('click', () => {
+      if (osState.autoSeam) {
+        applyAutoOutfitSeams(true);
+        showToast('Líneas autoajustadas.');
+      }
+    });
+    document.getElementById('btn-os-save')?.addEventListener('click', () => {
+      const slots = getOutfitActiveSlots();
+      const chosen = slots.map(s => osState.pieces[s.key]).filter(p => p && p.include);
+      if (!chosen.length) return;
+      const now = Date.now().toString(36);
+      chosen.forEach((p, idx) => {
+        const meta = SHAPE_MAP[p.shape] || { warmth: 2, seasons: ['spring', 'summer', 'autumn', 'winter'], rainOk: false };
+        const cleanName = (p.name || '').trim() || buildAutoName(p.shape, p.colorId);
+        state.items.unshift({
+          id: `i-${now}-os${idx}`,
+          name: cleanName,
+          category: p.category,
+          shape: p.shape,
+          colorId: p.colorId,
+          occasions: inferOccasions(p.shape, p.colorId),
+          seasons: meta.seasons,
+          warmth: meta.warmth,
+          rainOk: meta.rainOk,
+          price: null,
+          wearCount: 0,
+          lastWorn: null,
+          active: true,
+          isDemo: false,
+          photo: p.dataUrl
+        });
+      });
+      saveState();
+      closeOutfitSplitModal();
+      currentOutfit = null;
+      renderChrome();
+      switchTab('closet');
+      showToast(chosen.length === 1 ? '1 prenda añadida desde el outfit.' : `${chosen.length} prendas añadidas desde el outfit.`);
+    });
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('modal-outfit-split')?.classList.contains('hidden')) updateOutfitGuideLines();
     });
 
     // Feature toggle listeners inside Ajustes
