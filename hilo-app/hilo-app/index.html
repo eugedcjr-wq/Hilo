@@ -969,13 +969,13 @@
       <div id="page-right-action" class="shrink-0"></div>
     </div>
 
-    <!-- VIEW 0: CASA (MINI BENTO HUB + FEED DE HABILIDADES + 20 ESTILOS) -->
-    <section id="view-home" class="space-y-4">
+    <!-- VIEW 0: CASA (MINI BENTO HUB + FEED DE HABILIDADES + STRIP COMPACTO DE ESTILOS) -->
+    <section id="view-home" class="space-y-5">
       <div id="home-hero-look"></div>
       <div id="home-bento-grid" class="grid grid-cols-2 gap-3"></div>
       <div id="home-quick-strip" class="grid grid-cols-4 gap-2.5"></div>
 
-      <div id="home-skills-section" class="pt-3 space-y-3 border-t ios-sep">
+      <div id="home-skills-section" class="space-y-3">
         <div class="flex items-center justify-between gap-2 px-0.5">
           <div>
             <h2 class="text-[15px] font-semibold tracking-tight">Tu día y habilidades</h2>
@@ -991,21 +991,18 @@
         </div>
       </div>
 
-      <div id="home-styles-section" class="pt-3 space-y-3 border-t ios-sep">
+      <div id="home-styles-section" class="space-y-2.5 pb-1">
         <div class="flex items-center justify-between gap-2 px-0.5">
           <div>
-            <h2 class="text-[15px] font-semibold tracking-tight">Estilos del mundo</h2>
-            <p id="home-styles-subtitle" class="text-[11px] text-[var(--muted-foreground)]">20 estéticas reales de redes, revistas y calle.</p>
+            <h2 class="text-[15px] font-semibold tracking-tight">Estilos</h2>
+            <p id="home-styles-subtitle" class="text-[11px] text-[var(--muted-foreground)]">Toca uno para filtrar Hoy o explora los 20.</p>
           </div>
-          <button id="btn-home-style-reset" type="button" class="hidden text-xs font-semibold text-[var(--active-accent)] cursor-pointer">Ver todos</button>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button id="btn-home-style-reset" type="button" class="hidden text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">Quitar</button>
+            <button id="btn-open-styles-modal" type="button" class="text-xs font-semibold text-[var(--active-accent)] cursor-pointer whitespace-nowrap">Ver todos →</button>
+          </div>
         </div>
-        <div id="home-style-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <button type="button" data-style-group="all" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Todos</button>
-          <button type="button" data-style-group="clasicos" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Clásicos</button>
-          <button type="button" data-style-group="urbano" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Urbano</button>
-          <button type="button" data-style-group="tendencia" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Tendencia</button>
-        </div>
-        <div id="styles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        <div id="home-styles-strip" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
       </div>
     </section>
 
@@ -1543,8 +1540,11 @@
           <span class="text-xs font-medium text-[var(--muted-foreground)]">IndexedDB</span>
         </div>
         <div class="ios-row px-4 py-3 flex items-center justify-between gap-2">
-          <span class="text-sm font-medium">Copia de seguridad</span>
-          <div class="flex items-center gap-2">
+          <div class="min-w-0">
+            <span class="text-sm font-medium">Copia de seguridad</span>
+            <p id="backup-status-text" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate"></p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
             <button id="btn-export" type="button" class="ios-btn-secondary px-3 py-1.5 text-xs cursor-pointer">Exportar</button>
             <label class="ios-btn-secondary px-3 py-1.5 text-xs cursor-pointer">Importar<input id="input-import" type="file" accept="application/json" class="hidden" /></label>
           </div>
@@ -1695,7 +1695,16 @@
           </span>
           <div class="min-w-0">
             <p class="text-sm font-semibold">Subir prenda</p>
-            <p class="text-xs text-[var(--muted-foreground)]">Desde galería o varias seguidas</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Desde galería, con recorte y luz estudio</p>
+          </div>
+        </button>
+        <button id="qa-batch" type="button" class="w-full p-3.5 rounded-2xl ios-fill hover:opacity-85 active:scale-[0.985] transition flex items-center gap-3 text-left cursor-pointer">
+          <span class="w-10 h-10 rounded-xl bg-[#FF9F0A] text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75 2.25 12l4.179 2.25m0-4.5 5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0 4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0-5.571 3-5.571-3"/></svg>
+          </span>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold">Subir varias fotos</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Lote rápido para llenar el armario antes</p>
           </div>
         </button>
         <button id="qa-outfit-split" type="button" class="w-full p-3.5 rounded-2xl ios-fill hover:opacity-85 active:scale-[0.985] transition flex items-center gap-3 text-left cursor-pointer">
@@ -1723,6 +1732,34 @@
     </div>
   </div>
 
+  <!-- SHEET: EXPLORAR 20 ESTILOS (PROGRESSIVE DISCLOSURE) -->
+  <div id="modal-styles-browser" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="modal-sheet w-full sm:max-w-2xl max-h-[90vh] flex flex-col rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep shadow-2xl overflow-hidden">
+      <div class="p-5 pb-3 space-y-3 shrink-0 border-b ios-sep">
+        <div class="grabber sm:hidden -mt-2 mb-1"></div>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="ios-title-2">Estilos del mundo</h3>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Toca una tarjeta para ver qué sí y qué no entra.</p>
+          </div>
+          <button id="modal-styles-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <input id="styles-search" type="search" placeholder="Buscar estilo (Old Money, Grunge, Streetwear…)" class="w-full h-9 px-3.5 rounded-xl ios-fill text-xs outline-none focus:ring-2 focus:ring-[var(--active-accent)]" />
+        <div id="home-style-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-style-group="all" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Todos</button>
+          <button type="button" data-style-group="clasicos" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Clásicos</button>
+          <button type="button" data-style-group="urbano" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Urbano</button>
+          <button type="button" data-style-group="tendencia" class="style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer">Tendencia</button>
+        </div>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <div id="styles-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- SHEET: MANUAL OUTFIT COMPOSER (LIENZO) -->
   <div id="modal-compose" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="modal-sheet w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
@@ -1737,14 +1774,15 @@
         </button>
       </div>
 
-      <div id="compose-preview" class="grid grid-cols-4 gap-2 p-3 rounded-2xl ios-fill border ios-sep"></div>
+      <div id="compose-preview" class="grid grid-cols-5 gap-1.5 p-2.5 rounded-2xl ios-fill border ios-sep"></div>
 
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-ccat="top" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Superior</button>
-          <button type="button" data-ccat="outer" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Capa</button>
-          <button type="button" data-ccat="bottom" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Inferior</button>
-          <button type="button" data-ccat="shoes" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer">Calzado</button>
+          <button type="button" data-ccat="outer" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0">Capa</button>
+          <button type="button" data-ccat="mid" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0">Sudadera</button>
+          <button type="button" data-ccat="top" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0">Base</button>
+          <button type="button" data-ccat="bottom" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0">Inferior</button>
+          <button type="button" data-ccat="shoes" class="compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0">Calzado</button>
         </div>
         <span id="compose-score" class="text-[11px] font-semibold px-2.5 py-1 rounded-full ios-fill shrink-0"></span>
       </div>
@@ -2328,15 +2366,40 @@
         blockedPairs: [],
         likedPairs: {},
         features: { daily: true, multiplier: true, packing: true, cpw: true },
-        prefs: { strictColor: true, layerMode: TEMP_MAP[t].layer, activeStyle: 'all', season: s, temp: t, rain: false, viewMode: 'bento', autoWeather: true, weatherCache: null },
+        prefs: { strictColor: true, layerMode: TEMP_MAP[t].layer, activeStyle: 'all', season: s, temp: t, rain: false, viewMode: 'bento', autoWeather: true, weatherCache: null, lastBackupAt: null },
         dailyPick: null,
         calendar: {}
       };
     }
 
     function normalizeItem(it) {
+      const cat = it.category === 'mid' ? 'top' : (it.category || 'top');
       const sm = SHAPE_MAP[it.shape] || { warmth: 2, seasons: ['spring','summer','autumn','winter'], rainOk: false };
-      return { ...it, seasons: Array.isArray(it.seasons) && it.seasons.length ? it.seasons : sm.seasons, warmth: it.warmth || sm.warmth, rainOk: typeof it.rainOk === 'boolean' ? it.rainOk : sm.rainOk, wearCount: Number(it.wearCount || 0), lastWorn: it.lastWorn || null, price: (it.price !== undefined && it.price !== null && it.price !== '') ? Number(it.price) : null };
+      return { ...it, category: cat, seasons: Array.isArray(it.seasons) && it.seasons.length ? it.seasons : sm.seasons, warmth: it.warmth || sm.warmth, rainOk: typeof it.rainOk === 'boolean' ? it.rainOk : sm.rainOk, wearCount: Number(it.wearCount || 0), lastWorn: it.lastWorn || null, price: (it.price !== undefined && it.price !== null && it.price !== '') ? Number(it.price) : null };
+    }
+
+    const _MID_SHAPES_FAST = new Set(['sweatshirt','hoodie','sweater','cardigan']);
+    function garmentLayerRank(it) {
+      if (!it) return 99;
+      if (it.category === 'outer') return 0;
+      if (it.category === 'top' && _MID_SHAPES_FAST.has(it.shape)) return 1;
+      if (it.category === 'top') return 2;
+      if (it.category === 'bottom') return 3;
+      if (it.category === 'shoes') return 4;
+      return 5;
+    }
+    function sortOutfitPieces(pcs) {
+      return [...(pcs || [])].filter(Boolean).sort((a, b) => garmentLayerRank(a) - garmentLayerRank(b));
+    }
+    function sortOutfitItemIds(ids, byId) {
+      return sortOutfitPieces((ids || []).map(id => byId[id]).filter(Boolean)).map(p => p.id);
+    }
+    function upperLayerLabel(it, fallback = '') {
+      if (!it || it.category !== 'top') return fallback;
+      if (it.shape === 'hoodie') return 'Capucha';
+      if (it.shape === 'sweatshirt') return 'Sudadera';
+      if (it.shape === 'sweater' || it.shape === 'cardigan') return 'Punto';
+      return fallback;
     }
 
     function normalizeState(p) {
@@ -2348,28 +2411,42 @@
       const folders = rawFolders
         .filter(f => !(legacyIds.has(f.id) && !f.cover && !(Array.isArray(p.saved) && p.saved.some(sv => sv.folderId === f.id))))
         .map(f => ({ cover: null, system: false, ...f }));
-      const saved = (Array.isArray(p.saved) ? p.saved : []).map(o => ({
-        ...o,
-        name: o.name || buildAutoOutfitName({ colorIds: o.colorIds || ['blanco'], rule: o.rule || 'Look' }),
-        folderId: o.folderId && folders.some(f => f.id === o.folderId) ? o.folderId : null
-      }));
+      const items = (p.items.length > 0 && p.items.every(i => i.isDemo) && p.items.length < 30) ? createDemoItems(p.profile?.gender || 'unisex') : p.items.map(normalizeItem);
+      const byId = Object.fromEntries(items.map(i => [i.id, i]));
+      const saved = (Array.isArray(p.saved) ? p.saved : []).map(o => {
+        const sortedIds = sortOutfitItemIds(o.itemIds, byId);
+        return {
+          ...o,
+          itemIds: sortedIds.length ? sortedIds : (o.itemIds || []),
+          key: sortedIds.length ? [...sortedIds].sort().join('__') : o.key,
+          name: o.name || buildAutoOutfitName({ colorIds: o.colorIds || ['blanco'], rule: o.rule || 'Look' }),
+          folderId: o.folderId && folders.some(f => f.id === o.folderId) ? o.folderId : null
+        };
+      });
+      const rawCal = (p.calendar && typeof p.calendar === 'object' && !Array.isArray(p.calendar)) ? p.calendar : {};
+      const calendar = {};
+      for (const [iso, en] of Object.entries(rawCal)) {
+        if (!en) continue;
+        const sIds = sortOutfitItemIds(en.itemIds, byId);
+        calendar[iso] = { ...en, itemIds: sIds.length ? sIds : (en.itemIds || []), key: sIds.length ? [...sIds].sort().join('__') : en.key };
+      }
       return {
         profile: { ...defaultProfile(), ...(p.profile || {}) },
         appearance: p.appearance ? normalizeAppearance(p.appearance) : defaultAppearance(),
-        items: (p.items.length > 0 && p.items.every(i => i.isDemo) && p.items.length < 30) ? createDemoItems(p.profile?.gender || 'unisex') : p.items.map(normalizeItem),
+        items,
         saved, folders,
         rejected: Array.isArray(p.rejected) ? p.rejected : [],
         blockedPairs: Array.isArray(p.blockedPairs) ? p.blockedPairs : [],
         likedPairs: p.likedPairs && typeof p.likedPairs === 'object' ? p.likedPairs : {},
         features: { daily: p.features?.daily !== false, multiplier: p.features?.multiplier !== false, packing: p.features?.packing !== false, cpw: p.features?.cpw !== false },
-        prefs: { strictColor: p.prefs?.strictColor !== false, layerMode: p.prefs?.layerMode || TEMP_MAP[t].layer, activeStyle: p.prefs?.activeStyle || 'all', season: s, temp: t, rain: Boolean(p.prefs?.rain), viewMode: p.prefs?.viewMode === 'mannequin' ? 'mannequin' : 'bento', autoWeather: p.prefs?.autoWeather !== false, weatherCache: (p.prefs?.weatherCache && typeof p.prefs.weatherCache === 'object') ? p.prefs.weatherCache : null },
+        prefs: { strictColor: p.prefs?.strictColor !== false, layerMode: p.prefs?.layerMode || TEMP_MAP[t].layer, activeStyle: p.prefs?.activeStyle || 'all', season: s, temp: t, rain: Boolean(p.prefs?.rain), viewMode: p.prefs?.viewMode === 'mannequin' ? 'mannequin' : 'bento', autoWeather: p.prefs?.autoWeather !== false, weatherCache: (p.prefs?.weatherCache && typeof p.prefs.weatherCache === 'object') ? p.prefs.weatherCache : null, lastBackupAt: p.prefs?.lastBackupAt || null },
         dailyPick: p.dailyPick || null,
-        calendar: (p.calendar && typeof p.calendar === 'object' && !Array.isArray(p.calendar)) ? p.calendar : {}
+        calendar
       };
     }
 
     let state = defaultState();
-    let activeTab = 'home', filterOcc = 'all', activeFolderId = 'all', closetFilterCat = 'all', closetQuery = '', closetSort = 'recent', activeStyleGroup = 'all', obStyleGroup = 'all';
+    let activeTab = 'home', filterOcc = 'all', activeFolderId = 'all', closetFilterCat = 'all', closetQuery = '', closetSort = 'recent', activeStyleGroup = 'all', obStyleGroup = 'all', styleSearchQuery = '', expandedStyleId = null;
     function isoDateLocal(d = new Date()) {
       const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
@@ -2377,7 +2454,7 @@
     let planSelectedDate = isoDateLocal(), planViewMode = 'week', planWeekOffset = 0, planMonthOffset = 0;
     let planPickerDate = null;
     let composeCat = 'top';
-    let composeDraft = { top: null, outer: null, bottom: null, shoes: null };
+    let composeDraft = { outer: null, mid: null, top: null, bottom: null, shoes: null };
     let lockedIds = { top: null, mid: null, bottom: null, shoes: null, outer: null };
     let currentOutfit = null, discoverHistory = [];
     let recentKeys = [], recentTopIds = [], recentBottomIds = [], recentShoeIds = [], recentRules = [];
@@ -5250,7 +5327,8 @@
       let lb=0; for(let i=0;i<cols.length;i++)for(let j=i+1;j<cols.length;j++)lb+=(state.likedPairs[pairKey(cols[i],cols[j])]||0)*1.6;
       const score=Math.max(40,Math.min(99,Math.round(base+Math.min(7,lb))));
       const styleScore=state.prefs.activeStyle!=='all'?scoreOutfitForStyle(pcs,uCols,state.prefs.activeStyle):80;
-      const cT=COLOR_MAP[combo.top.colorId]?.name||'', cB=COLOR_MAP[combo.bottom.colorId]?.name||'', cS=COLOR_MAP[combo.shoes.colorId]?.name||'';
+      const upperVis = combo.mid || combo.top;
+      const cT=COLOR_MAP[upperVis.colorId]?.name||'', cB=COLOR_MAP[combo.bottom.colorId]?.name||'', cS=COLOR_MAP[combo.shoes.colorId]?.name||'';
       let rule='Base neutra', reason=`Equilibrio limpio entre ${cT.toLowerCase()}, ${cB.toLowerCase()} y ${cS.toLowerCase()}.`;
       if(tc.choque>0){rule='Atrevida';reason=`Contraste poco habitual entre ${cT.toLowerCase()} y ${cB.toLowerCase()}.`;}
       else if(tc.complementario>0){rule='Complementario';reason='Contraste elegante entre tonos opuestos que se realzan.';}
@@ -5260,7 +5338,9 @@
       else if(tc.acento>0&&nnFam.length===1){const ap=pcs.find(p=>!COLOR_MAP[p.colorId]?.neutral);rule='Acento sobre neutro';reason=`La base neutra deja que el ${ap?COLOR_MAP[ap.colorId]?.name.toLowerCase():'color'} destaque.`;}
       else if(tc.monocromo>0&&uCols.length===1){rule='Monocromo';reason=`Todo en ${cT.toLowerCase()}: silueta minimalista y continua.`;}
       if(combo.mid && combo.outer){
-        reason=`3 capas: ${combo.top.name} bajo ${combo.mid.name} y ${combo.outer.name}.`;
+        reason=`3 capas: ${combo.outer.name} sobre ${combo.mid.name} y ${combo.top.name}.`;
+      } else if(combo.mid) {
+        reason=`2 capas arriba: ${combo.mid.name} sobre ${combo.top.name}.`;
       }
       if(state.prefs.rain)reason+=' Apto para lluvia.';
       let bs=STYLES[0],bv=-1; for(const st of STYLES){const v=scoreOutfitForStyle(pcs,uCols,st.id);if(v>bv){bv=v;bs=st;}}
@@ -5310,7 +5390,7 @@
         if (!lockedIds.mid) {
           for (const t of anyTops) {
             if (o && !canLayerTopUnderOuter(t, o)) continue;
-            if (o && state.prefs.temp==='cold' && bases.length && mids.length && !['turtleneck','hoodie','sweater'].includes(t.shape) && !lockedIds.top) continue;
+            if (o && state.prefs.temp==='cold' && bases.length && mids.length && !['turtleneck','hoodie','sweatshirt','sweater','cardigan'].includes(t.shape) && !lockedIds.top) continue;
             pushStack(t, null, o);
           }
         }
@@ -5631,7 +5711,11 @@
       if(!o.itemIds.every(id=>byId[id]&&byId[id].active!==false&&itemFitsWeather(byId[id])))return false;
       const ho=Boolean(o.pieces.outer);
       if((state.prefs.layerMode==='none'&&ho)||(state.prefs.layerMode==='with'&&!ho))return false;
-      for(const [c,id] of Object.entries(lockedIds))if(id&&o.pieces[c]?.id!==id)return false;
+      for(const [c,id] of Object.entries(lockedIds)){
+        if(!id) continue;
+        if(c==='mid'){ if(o.pieces.mid?.id!==id && !( !o.pieces.mid && o.pieces.top?.id===id )) return false; }
+        else if(o.pieces[c]?.id!==id) return false;
+      }
       if(filterOcc!=='all'&&!o.itemIds.every(id=>(byId[id].occasions||['casual']).includes(filterOcc)))return false;
       if(state.prefs.activeStyle!=='all'&&scoreOutfitForStyle(o.itemIds.map(id=>byId[id]),o.colorIds,state.prefs.activeStyle)<60)return false;
       return true;
@@ -5673,7 +5757,7 @@
           if (cat === 'outer') return { left: '72%', top: 38, w: 106, h: 124, z: 12 };
         }
         if (hasOuter) {
-          if (cat === 'top')   return { left: '36%', top: 54, w: 102, h: 112, z: 9 };
+          if (cat === 'top' || cat === 'mid') return { left: '36%', top: 54, w: 102, h: 112, z: 9 };
           if (cat === 'outer') return { left: '64%', top: 38, w: 116, h: 130, z: 12 };
         }
         return { left: '50%', top: 44, w: 132, h: 122, z: 10 };
@@ -5734,11 +5818,12 @@
       const o=currentOutfit;
       const viewMode = state.prefs.viewMode === 'mannequin' ? 'mannequin' : 'bento';
       const is3Layer = Boolean(o.pieces.outer && o.pieces.mid);
+      const topSlot = (!o.pieces.mid && isMidLayerItem(o.pieces.top)) ? 'mid' : 'top';
       const entries = is3Layer
-        ? [['outer',o.pieces.outer,'Abrigo'],['mid',o.pieces.mid,'Media'],['top',o.pieces.top,'Base'],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
+        ? [['outer',o.pieces.outer,'Abrigo'],['mid',o.pieces.mid,upperLayerLabel(o.pieces.mid,'Media')],['top',o.pieces.top,'Base'],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
         : o.pieces.outer
-          ? [['outer',o.pieces.outer,'Capa'],['top',o.pieces.top,''],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
-          : [['top',o.pieces.top,''],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']];
+          ? [['outer',o.pieces.outer,'Capa'],[topSlot,o.pieces.top,upperLayerLabel(o.pieces.top,'Base')],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']]
+          : [[topSlot,o.pieces.top,upperLayerLabel(o.pieces.top,'')],['bottom',o.pieces.bottom,''],['shoes',o.pieces.shoes,'']];
       const bodyHtml = viewMode === 'mannequin'
         ? renderMannequinView(o, entries)
         : (is3Layer
@@ -5785,7 +5870,7 @@
           </div>
         </article>`;
       attachSwipeHandlers(document.getElementById('outfit-card'));
-      document.getElementById('card-style-link')?.addEventListener('click',()=>{ switchTab('home'); setTimeout(()=>document.getElementById('home-styles-section')?.scrollIntoView({behavior:'smooth',block:'start'}), 90); });
+      document.getElementById('card-style-link')?.addEventListener('click',()=>openStylesModal());
       stage.querySelectorAll('[data-dview]').forEach(btn => btn.addEventListener('click', () => {
         state.prefs.viewMode = btn.dataset.dview;
         saveState();
@@ -5831,27 +5916,116 @@
       setTimeout(()=>{refreshDiscover(false);showToast('Guardado en Outfits.','Ver',()=>{activeFolderId='all';switchTab('saved');});},180);
     }
 
+    const STYLE_ACCENT_MAP = {
+      old_money:'#2C3F32', clean_cani:'#1E324D', drip:'#1F3B78', stockholm:'#3C4A5E', starboy:'#5A2232', gorpcore:'#294A39', opium:'#09090B', y2k:'#4B3E7A',
+      casual:'#3B556E', smart_casual:'#2B3A4A', minimalista:'#1C1C1E', clasico:'#3E2F26', preppy:'#1E3A5F',
+      streetwear:'#27272A', workwear:'#5A4632', athleisure:'#2F4F4F', grunge:'#4A1F28',
+      dark_academia:'#3D2B1F', coastal:'#35607A', normcore:'#4C5663'
+    };
+
+    function openStylesModal() {
+      renderStyles();
+      document.getElementById('modal-styles-browser')?.classList.remove('hidden');
+    }
+    function closeStylesModal() {
+      document.getElementById('modal-styles-browser')?.classList.add('hidden');
+    }
+
+    function selectStyleFromAny(id, closeSheet = false) {
+      state.prefs.activeStyle = state.prefs.activeStyle === id ? 'all' : id;
+      saveState(); currentOutfit = null; recentKeys = []; renderChrome();
+      if (state.prefs.activeStyle !== 'all') {
+        showToast(`Estilo «${STYLE_MAP[state.prefs.activeStyle].name}» activo.`);
+        if (closeSheet) closeStylesModal();
+        switchTab('discover');
+      } else {
+        renderHome();
+      }
+    }
+
     function renderStyles() {
       const a=analyzeCloset();
       const topDots=a.topColors.map(c=>`<span class="inline-flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]"><i class="w-3 h-3 rounded-full swatch-ring inline-block" style="background:${c.hex}"></i><span>${c.name}</span><span class="opacity-65 tabular-nums">${c.count}</span></span>`).join('');
-      document.getElementById('closet-analysis-card').innerHTML=`<div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold text-[var(--muted-foreground)]">Salud del armario</p><p class="text-[15px] font-semibold mt-0.5">${a.total?`Afinidad natural: ${escapeHtml(a.topStyle.name)} (${a.topStyle.affinity}%)`:'Añade prendas para analizar'}</p></div><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${a.total}</span></div><div class="space-y-2"><div class="h-2.5 w-full rounded-full overflow-hidden flex ios-fill"><div style="width:${a.pureNeutralPct}%;background:var(--foreground);opacity:0.85"></div><div style="width:${a.earthNeutralPct}%;background:#B3885A"></div><div style="width:${a.accentPct}%;background:#5F6B4D"></div></div><div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--muted-foreground)]"><span>Neutros <strong class="text-[var(--foreground)] tabular-nums">${a.pureNeutralPct}%</strong></span><span>Tierra / Marino <strong class="text-[var(--foreground)] tabular-nums">${a.earthNeutralPct}%</strong></span><span>Acentos <strong class="text-[var(--foreground)] tabular-nums">${a.accentPct}%</strong></span></div></div>${topDots?`<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t ios-sep">${topDots}</div>`:''}<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(a.tip)}</p>`;
+      const analysisEl=document.getElementById('closet-analysis-card');
+      if(analysisEl) analysisEl.innerHTML=`<div class="flex items-start justify-between gap-3"><div><p class="text-xs font-semibold text-[var(--muted-foreground)]">Salud del armario</p><p class="text-[15px] font-semibold mt-0.5">${a.total?`Afinidad natural: ${escapeHtml(a.topStyle.name)} (${a.topStyle.affinity}%)`:'Añade prendas para analizar'}</p></div><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${a.total}</span></div><div class="space-y-2"><div class="h-2.5 w-full rounded-full overflow-hidden flex ios-fill"><div style="width:${a.pureNeutralPct}%;background:var(--foreground);opacity:0.85"></div><div style="width:${a.earthNeutralPct}%;background:#B3885A"></div><div style="width:${a.accentPct}%;background:#5F6B4D"></div></div><div class="flex flex-wrap justify-between gap-2 text-xs text-[var(--muted-foreground)]"><span>Neutros <strong class="text-[var(--foreground)] tabular-nums">${a.pureNeutralPct}%</strong></span><span>Tierra / Marino <strong class="text-[var(--foreground)] tabular-nums">${a.earthNeutralPct}%</strong></span><span>Acentos <strong class="text-[var(--foreground)] tabular-nums">${a.accentPct}%</strong></span></div></div>${topDots?`<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-2 border-t ios-sep">${topDots}</div>`:''}<p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(a.tip)}</p>`;
+
+      // Compact single-row horizontal strip inside Casa (Apple Health / App Store flow)
+      const strip=document.getElementById('home-styles-strip');
+      if(strip){
+        strip.innerHTML=a.styleStats.slice(0,10).map(st=>{
+          const act=state.prefs.activeStyle===st.id;
+          const acc=STYLE_ACCENT_MAP[st.id]||'#1D1D1F';
+          return `<button type="button" data-strip-style="${st.id}" class="shrink-0 inline-flex items-center gap-2 px-3 py-2 rounded-2xl border transition cursor-pointer ${act?'bg-[var(--foreground)] text-[var(--background)] border-transparent shadow-sm':'ios-card ios-sep hover:opacity-90'}">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${act?'ring-1 ring-white/40':'swatch-ring'}" style="background:${acc}"></span>
+            <span class="text-xs font-semibold whitespace-nowrap">${escapeHtml(st.name)}</span>
+            <span class="text-[10px] tabular-nums ${act?'opacity-75':'text-[var(--muted-foreground)]'}">${st.affinity}%</span>
+          </button>`;
+        }).join('') + `<button type="button" id="home-strip-more" class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-2xl ios-fill text-xs font-semibold text-[var(--active-accent)] cursor-pointer hover:opacity-85 whitespace-nowrap">+${Math.max(0,a.styleStats.length-10)} más</button>`;
+        strip.querySelectorAll('[data-strip-style]').forEach(btn=>btn.addEventListener('click',()=>selectStyleFromAny(btn.dataset.stripStyle,false)));
+        document.getElementById('home-strip-more')?.addEventListener('click', openStylesModal);
+      }
+
       const subEl=document.getElementById('home-styles-subtitle');
-      if(subEl) subEl.textContent=`${STYLES.length} estéticas reales de redes, revistas y calle.`;
+      if(subEl) subEl.textContent=state.prefs.activeStyle!=='all'&&STYLE_MAP[state.prefs.activeStyle]?`Activo: ${STYLE_MAP[state.prefs.activeStyle].name} · Toca «Ver todos» para comparar.`:`Toca uno para filtrar Hoy o explora los ${STYLES.length}.`;
+
+      // Modal group filter pills
       document.querySelectorAll('.style-group-pill').forEach(p=>{
         const act=p.dataset.styleGroup===activeStyleGroup;
         p.className=`style-group-pill px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer transition ${act?'bg-[var(--foreground)] text-[var(--background)]':'ios-fill text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
         p.onclick=()=>{activeStyleGroup=p.dataset.styleGroup;renderStyles();};
       });
+
+      // Progressive-disclosure cards inside #modal-styles-browser
       const grid=document.getElementById('styles-grid');
-      const STYLE_ACCENT = {
-        old_money:'#2C3F32', clean_cani:'#1E324D', drip:'#1F3B78', stockholm:'#3C4A5E', starboy:'#5A2232', gorpcore:'#294A39', opium:'#09090B', y2k:'#4B3E7A',
-        casual:'#3B556E', smart_casual:'#2B3A4A', minimalista:'#1C1C1E', clasico:'#3E2F26', preppy:'#1E3A5F',
-        streetwear:'#27272A', workwear:'#5A4632', athleisure:'#2F4F4F', grunge:'#4A1F28',
-        dark_academia:'#3D2B1F', coastal:'#35607A', normcore:'#4C5663'
-      };
-      const visible = activeStyleGroup === 'all' ? a.styleStats : a.styleStats.filter(st => st.group === activeStyleGroup);
-      grid.innerHTML=visible.map((st,idx)=>{const act=state.prefs.activeStyle===st.id;const acc=STYLE_ACCENT[st.id]||'#1D1D1F';return`<article style="animation-delay:${Math.min(idx,8)*24}ms" class="stagger-item ios-card ios-card-interactive p-4 sm:p-5 flex flex-col gap-3 ${act?'ios-locked-ring':''}"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full shrink-0 swatch-ring" style="background:${acc}"></span><h3 class="text-[15px] font-semibold tracking-tight truncate">${escapeHtml(st.name)}</h3><span class="px-2 py-0.5 rounded-full ios-fill text-[10px] font-medium text-[var(--muted-foreground)] shrink-0">${escapeHtml(st.badge||'')}</span></div><p class="text-xs text-[var(--muted-foreground)] mt-0.5">${escapeHtml(st.tag)}</p></div><span class="px-2.5 py-1 rounded-full ios-fill text-xs font-semibold tabular-nums shrink-0">${st.affinity}%</span></div><div class="flex items-center gap-1.5">${st.swatches.map(id=>`<i class="w-4 h-4 rounded-full swatch-ring inline-block" style="background:${COLOR_MAP[id].hex}"></i>`).join('')}</div><p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(st.desc)}</p><div class="rounded-xl ios-fill px-3 py-2 text-xs space-y-1 flex-1"><p class="leading-snug"><strong class="text-[var(--foreground)]">Sí:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.yesText||'')}</span></p><p class="leading-snug"><strong class="text-[var(--foreground)]">No:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.noText||'')}</span></p></div><div class="flex items-center justify-between gap-2 pt-2 border-t ios-sep"><span class="text-xs text-[var(--muted-foreground)] tabular-nums">${st.count} ${st.count===1?'look':'looks'}</span><button type="button" data-select-style="${st.id}" class="px-4 py-1.5 text-xs cursor-pointer ${act?'ios-btn-primary':'ios-btn-secondary'}">${act?'Activo':'Elegir'}</button></div></article>`;}).join('');
-      grid.querySelectorAll('[data-select-style]').forEach(btn=>btn.addEventListener('click',()=>{const id=btn.dataset.selectStyle;state.prefs.activeStyle=state.prefs.activeStyle===id?'all':id;saveState();currentOutfit=null;recentKeys=[];renderChrome();if(state.prefs.activeStyle!=='all'){showToast(`Estilo «${STYLE_MAP[state.prefs.activeStyle].name}» activo.`);switchTab('discover');}else renderHome();}));
+      if(grid){
+        const q=styleSearchQuery.trim().toLowerCase();
+        const visible=a.styleStats.filter(st=>{
+          if(activeStyleGroup!=='all'&&st.group!==activeStyleGroup) return false;
+          if(q&&!(`${st.name} ${st.tag} ${st.badge||''} ${st.desc}`.toLowerCase().includes(q))) return false;
+          return true;
+        });
+        if(!visible.length){
+          grid.innerHTML=`<p class="col-span-full text-center text-xs text-[var(--muted-foreground)] py-8">Sin estilos para «${escapeHtml(styleSearchQuery)}».</p>`;
+        } else {
+          grid.innerHTML=visible.map(st=>{
+            const act=state.prefs.activeStyle===st.id;
+            const open=expandedStyleId===st.id;
+            const acc=STYLE_ACCENT_MAP[st.id]||'#1D1D1F';
+            return `<article data-expand-style="${st.id}" class="ios-card p-3.5 flex flex-col gap-2.5 border transition cursor-pointer ${act?'ios-locked-ring':'ios-sep'}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0 swatch-ring" style="background:${acc}"></span>
+                    <h3 class="text-sm font-semibold tracking-tight truncate">${escapeHtml(st.name)}</h3>
+                  </div>
+                  <p class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">${escapeHtml(st.badge||st.tag)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="px-2 py-0.5 rounded-full ios-fill text-[11px] font-semibold tabular-nums">${st.affinity}%</span>
+                  <button type="button" data-select-style="${st.id}" class="px-3 py-1.5 text-[11px] cursor-pointer ${act?'ios-btn-primary':'ios-btn-secondary'}">${act?'Activo':'Elegir'}</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1">${st.swatches.map(id=>`<i class="w-3.5 h-3.5 rounded-full swatch-ring inline-block" style="background:${COLOR_MAP[id].hex}"></i>`).join('')}</div>
+                <span class="text-[10px] text-[var(--muted-foreground)] tabular-nums">${st.count} ${st.count===1?'look':'looks'} · ${open?'Ocultar':'Detalle'}</span>
+              </div>
+              ${open?`<div class="pt-2 border-t ios-sep space-y-2 text-xs">
+                <p class="text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(st.desc)}</p>
+                <div class="rounded-xl ios-fill px-3 py-2 space-y-1">
+                  <p class="leading-snug"><strong class="text-[var(--foreground)]">Sí:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.yesText||'')}</span></p>
+                  <p class="leading-snug"><strong class="text-[var(--foreground)]">No:</strong> <span class="text-[var(--muted-foreground)]">${escapeHtml(st.noText||'')}</span></p>
+                </div>
+              </div>`:''}
+            </article>`;
+          }).join('');
+          grid.querySelectorAll('[data-select-style]').forEach(btn=>btn.addEventListener('click',e=>{e.stopPropagation();selectStyleFromAny(btn.dataset.selectStyle,true);}));
+          grid.querySelectorAll('[data-expand-style]').forEach(card=>card.addEventListener('click',()=>{
+            const id=card.dataset.expandStyle;
+            expandedStyleId=expandedStyleId===id?null:id;
+            renderStyles();
+          }));
+        }
+      }
       renderMultiplierAndCPW();
     }
 
@@ -5913,7 +6087,7 @@
       }
 
       grid.innerHTML = filtered.map(s => {
-        const pcs = s.itemIds.map(id => byId[id]).filter(Boolean);
+        const pcs = sortOutfitPieces(s.itemIds.map(id => byId[id]));
         const selHtml = state.folders.length
           ? `<select data-move-key="${s.key}" title="Mover a carpeta" class="px-2.5 py-1 rounded-full ios-fill text-xs font-medium text-[var(--foreground)] cursor-pointer max-w-[116px] shrink-0"><option value="none" ${!s.folderId?'selected':''}>Sin carpeta</option>${state.folders.map(f=>`<option value="${f.id}" ${s.folderId===f.id?'selected':''}>${escapeHtml(f.name)}</option>`).join('')}</select>`
           : '';
@@ -6062,8 +6236,14 @@
       }
       // Shuffle lightly within top tier for natural variety
       pool.sort((a, b) => ((b.score || 0) - (a.score || 0)) + (Math.random() - 0.5) * 14);
+      const byIdMap = Object.fromEntries(state.items.map(i => [i.id, i]));
+      const visibleUpperId = (ids) => {
+        const sorted = sortOutfitPieces((ids || []).map(id => byIdMap[id]));
+        const u = sorted.find(p => p.category === 'top' && isMidLayerItem(p)) || sorted.find(p => p.category === 'top');
+        return u ? u.id : ((ids || [])[0] || null);
+      };
       const usedKeys = new Set();
-      let prevTopId = null;
+      let prevUpperId = null;
       const backup = JSON.parse(JSON.stringify(state.calendar));
       let filled = 0;
 
@@ -6072,23 +6252,23 @@
         if (existing) {
           if (existing.worn || !overwriteUnworn) {
             if (existing.key) usedKeys.add(existing.key);
-            prevTopId = (existing.itemIds || [])[0] || prevTopId;
+            prevUpperId = visibleUpperId(existing.itemIds) || prevUpperId;
             continue;
           }
         }
-        // Pick best unused outfit avoiding consecutive identical top
-        let pick = pool.find(c => !usedKeys.has(c.key) && c.itemIds?.[0] !== prevTopId)
+        // Pick best unused outfit avoiding consecutive identical visible upper garment
+        let pick = pool.find(c => !usedKeys.has(c.key) && visibleUpperId(c.itemIds) !== prevUpperId)
           || pool.find(c => !usedKeys.has(c.key))
-          || pool.find(c => c.itemIds?.[0] !== prevTopId)
+          || pool.find(c => visibleUpperId(c.itemIds) !== prevUpperId)
           || pool[filled % pool.length];
         if (!pick) continue;
         usedKeys.add(pick.key);
-        prevTopId = pick.itemIds?.[0] || null;
+        prevUpperId = visibleUpperId(pick.itemIds);
         state.calendar[iso] = {
           key: pick.key,
           name: buildAutoOutfitName(pick),
           rule: pick.rule,
-          itemIds: [...(pick.itemIds || [])],
+          itemIds: sortOutfitItemIds(pick.itemIds, byIdMap),
           colorIds: [...(pick.colorIds || [])],
           worn: false
         };
@@ -6302,7 +6482,7 @@
         return;
       }
 
-      const pcs = (entry.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean);
+      const pcs = sortOutfitPieces((entry.itemIds || []).map(id => state.items.find(i => i.id === id)));
       detail.innerHTML = `<div class="ios-card overflow-hidden">
         <div class="px-4 py-3 flex items-center justify-between gap-2 border-b ios-sep">
           <div class="min-w-0">
@@ -6311,13 +6491,27 @@
           </div>
           ${entry.worn ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#34C759]/15 text-[#248A3D] shrink-0">✓ Puesto</span>` : ''}
         </div>
+        ${entry.ootdPhoto ? `<div class="px-3.5 pt-3.5">
+          <div class="relative rounded-2xl overflow-hidden bg-[var(--background)] border ios-sep max-h-64">
+            <img src="${entry.ootdPhoto}" alt="Foto del look" class="w-full max-h-64 object-cover" />
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold surface-glass-card">OOTD real</span>
+            <button id="btn-plan-ootd-del" type="button" aria-label="Quitar foto" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/55 text-white flex items-center justify-center cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>` : ''}
         <div class="p-3.5 grid ${pcs.length >= 4 ? 'grid-cols-4' : 'grid-cols-3'} gap-2">
           ${pcs.map(p => `<div class="ios-tile overflow-hidden"><div class="aspect-square ${p.photo?'p-0':'p-1.5'} flex items-center justify-center">${renderGarmentVisual(p)}</div></div>`).join('')}
         </div>
         <div class="px-4 pb-3.5 pt-2.5 border-t ios-sep flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             ${!entry.worn ? `<button id="btn-plan-wear" type="button" class="ios-btn-primary px-4 py-2 text-xs cursor-pointer">Me lo puse</button>` : ''}
-            <button id="btn-plan-change" type="button" class="ios-btn-secondary px-3.5 py-2 text-xs cursor-pointer">Cambiar</button>
+            <label class="ios-btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/></svg>
+              <span>${entry.ootdPhoto ? 'Cambiar foto' : 'Foto OOTD'}</span>
+              <input id="input-plan-ootd" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="btn-plan-change" type="button" class="ios-btn-secondary px-3 py-2 text-xs cursor-pointer">Cambiar</button>
           </div>
           <button id="btn-plan-clear" type="button" class="text-xs font-medium text-[var(--muted-foreground)] hover:text-[#FF3B30] cursor-pointer">Quitar</button>
         </div>
@@ -6333,6 +6527,34 @@
         if (sv) { sv.wornCount = (sv.wornCount || 0) + 1; sv.lastWorn = nowIso; }
         saveState(); renderPlan(); showToast('Registrado. Coste/uso actualizado.');
       });
+      document.getElementById('input-plan-ootd')?.addEventListener('change', async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try {
+          const url = await new Promise((res, rej) => {
+            const r = new FileReader();
+            r.onload = () => {
+              const img = new Image();
+              img.onload = () => {
+                const max = 720, scale = Math.min(1, max / Math.max(img.width, img.height));
+                const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+                const c = document.createElement('canvas'); c.width = w; c.height = h;
+                c.getContext('2d').drawImage(img, 0, 0, w, h);
+                res(c.toDataURL('image/jpeg', 0.80));
+              };
+              img.onerror = rej;
+              img.src = r.result;
+            };
+            r.onerror = rej;
+            r.readAsDataURL(f);
+          });
+          entry.ootdPhoto = url;
+          saveState(); renderPlan(); showToast('Foto del look guardada.');
+        } catch { showToast('No se pudo leer la foto.'); }
+      });
+      document.getElementById('btn-plan-ootd-del')?.addEventListener('click', () => {
+        delete entry.ootdPhoto;
+        saveState(); renderPlan(); showToast('Foto quitada.');
+      });
       document.getElementById('btn-plan-change')?.addEventListener('click', () => openPlanPickerModal(planSelectedDate));
       document.getElementById('btn-plan-clear')?.addEventListener('click', () => {
         clearCalendarDatesWithUndo([planSelectedDate], '1 día');
@@ -6341,11 +6563,14 @@
 
     function assignOutfitToDate(isoDate, outfitObj) {
       if (!state.calendar) state.calendar = {};
+      const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
+      const sortedIds = sortOutfitItemIds(outfitObj.itemIds || [], byId);
+      const itemIds = sortedIds.length ? sortedIds : [...(outfitObj.itemIds || [])];
       state.calendar[isoDate] = {
-        key: outfitObj.key || null,
+        key: itemIds.length ? outfitKey(itemIds) : (outfitObj.key || null),
         name: outfitObj.name || buildAutoOutfitName(outfitObj),
         rule: outfitObj.rule || 'Look',
-        itemIds: [...(outfitObj.itemIds || [])],
+        itemIds,
         colorIds: [...(outfitObj.colorIds || [])],
         worn: false
       };
@@ -6390,7 +6615,7 @@
     function openComposeModal(assignDate = false) {
       composeTargetDate = typeof assignDate === 'string' ? assignDate : null;
       composeCat = 'top';
-      composeDraft = { top: null, outer: null, bottom: null, shoes: null };
+      composeDraft = { outer: null, mid: null, top: null, bottom: null, shoes: null };
       document.getElementById('compose-name').value = '';
       document.getElementById('compose-assign-today').checked = Boolean(composeTargetDate);
       renderComposeModal();
@@ -6405,12 +6630,12 @@
       const saveBtn = document.getElementById('btn-compose-save');
       if (!prev || !picker) return;
 
-      const slots = [['top','Superior'],['outer','Capa'],['bottom','Inferior'],['shoes','Calzado']];
+      const slots = [['outer','Capa'],['mid','Sudadera'],['top','Base'],['bottom','Inferior'],['shoes','Calzado']];
       prev.innerHTML = slots.map(([cat, lbl]) => {
         const it = composeDraft[cat] ? state.items.find(i => i.id === composeDraft[cat]) : null;
         return `<button type="button" data-cslot="${cat}" class="aspect-square rounded-xl bg-[var(--card)] border ${composeCat===cat?'border-[var(--active-accent)] ring-1 ring-[var(--active-accent)]':'ios-sep'} overflow-hidden flex flex-col items-center justify-center p-1 cursor-pointer relative">
-          ${it ? renderGarmentVisual(it) : `<span class="text-[10px] font-medium text-[var(--muted-foreground)]">${lbl}</span>`}
-          ${it ? `<span data-cclear="${cat}" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-[var(--foreground)] text-[var(--background)] text-[10px] flex items-center justify-center leading-none">×</span>` : ''}
+          ${it ? renderGarmentVisual(it) : `<span class="text-[9px] font-medium text-[var(--muted-foreground)] leading-tight text-center">${lbl}</span>`}
+          ${it ? `<span data-cclear="${cat}" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[var(--foreground)] text-[var(--background)] text-[10px] flex items-center justify-center leading-none">×</span>` : ''}
         </button>`;
       }).join('');
       prev.querySelectorAll('[data-cslot]').forEach(b => b.addEventListener('click', e => {
@@ -6421,12 +6646,18 @@
 
       document.querySelectorAll('.compose-cat-btn').forEach(b => {
         const a = b.dataset.ccat === composeCat;
-        b.className = `compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ${a ? 'bg-[var(--foreground)] text-[var(--background)]' : 'ios-fill text-[var(--muted-foreground)]'}`;
+        b.className = `compose-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer shrink-0 ${a ? 'bg-[var(--foreground)] text-[var(--background)]' : 'ios-fill text-[var(--muted-foreground)]'}`;
       });
 
-      const list = state.items.filter(i => i.category === composeCat && i.active !== false);
+      const list = state.items.filter(i => {
+        if (i.active === false) return false;
+        if (composeCat === 'mid') return isMidLayerItem(i);
+        if (composeCat === 'top') return isBaseLayerItem(i);
+        return i.category === composeCat;
+      });
       if (!list.length) {
-        picker.innerHTML = `<div class="col-span-full p-5 text-center text-xs text-[var(--muted-foreground)]">No tienes prendas en «${CAT_LABELS[composeCat]}».</div>`;
+        const emptyLbl = composeCat === 'mid' ? 'Sudaderas / Punto' : (composeCat === 'top' ? 'Camisetas / Camisas' : (CAT_LABELS[composeCat] || composeCat));
+        picker.innerHTML = `<div class="col-span-full p-5 text-center text-xs text-[var(--muted-foreground)]">No tienes prendas en «${emptyLbl}».</div>`;
       } else {
         picker.innerHTML = list.map(it => {
           const picked = composeDraft[composeCat] === it.id;
@@ -6438,23 +6669,41 @@
         picker.querySelectorAll('[data-cpick]').forEach(b => b.addEventListener('click', () => {
           const id = b.dataset.cpick;
           composeDraft[composeCat] = (composeDraft[composeCat] === id) ? null : id;
-          // Smooth auto-advance to next empty required slot
           if (composeDraft[composeCat]) {
-            const nextEmpty = ['top','bottom','shoes'].find(c => !composeDraft[c]);
-            if (nextEmpty) composeCat = nextEmpty;
+            const nextEmpty = ['top','bottom','shoes'].find(c => !composeDraft[c] && !(c === 'top' && composeDraft.mid));
+            if (nextEmpty && nextEmpty !== composeCat) composeCat = nextEmpty;
           }
           renderComposeModal();
         }));
       }
 
-      const chosen = slots.map(([c]) => composeDraft[c] ? state.items.find(i => i.id === composeDraft[c]) : null).filter(Boolean);
+      const outerIt = composeDraft.outer ? state.items.find(i => i.id === composeDraft.outer) : null;
+      const midIt   = composeDraft.mid   ? state.items.find(i => i.id === composeDraft.mid)   : null;
+      const topIt   = composeDraft.top   ? state.items.find(i => i.id === composeDraft.top)   : null;
+      const botIt   = composeDraft.bottom? state.items.find(i => i.id === composeDraft.bottom): null;
+      const shoeIt  = composeDraft.shoes ? state.items.find(i => i.id === composeDraft.shoes) : null;
+      const chosen = sortOutfitPieces([outerIt, midIt, topIt, botIt, shoeIt]);
+      const layerWarn = (midIt && topIt && !canLayerBaseUnderMid(topIt, midIt))
+        ? '⚠ Base incompatible con sudadera'
+        : (outerIt && midIt && !canLayerTopUnderOuter(midIt, outerIt))
+          ? `⚠ ${outerIt.name} no suele ir sobre ${midIt.name}`
+          : (outerIt && !midIt && topIt && !canLayerTopUnderOuter(topIt, outerIt))
+            ? `⚠ Capa no recomendada`
+            : '';
+
       const colorIds = [...new Set(chosen.map(i => i.colorId))];
-      if (chosen.length >= 2) {
-        const sId = state.prefs.activeStyle !== 'all' ? state.prefs.activeStyle : null;
-        const pct = sId ? scoreOutfitForStyle(chosen, colorIds, sId) : (colorIds.length <= 2 ? 96 : (colorIds.length === 3 ? 88 : 76));
-        scoreEl.textContent = pct > 0 ? `Armonía ${pct}%` : (colorIds.length <= 3 ? 'Contraste libre' : `${colorIds.length} colores`);
+      if (layerWarn) {
+        scoreEl.textContent = layerWarn;
+        scoreEl.className = 'text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#FF9F0A]/15 text-[#B26A00] shrink-0 max-w-[165px] truncate';
       } else {
-        scoreEl.textContent = `${chosen.length} elegidas`;
+        scoreEl.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full ios-fill shrink-0';
+        if (chosen.length >= 2) {
+          const sId = state.prefs.activeStyle !== 'all' ? state.prefs.activeStyle : null;
+          const pct = sId ? scoreOutfitForStyle(chosen, colorIds, sId) : (colorIds.length <= 2 ? 96 : (colorIds.length === 3 ? 88 : 76));
+          scoreEl.textContent = pct > 0 ? `Armonía ${pct}%` : (colorIds.length <= 3 ? 'Contraste libre' : `${colorIds.length} colores`);
+        } else {
+          scoreEl.textContent = `${chosen.length} elegidas`;
+        }
       }
       saveBtn.disabled = chosen.length < 2;
     }
@@ -6615,7 +6864,64 @@
       return sorted[0] ? { item: sorted[0], label: `Solo ${sorted[0].wearCount || 0} puestas` } : null;
     }
 
+    function computeHabitStats() {
+      const cal = state.calendar || {};
+      const now = new Date();
+      let streak = 0;
+      const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      // Keep streak alive if today isn't logged yet but yesterday is
+      if (!cal[isoDateLocal(cursor)]?.worn) cursor.setDate(cursor.getDate() - 1);
+      for (let i = 0; i < 365; i++) {
+        if (cal[isoDateLocal(cursor)]?.worn) { streak++; cursor.setDate(cursor.getDate() - 1); }
+        else break;
+      }
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const wornIds = new Set();
+      let wornDaysMonth = 0;
+      for (const [iso, en] of Object.entries(cal)) {
+        if (iso.startsWith(ym) && en?.worn) {
+          wornDaysMonth++;
+          (en.itemIds || []).forEach(id => wornIds.add(id));
+        }
+      }
+      const actCount = Math.max(1, state.items.filter(i => i.active !== false).length);
+      const closetPct = Math.min(100, Math.round((wornIds.size / actCount) * 100));
+      const star = [...state.items].filter(i => (i.wearCount || 0) > 0).sort((a, b) => (b.wearCount || 0) - (a.wearCount || 0))[0] || null;
+      return { streak, wornDaysMonth, closetPct, wornCount: wornIds.size, actCount: state.items.filter(i => i.active !== false).length, star };
+    }
+
     const HOME_MODULES = [
+      {
+        id: 'habit_rings',
+        enabled: () => state.items.length > 0,
+        render: () => {
+          const h = computeHabitStats();
+          const r = 19, circ = 2 * Math.PI * r, dash = circ * (1 - h.closetPct / 100);
+          return `<div class="ios-card p-3.5 flex items-center gap-3.5 border ios-sep sm:col-span-2">
+            <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="${r}" fill="none" stroke="currentColor" stroke-opacity="0.12" stroke-width="5"/>
+                <circle cx="24" cy="24" r="${r}" fill="none" stroke="var(--active-accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"/>
+              </svg>
+              <span class="absolute text-[11px] font-bold tabular-nums">${h.closetPct}%</span>
+            </div>
+            <div class="min-w-0 flex-1 grid grid-cols-3 gap-2 text-left">
+              <div>
+                <p class="text-[15px] font-bold tabular-nums leading-tight">${h.streak} ${h.streak===1?'día':'días'}</p>
+                <p class="text-[10px] text-[var(--muted-foreground)]">Racha</p>
+              </div>
+              <div>
+                <p class="text-[15px] font-bold tabular-nums leading-tight">${h.wornDaysMonth}</p>
+                <p class="text-[10px] text-[var(--muted-foreground)]">Looks mes</p>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold truncate leading-tight mt-0.5">${h.star ? escapeHtml(h.star.name) : '—'}</p>
+                <p class="text-[10px] text-[var(--muted-foreground)]">${h.star ? `★ ×${h.star.wearCount}` : 'Estrella'}</p>
+              </div>
+            </div>
+          </div>`;
+        }
+      },
       {
         id: 'weather_live',
         enabled: () => true,
@@ -6678,8 +6984,9 @@
         bind: (root) => {
           root.querySelector('[data-mod-rescue-id]')?.addEventListener('click', (e) => {
             const btn = e.currentTarget;
+            const rescued = state.items.find(i => i.id === btn.dataset.modRescueId);
             lockedIds = { top: null, mid: null, bottom: null, shoes: null, outer: null };
-            const slot = btn.dataset.modRescueCat === 'mid' ? 'mid' : btn.dataset.modRescueCat;
+            const slot = rescued && isMidLayerItem(rescued) ? 'mid' : btn.dataset.modRescueCat;
             if (slot in lockedIds) lockedIds[slot] = btn.dataset.modRescueId;
             currentOutfit = null;
             showToast('Prenda fijada en Hoy.');
@@ -6769,7 +7076,7 @@
       const todayIso = isoDateLocal();
       const todayPlan = cal[todayIso] || null;
       const previewOutfit = todayPlan || currentOutfit || pickNextOutfit(null).outfit;
-      const heroPcs = previewOutfit ? (previewOutfit.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean) : [];
+      const heroPcs = previewOutfit ? sortOutfitPieces((previewOutfit.itemIds || []).map(id => state.items.find(i => i.id === id))) : [];
       const heroTitle = todayPlan ? (todayPlan.name || 'Look de hoy') : (previewOutfit ? buildAutoOutfitName(previewOutfit) : 'Añade tus prendas');
       const wc = state.prefs.weatherCache;
       const liveBit = (wc && typeof wc.tempC === 'number' && state.prefs.autoWeather !== false)
@@ -6813,7 +7120,7 @@
       const catBar = catCounts.map((cnt, i) => cnt ? `<span style="width:${(cnt/totalItems)*100}%;background:${catColors[i]}" class="h-full first:rounded-l-full last:rounded-r-full"></span>` : '').join('');
 
       const latestSaved = state.saved[0];
-      const latestPcs = latestSaved ? (latestSaved.itemIds || []).map(id => state.items.find(i => i.id === id)).filter(Boolean) : [];
+      const latestPcs = latestSaved ? sortOutfitPieces((latestSaved.itemIds || []).map(id => state.items.find(i => i.id === id))) : [];
       const activeStyleObj = state.prefs.activeStyle !== 'all' ? STYLE_MAP[state.prefs.activeStyle] : null;
 
       bento.innerHTML = `
@@ -6874,9 +7181,7 @@
         </button>`;
 
       bento.querySelectorAll('[data-home-go]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.homeGo)));
-      document.getElementById('home-bento-style')?.addEventListener('click', () => {
-        document.getElementById('home-styles-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      document.getElementById('home-bento-style')?.addEventListener('click', openStylesModal);
 
       quick.innerHTML = `
         <button id="hq-cam" type="button" class="ios-card ios18-qact py-2.5 px-1.5 flex flex-col items-center gap-1.5 border ios-sep cursor-pointer">
@@ -7177,6 +7482,7 @@
       estBytes += state.saved.length * 320;
       const mb = (estBytes / (1024 * 1024)).toFixed(2);
       document.getElementById('storage-stats-text').textContent=`${pc} fotos · ${mb.replace('.',',')} MB en uso`;
+      updateBackupStatusUi();
       renderPrefsBlockedPairs(); document.getElementById('modal-prefs').classList.remove('hidden');
     }
     function closePrefsModal(){document.getElementById('modal-prefs').classList.add('hidden');}
@@ -7255,6 +7561,11 @@
     document.getElementById('modal-quick-add')?.addEventListener('click', e => { if (e.target.id === 'modal-quick-add') closeQuickAddModal(); });
     document.getElementById('qa-camera')?.addEventListener('click', () => { closeQuickAddModal(); openItemModal(); setTimeout(() => document.getElementById('item-camera-input')?.click(), 60); });
     document.getElementById('qa-single')?.addEventListener('click', () => { closeQuickAddModal(); openItemModal(); });
+    document.getElementById('qa-batch')?.addEventListener('click', () => { closeQuickAddModal(); openItemModal(); setTimeout(() => document.getElementById('item-batch-input')?.click(), 60); });
+    document.getElementById('btn-open-styles-modal')?.addEventListener('click', openStylesModal);
+    document.getElementById('modal-styles-close')?.addEventListener('click', closeStylesModal);
+    document.getElementById('modal-styles-browser')?.addEventListener('click', e => { if (e.target.id === 'modal-styles-browser') closeStylesModal(); });
+    document.getElementById('styles-search')?.addEventListener('input', e => { styleSearchQuery = e.target.value; renderStyles(); });
     document.getElementById('qa-outfit-split')?.addEventListener('click', () => { closeQuickAddModal(); document.getElementById('item-outfit-input')?.click(); });
     document.getElementById('qa-compose')?.addEventListener('click', () => { closeQuickAddModal(); openComposeModal(false); });
 
@@ -7263,13 +7574,13 @@
     document.getElementById('modal-compose')?.addEventListener('click', e => { if (e.target.id === 'modal-compose') closeComposeModal(); });
     document.querySelectorAll('.compose-cat-btn').forEach(b => b.addEventListener('click', () => { composeCat = b.dataset.ccat; renderComposeModal(); }));
     document.getElementById('btn-compose-save')?.addEventListener('click', () => {
-      const order = ['top','outer','bottom','shoes'];
-      const chosen = order.map(c => composeDraft[c] ? state.items.find(i => i.id === composeDraft[c]) : null).filter(Boolean);
+      const order = ['outer','mid','top','bottom','shoes'];
+      const chosen = sortOutfitPieces(order.map(c => composeDraft[c] ? state.items.find(i => i.id === composeDraft[c]) : null));
       if (chosen.length < 2) return;
       const itemIds = chosen.map(i => i.id);
       const colorIds = [...new Set(chosen.map(i => i.colorId))];
       const customName = document.getElementById('compose-name').value.trim();
-      const key = itemIds.slice().sort().join('|');
+      const key = outfitKey(itemIds);
       const name = customName || buildAutoOutfitName({ colorIds, rule: 'Manual' });
       const existing = state.saved.find(s => s.key === key);
       const savedObj = existing || {
@@ -7529,7 +7840,23 @@
     });
     document.getElementById('pref-strict-color').addEventListener('change', e => { state.prefs.strictColor=e.target.checked;saveState();currentOutfit=null;if(activeTab==='discover')renderDiscover();if(activeTab==='home')renderHome(); });
     document.getElementById('btn-reset-rejected').addEventListener('click', () => { state.rejected=[];state.blockedPairs=[];saveState();document.getElementById('rejected-count-text').textContent='0 quitados';renderPrefsBlockedPairs();renderChrome();if(activeTab==='discover')renderDiscover();if(activeTab==='home')renderHome();showToast('Restaurados.'); });
-    document.getElementById('btn-export').addEventListener('click', () => { const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`hilo-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u);showToast('Copia descargada.'); });
+    function updateBackupStatusUi() {
+      const el = document.getElementById('backup-status-text');
+      if (!el) return;
+      const ts = state.prefs?.lastBackupAt;
+      const realItems = state.items.filter(i => !i.isDemo).length;
+      if (!ts) {
+        el.textContent = realItems >= 5 ? 'Sin copia aún · recomendable exportar' : 'Sin copia exportada aún';
+        el.className = `text-[11px] mt-0.5 truncate ${realItems >= 5 ? 'text-[#FF9F0A] font-medium' : 'text-[var(--muted-foreground)]'}`;
+        return;
+      }
+      const days = Math.floor((Date.now() - ts) / 86400000);
+      const ago = days <= 0 ? 'hoy' : days === 1 ? 'hace 1 día' : `hace ${days} días`;
+      const stale = realItems >= 5 && days > 30;
+      el.textContent = `Última copia: ${ago}`;
+      el.className = `text-[11px] mt-0.5 truncate ${stale ? 'text-[#FF9F0A] font-medium' : 'text-[var(--muted-foreground)]'}`;
+    }
+    document.getElementById('btn-export').addEventListener('click', () => { state.prefs.lastBackupAt = Date.now(); saveState(); updateBackupStatusUi(); const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`hilo-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u);showToast('Copia descargada.'); });
     document.getElementById('input-import').addEventListener('change', e => { const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=normalizeState(JSON.parse(r.result));applyAppearance(true);saveState();currentOutfit=null;closePrefsModal();renderChrome();switchTab(activeTab);showToast('Armario importado.');}catch{showToast('Archivo JSON no válido.');}};r.readAsText(f);e.target.value=''; });
 
     window.addEventListener('keydown', e => {
@@ -7559,7 +7886,7 @@
     }
 
     // 1) OUTFIT DE HOY (calm 1-row quick morning pick, avoids repeating yesterday's pieces)
-    function todayStamp() { return new Date().toISOString().slice(0, 10); }
+    function todayStamp() { return isoDateLocal(); }
     function getOrCreateDailyPick(forceNew = false) {
       const today = todayStamp();
       if (!forceNew && state.dailyPick && state.dailyPick.date === today) {
@@ -7589,7 +7916,7 @@
       const pick = getOrCreateDailyPick(false);
       if (!pick) { bar.classList.add('hidden'); return; }
       const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
-      const pcs = pick.itemIds.map(id => byId[id]).filter(Boolean);
+      const pcs = sortOutfitPieces(pick.itemIds.map(id => byId[id]));
       bar.classList.remove('hidden');
       bar.innerHTML = `<div class="ios-group"><div class="px-3.5 py-2.5 flex items-center justify-between gap-2.5">
         <button id="daily-show-btn" type="button" class="flex items-center gap-2.5 min-w-0 text-left cursor-pointer flex-1">
@@ -7772,7 +8099,7 @@
     }
     async function exportOutfitCollage(entry) {
       const byId = Object.fromEntries(state.items.map(i => [i.id, i]));
-      const pcs = (entry.itemIds || []).map(id => byId[id]).filter(Boolean);
+      const pcs = sortOutfitPieces((entry.itemIds || []).map(id => byId[id]));
       if (!pcs.length) return;
       const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
       const ctx = c.getContext('2d');
