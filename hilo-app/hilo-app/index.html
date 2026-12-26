@@ -4,15 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Hilo — Tu armario, bien combinado</title>
-  <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F2F2F7" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hilo" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('hilo_appearance_v1');
+        var a = raw ? JSON.parse(raw) : {};
+        var mode = (a.mode === 'light' || a.mode === 'dark' || a.mode === 'auto') ? a.mode : 'auto';
+        var resolved = mode === 'auto' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+        var theme = a.colorTheme || 'adaptive';
+        var surface = a.surface === 'glass' ? 'glass' : 'solid';
+        var root = document.documentElement;
+        root.setAttribute('data-mode', mode);
+        root.setAttribute('data-resolved-mode', resolved);
+        root.setAttribute('data-color-theme', theme);
+        root.setAttribute('data-surface', surface);
+        root.style.colorScheme = resolved;
+        if (a.accent && /^#[0-9a-fA-F]{6}$/.test(a.accent)) {
+          var r = parseInt(a.accent.slice(1,3),16), g = parseInt(a.accent.slice(3,5),16), b = parseInt(a.accent.slice(5,7),16);
+          var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+          root.setAttribute('data-custom-accent', '1');
+          root.style.setProperty('--user-accent', a.accent);
+          root.style.setProperty('--user-accent-fg', lum > 0.62 ? '#111113' : '#FFFFFF');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -22,46 +46,189 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+      background-color: var(--background);
+      color: var(--foreground);
     }
 
-    /* ---------- OPTICAL MATERIAL, DEPTH & MOTION SYSTEM ---------- */
-    :root {
+    /* ---------- BULLETPROOF APPEARANCE & COLOR THEME TOKENS ---------- */
+    html:root {
       --spring-apple: cubic-bezier(0.32, 0.72, 0, 1);
       --spring-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-      --hairline: color-mix(in srgb, var(--foreground) 8%, transparent);
-      --specular: rgba(255, 255, 255, 0.68);
-      --specular-soft: rgba(255, 255, 255, 0.38);
-      --shadow-ambient: rgba(0, 0, 0, 0.045);
-      --shadow-key: rgba(0, 0, 0, 0.075);
+      --background: #F2F2F7;
+      --card: #FFFFFF;
+      --sheet-bg: #FFFFFF;
+      --tile-bg: #F4F4F7;
+      --foreground: #141416;
+      --muted-foreground: #63636B;
+      --primary: #141416;
+      --primary-foreground: #FFFFFF;
+      --theme-tint: transparent;
+      --border: rgba(20, 20, 22, 0.10);
+      --hairline: color-mix(in srgb, var(--foreground) 9%, transparent);
+      --hairline-strong: color-mix(in srgb, var(--foreground) 14%, transparent);
+      --specular: rgba(255, 255, 255, 0.72);
+      --specular-soft: rgba(255, 255, 255, 0.42);
+      --shadow-ambient: rgba(0, 0, 0, 0.05);
+      --shadow-key: rgba(0, 0, 0, 0.085);
+      --scrim-bg: rgba(0, 0, 0, 0.44);
+      --toast-bg: #1C1C1E;
+      --toast-fg: #FFFFFF;
     }
+
+    /* Explicit dark mode tokens (works with both manual toggle & system auto) */
+    html[data-resolved-mode="dark"] {
+      --background: #09090B;
+      --card: #18181B;
+      --sheet-bg: #1C1C1F;
+      --tile-bg: #232327;
+      --foreground: #F4F4F6;
+      --muted-foreground: #A1A1AA;
+      --primary: #F4F4F6;
+      --primary-foreground: #111113;
+      --border: rgba(255, 255, 255, 0.12);
+      --hairline: color-mix(in srgb, var(--foreground) 12%, transparent);
+      --hairline-strong: color-mix(in srgb, var(--foreground) 18%, transparent);
+      --specular: rgba(255, 255, 255, 0.13);
+      --specular-soft: rgba(255, 255, 255, 0.07);
+      --shadow-ambient: rgba(0, 0, 0, 0.38);
+      --shadow-key: rgba(0, 0, 0, 0.58);
+      --scrim-bg: rgba(0, 0, 0, 0.70);
+      --toast-bg: #2C2C30;
+      --toast-fg: #FFFFFF;
+    }
+
+    /* Fallback if JS hasn't set data-resolved-mode yet */
     @media (prefers-color-scheme: dark) {
-      :root {
+      html:not([data-resolved-mode="light"]):not([data-resolved-mode="dark"]) {
+        --background: #09090B;
+        --card: #18181B;
+        --sheet-bg: #1C1C1F;
+        --tile-bg: #232327;
+        --foreground: #F4F4F6;
+        --muted-foreground: #A1A1AA;
+        --primary: #F4F4F6;
+        --primary-foreground: #111113;
+        --border: rgba(255, 255, 255, 0.12);
         --hairline: color-mix(in srgb, var(--foreground) 12%, transparent);
-        --specular: rgba(255, 255, 255, 0.14);
+        --hairline-strong: color-mix(in srgb, var(--foreground) 18%, transparent);
+        --specular: rgba(255, 255, 255, 0.13);
         --specular-soft: rgba(255, 255, 255, 0.07);
-        --shadow-ambient: rgba(0, 0, 0, 0.35);
-        --shadow-key: rgba(0, 0, 0, 0.55);
+        --shadow-ambient: rgba(0, 0, 0, 0.38);
+        --shadow-key: rgba(0, 0, 0, 0.58);
+        --scrim-bg: rgba(0, 0, 0, 0.70);
+        --toast-bg: #2C2C30;
+        --toast-fg: #FFFFFF;
       }
     }
 
-    html { scroll-behavior: smooth; }
-    body { overflow-x: hidden; }
+    /* ---------- 8 CURATED APPLE / CLAUDE DUAL-MODE COLOR THEMES ---------- */
+    /* Light variants */
+    html[data-color-theme="cuarzo"][data-resolved-mode="light"] {
+      --background: #F2F2F7; --card: #FFFFFF; --sheet-bg: #FFFFFF; --tile-bg: #F3F3F8;
+      --foreground: #1D1D1F; --muted-foreground: #63636A;
+      --primary: #0071E3; --primary-foreground: #FFFFFF; --theme-tint: #8EC5FF;
+    }
+    html[data-color-theme="arena"][data-resolved-mode="light"] {
+      --background: #F5F1E9; --card: #FFFDF9; --sheet-bg: #FFFDF8; --tile-bg: #EFEAE0;
+      --foreground: #26201A; --muted-foreground: #6E6256;
+      --primary: #A35630; --primary-foreground: #FFFDF9; --theme-tint: #E5C7AE;
+    }
+    html[data-color-theme="salvia"][data-resolved-mode="light"] {
+      --background: #EEF2ED; --card: #FCFDFB; --sheet-bg: #FAFBF9; --tile-bg: #E6ECE5;
+      --foreground: #1B241D; --muted-foreground: #58665B;
+      --primary: #2B5942; --primary-foreground: #F8FCF9; --theme-tint: #B3CEBC;
+    }
+    html[data-color-theme="indigo"][data-resolved-mode="light"] {
+      --background: #EEF1F7; --card: #FCFDFF; --sheet-bg: #FAFBFD; --tile-bg: #E5EAF4;
+      --foreground: #172033; --muted-foreground: #59647A;
+      --primary: #2C509E; --primary-foreground: #FFFFFF; --theme-tint: #AEC2EE;
+    }
+    html[data-color-theme="cereza"][data-resolved-mode="light"] {
+      --background: #F5EEEE; --card: #FFFCFC; --sheet-bg: #FFFBFB; --tile-bg: #ECE3E4;
+      --foreground: #28181B; --muted-foreground: #6F595E;
+      --primary: #7D283A; --primary-foreground: #FFF8F9; --theme-tint: #DFB7C0;
+    }
+    html[data-color-theme="oceano"][data-resolved-mode="light"] {
+      --background: #ECF2F4; --card: #FAFEFF; --sheet-bg: #F8FCFD; --tile-bg: #E1ECEF;
+      --foreground: #132429; --muted-foreground: #51686F;
+      --primary: #156677; --primary-foreground: #F5FDFF; --theme-tint: #A7D1DA;
+    }
+    html[data-color-theme="titanio"][data-resolved-mode="light"] {
+      --background: #EBEBEE; --card: #FAFAFC; --sheet-bg: #F8F8FA; --tile-bg: #E4E4E8;
+      --foreground: #141416; --muted-foreground: #606068;
+      --primary: #18181B; --primary-foreground: #FFFFFF; --theme-tint: transparent;
+    }
 
+    /* Dark variants */
+    html[data-color-theme="cuarzo"][data-resolved-mode="dark"] {
+      --background: #000000; --card: #1C1C1E; --sheet-bg: #1E1E21; --tile-bg: #262629;
+      --foreground: #F5F5F7; --muted-foreground: #9E9EA6;
+      --primary: #2997FF; --primary-foreground: #061322; --theme-tint: #1E4B7A;
+    }
+    html[data-color-theme="arena"][data-resolved-mode="dark"] {
+      --background: #14110E; --card: #211D18; --sheet-bg: #24201B; --tile-bg: #2C2721;
+      --foreground: #F3EDE3; --muted-foreground: #AEA395;
+      --primary: #DF976B; --primary-foreground: #1D130C; --theme-tint: #5D3E29;
+    }
+    html[data-color-theme="salvia"][data-resolved-mode="dark"] {
+      --background: #0F1410; --card: #1A221C; --sheet-bg: #1C251F; --tile-bg: #242E26;
+      --foreground: #EAF0EB; --muted-foreground: #9CAD9F;
+      --primary: #7EC39F; --primary-foreground: #0D1C14; --theme-tint: #2C4F3C;
+    }
+    html[data-color-theme="indigo"][data-resolved-mode="dark"] {
+      --background: #0B0F17; --card: #161D2A; --sheet-bg: #18202E; --tile-bg: #20293B;
+      --foreground: #ECF0F9; --muted-foreground: #99A6BE;
+      --primary: #82A8FA; --primary-foreground: #0C1730; --theme-tint: #2B4270;
+    }
+    html[data-color-theme="cereza"][data-resolved-mode="dark"] {
+      --background: #140D0F; --card: #221619; --sheet-bg: #25181B; --tile-bg: #2E1F23;
+      --foreground: #F5EAEC; --muted-foreground: #B69DA2;
+      --primary: #E18C9E; --primary-foreground: #220C12; --theme-tint: #5C2834;
+    }
+    html[data-color-theme="oceano"][data-resolved-mode="dark"] {
+      --background: #0A1316; --card: #142227; --sheet-bg: #16252B; --tile-bg: #1D2F36;
+      --foreground: #E7F3F5; --muted-foreground: #93B0B7;
+      --primary: #63C3D4; --primary-foreground: #071C20; --theme-tint: #1E4E58;
+    }
+    html[data-color-theme="titanio"][data-resolved-mode="dark"] {
+      --background: #08080A; --card: #151518; --sheet-bg: #18181C; --tile-bg: #202025;
+      --foreground: #F2F2F5; --muted-foreground: #9B9BA4;
+      --primary: #E4E4E8; --primary-foreground: #111113; --theme-tint: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; background: var(--background); color: var(--foreground); }
+    select, input, textarea { color: var(--foreground); }
+    select option { background: var(--card); color: var(--foreground); }
+    input::placeholder, textarea::placeholder { color: var(--muted-foreground); opacity: 0.72; }
+
+    /* ---------- HIGH-LEGIBILITY SURFACES (SOLID DEFAULT, REFINED GLASS OPTIONAL) ---------- */
     .surface-glass {
-      background: color-mix(in srgb, var(--background) 76%, transparent);
+      background: color-mix(in srgb, var(--background) 96%, transparent);
+      backdrop-filter: saturate(160%) blur(20px);
+      -webkit-backdrop-filter: saturate(160%) blur(20px);
+      transition: background-color 280ms var(--spring-apple), border-color 220ms ease, box-shadow 220ms ease;
+    }
+    html[data-surface="glass"] .surface-glass {
+      background: color-mix(in srgb, var(--background) 85%, transparent);
       backdrop-filter: saturate(190%) blur(26px);
       -webkit-backdrop-filter: saturate(190%) blur(26px);
-      transition: background-color 320ms var(--spring-apple), border-color 260ms ease, box-shadow 260ms ease;
     }
     .surface-glass-card {
-      background: color-mix(in srgb, var(--card) 82%, transparent);
-      backdrop-filter: saturate(190%) blur(26px);
-      -webkit-backdrop-filter: saturate(190%) blur(26px);
-      box-shadow: inset 0 1px 0 var(--specular-soft);
+      background: color-mix(in srgb, var(--card) 96%, transparent);
+      backdrop-filter: saturate(160%) blur(18px);
+      -webkit-backdrop-filter: saturate(160%) blur(18px);
+      border: 0.5px solid var(--hairline);
+      box-shadow: inset 0 1px 0 var(--specular-soft), 0 2px 10px -4px rgba(0, 0, 0, 0.16);
+    }
+    html[data-surface="glass"] .surface-glass-card {
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+      backdrop-filter: saturate(190%) blur(24px);
+      -webkit-backdrop-filter: saturate(190%) blur(24px);
     }
     .header-scrolled {
-      border-bottom-color: var(--hairline) !important;
-      box-shadow: 0 1px 12px -4px var(--shadow-ambient);
+      border-bottom-color: var(--hairline-strong) !important;
+      box-shadow: 0 1px 14px -4px var(--shadow-ambient);
     }
 
     /* Elevated architectural cards with specular top edge */
@@ -74,7 +241,7 @@
         0 1px 2px var(--shadow-ambient),
         0 10px 28px -12px var(--shadow-key),
         0 26px 52px -26px var(--shadow-ambient);
-      transition: transform 280ms var(--spring-apple), box-shadow 280ms var(--spring-apple), border-color 220ms ease;
+      transition: transform 280ms var(--spring-apple), box-shadow 280ms var(--spring-apple), border-color 220ms ease, background-color 280ms ease;
     }
     .ios-card-interactive:hover {
       transform: translateY(-2px);
@@ -86,13 +253,13 @@
     }
 
     .ios-tile {
-      background: color-mix(in srgb, var(--background) 88%, var(--card));
+      background: var(--tile-bg);
       border: 0.5px solid var(--hairline);
       border-radius: 20px;
       box-shadow:
         inset 0 1px 0 var(--specular-soft),
         0 1px 2px rgba(0, 0, 0, 0.025);
-      transition: transform 240ms var(--spring-apple), box-shadow 240ms var(--spring-apple), border-color 220ms ease;
+      transition: transform 240ms var(--spring-apple), box-shadow 240ms var(--spring-apple), border-color 220ms ease, background-color 240ms ease;
     }
     .ios-tile:hover {
       transform: translateY(-1.5px);
@@ -115,58 +282,60 @@
       border-top: 0.5px solid var(--hairline);
     }
     .ios-fill {
-      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
     }
     .ios-fill-strong {
-      background: color-mix(in srgb, var(--foreground) 10.5%, transparent);
+      background: color-mix(in srgb, var(--foreground) 11.5%, transparent);
     }
     .ios-sep {
-      border-color: var(--hairline);
+      border-color: var(--hairline-strong);
     }
 
     /* Recessed Apple Segmented Control */
     .ios-segmented {
-      background: color-mix(in srgb, var(--foreground) 6.8%, transparent);
+      background: color-mix(in srgb, var(--foreground) 7.5%, transparent);
       border-radius: 9999px;
       padding: 3px;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.045);
-      border: 0.5px solid color-mix(in srgb, var(--foreground) 4%, transparent);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+      border: 0.5px solid color-mix(in srgb, var(--foreground) 5%, transparent);
     }
     .ios-seg-active {
       background: var(--card);
       color: var(--foreground);
       box-shadow:
         inset 0 1px 0 var(--specular),
-        0 2px 7px -1px rgba(0, 0, 0, 0.13),
+        0 2px 7px -1px rgba(0, 0, 0, 0.14),
         0 0.5px 1px rgba(0, 0, 0, 0.06);
     }
 
-    /* Floating Mobile Glass Capsule Tab Bar */
+    /* Floating Mobile Capsule Tab Bar (Crisp & High-Contrast) */
     .floating-tab-bar {
-      background: color-mix(in srgb, var(--card) 78%, transparent);
-      backdrop-filter: saturate(200%) blur(28px);
-      -webkit-backdrop-filter: saturate(200%) blur(28px);
-      border: 0.5px solid var(--hairline);
+      background: var(--card);
+      border: 0.5px solid var(--hairline-strong);
       box-shadow:
         inset 0 1px 0 var(--specular),
-        0 10px 30px -10px rgba(0, 0, 0, 0.18),
-        0 2px 6px rgba(0, 0, 0, 0.06);
+        0 12px 32px -8px rgba(0, 0, 0, 0.24),
+        0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: background-color 260ms ease, border-color 260ms ease;
+    }
+    html[data-surface="glass"] .floating-tab-bar {
+      background: color-mix(in srgb, var(--card) 90%, transparent);
+      backdrop-filter: saturate(200%) blur(28px);
+      -webkit-backdrop-filter: saturate(200%) blur(28px);
     }
     .m-tab-btn {
       transition: color 220ms var(--spring-apple), background-color 220ms var(--spring-apple), transform 140ms var(--spring-apple);
     }
     .m-tab-btn:active { transform: scale(0.92); }
     .m-tab-btn[aria-current="page"] {
-      background: color-mix(in srgb, var(--foreground) 7%, transparent);
-    }
-    html[data-style-theme]:not([data-style-theme="all"]) .m-tab-btn[aria-current="page"] {
-      background: color-mix(in srgb, var(--style-accent) 12%, transparent);
+      background: color-mix(in srgb, var(--active-accent, var(--foreground)) 12%, transparent);
+      color: var(--active-accent, var(--foreground));
     }
 
     /* Tactile Buttons with Optical Specular Edge */
     .ios-btn-primary {
-      background: var(--primary);
-      color: var(--primary-foreground);
+      background: var(--active-accent, var(--primary));
+      color: var(--active-accent-fg, var(--primary-foreground));
       border-radius: 9999px;
       font-weight: 600;
       letter-spacing: -0.012em;
@@ -294,10 +463,32 @@
       from { opacity: 1; transform: translateX(0) rotate(0deg); }
       to { opacity: 0; transform: translateX(56px) rotate(3.5deg); }
     }
-    .modal-backdrop { animation: fadeIn 190ms ease-out both; }
+    .modal-backdrop {
+      animation: fadeIn 190ms ease-out both;
+      background: var(--scrim-bg) !important;
+      backdrop-filter: blur(10px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+    }
     .modal-sheet {
       animation: sheetUp 320ms var(--spring-snappy) both;
-      box-shadow: inset 0 1px 0 var(--specular), 0 24px 70px -12px rgba(0, 0, 0, 0.35);
+      background: var(--sheet-bg) !important;
+      color: var(--foreground) !important;
+      border-color: var(--hairline-strong) !important;
+      box-shadow:
+        inset 0 1px 0 var(--specular),
+        0 28px 80px -12px rgba(0, 0, 0, 0.42),
+        0 0 0 0.5px var(--hairline-strong);
+    }
+    .modal-sheet-grouped {
+      background: var(--background) !important;
+    }
+    html[data-surface="glass"] .modal-sheet {
+      background: color-mix(in srgb, var(--sheet-bg) 93%, transparent) !important;
+      backdrop-filter: saturate(185%) blur(32px);
+      -webkit-backdrop-filter: saturate(185%) blur(32px);
+    }
+    html[data-surface="glass"] .modal-sheet-grouped {
+      background: color-mix(in srgb, var(--background) 93%, transparent) !important;
     }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes sheetUp {
@@ -306,10 +497,14 @@
     }
     #toast > div {
       animation: toastPop 260ms var(--spring-snappy) both;
-      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.38), 0 0 0 0.5px rgba(255, 255, 255, 0.14) inset;
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: var(--toast-bg) !important;
+      color: var(--toast-fg) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.46), 0 0 0 0.5px rgba(255, 255, 255, 0.12) inset;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
+    #toast-action-2 { color: rgba(255, 255, 255, 0.72) !important; }
     @keyframes toastPop {
       from { opacity: 0; transform: translateY(10px) scale(0.95); }
       to { opacity: 1; transform: translateY(0) scale(1); }
@@ -334,8 +529,8 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .swatch-ring { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.24); }
-    .folder-drop-active { outline: 2px dashed var(--style-accent, var(--foreground)); outline-offset: 3px; transform: scale(1.03); }
+    .swatch-ring { box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.28); }
+    .folder-drop-active { outline: 2px dashed var(--active-accent, var(--foreground)); outline-offset: 3px; transform: scale(1.03); }
     .dragging-card { opacity: 0.45; transform: scale(0.96); }
     .swipe-card { touch-action: pan-y; user-select: none; will-change: transform; }
     .bottom-nav-pad { padding-bottom: max(0.7rem, env(safe-area-inset-bottom)); }
@@ -344,12 +539,14 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
-    /* ---------- SUBTLE ADAPTIVE APPLE STYLE THEMES ---------- */
-    :root {
+
+    /* ---------- SUBTLE ADAPTIVE STYLE & ACCENT RESOLUTION ---------- */
+    html:root {
       --style-accent: var(--primary);
       --style-accent-fg: var(--primary-foreground);
-      --style-tint: transparent;
-      --style-tint-strong: color-mix(in srgb, var(--foreground) 7%, transparent);
+      --style-tint: var(--theme-tint);
+      --active-accent: var(--primary);
+      --active-accent-fg: var(--primary-foreground);
     }
     html[data-style-theme="old_money"]  { --style-accent: #2C3F32; --style-accent-fg: #FAF8F4; --style-tint: #D7C8AE; }
     html[data-style-theme="clean_cani"] { --style-accent: #1E324D; --style-accent-fg: #F5F8FC; --style-tint: #9BB5D6; }
@@ -359,57 +556,91 @@
     html[data-style-theme="gorpcore"]   { --style-accent: #294A39; --style-accent-fg: #F5FAF7; --style-tint: #8CBAA3; }
     html[data-style-theme="opium"]      { --style-accent: #09090B; --style-accent-fg: #FFFFFF; --style-tint: #71717A; }
     html[data-style-theme="y2k"]        { --style-accent: #4B3E7A; --style-accent-fg: #FAF9FF; --style-tint: #B8ACEB; }
-    @media (prefers-color-scheme: dark) {
-      html[data-style-theme="old_money"]  { --style-accent: #A9C0AE; --style-accent-fg: #141C16; --style-tint: #5D705F; }
-      html[data-style-theme="clean_cani"] { --style-accent: #9EC0EA; --style-accent-fg: #0D1624; --style-tint: #3D5B82; }
-      html[data-style-theme="drip"]       { --style-accent: #93B4F5; --style-accent-fg: #0D1833; --style-tint: #3858A0; }
-      html[data-style-theme="stockholm"]  { --style-accent: #BDCADF; --style-accent-fg: #151C26; --style-tint: #4A5A70; }
-      html[data-style-theme="starboy"]    { --style-accent: #DC9EAE; --style-accent-fg: #240D14; --style-tint: #6D3041; }
-      html[data-style-theme="gorpcore"]   { --style-accent: #96C9B0; --style-accent-fg: #102119; --style-tint: #38624D; }
-      html[data-style-theme="opium"]      { --style-accent: #F4F4F5; --style-accent-fg: #09090B; --style-tint: #52525B; }
-      html[data-style-theme="y2k"]        { --style-accent: #C7B9F5; --style-accent-fg: #1A1430; --style-tint: #5E4F94; }
+    html[data-resolved-mode="dark"][data-style-theme="old_money"]  { --style-accent: #A9C0AE; --style-accent-fg: #141C16; --style-tint: #4C6350; }
+    html[data-resolved-mode="dark"][data-style-theme="clean_cani"] { --style-accent: #9EC0EA; --style-accent-fg: #0D1624; --style-tint: #355078; }
+    html[data-resolved-mode="dark"][data-style-theme="drip"]       { --style-accent: #93B4F5; --style-accent-fg: #0D1833; --style-tint: #304E91; }
+    html[data-resolved-mode="dark"][data-style-theme="stockholm"]  { --style-accent: #BDCADF; --style-accent-fg: #151C26; --style-tint: #425166; }
+    html[data-resolved-mode="dark"][data-style-theme="starboy"]    { --style-accent: #DC9EAE; --style-accent-fg: #240D14; --style-tint: #632B3A; }
+    html[data-resolved-mode="dark"][data-style-theme="gorpcore"]   { --style-accent: #96C9B0; --style-accent-fg: #102119; --style-tint: #2F5743; }
+    html[data-resolved-mode="dark"][data-style-theme="opium"]      { --style-accent: #F4F4F5; --style-accent-fg: #09090B; --style-tint: #3F3F46; }
+    html[data-resolved-mode="dark"][data-style-theme="y2k"]        { --style-accent: #C7B9F5; --style-accent-fg: #1A1430; --style-tint: #524485; }
+
+    /* Priority: 1) Adaptive style accent when colorTheme=adaptive, 2) Named colorTheme, 3) Custom user hex accent */
+    html[data-color-theme="adaptive"][data-style-theme]:not([data-style-theme="all"]) {
+      --active-accent: var(--style-accent);
+      --active-accent-fg: var(--style-accent-fg);
     }
+    html[data-color-theme]:not([data-color-theme="adaptive"]) {
+      --active-accent: var(--primary);
+      --active-accent-fg: var(--primary-foreground);
+      --style-tint: var(--theme-tint);
+    }
+    html[data-custom-accent="1"] {
+      --active-accent: var(--user-accent);
+      --active-accent-fg: var(--user-accent-fg);
+    }
+
     html[data-style-theme] body {
       position: relative;
-      transition: background-color 360ms ease, color 260ms ease;
+      transition: background-color 300ms ease, color 220ms ease;
     }
-    html[data-style-theme]:not([data-style-theme="all"]) body::before {
+    html body::before {
       content: '';
       position: fixed;
       inset: 0;
       z-index: -1;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 95% 42% at 50% -6%, color-mix(in srgb, var(--style-tint) 22%, transparent), transparent 72%),
-        linear-gradient(180deg, color-mix(in srgb, var(--style-tint) 6%, transparent) 0%, transparent 45%);
-      transition: opacity 420ms ease;
+        radial-gradient(ellipse 95% 42% at 50% -6%, color-mix(in srgb, var(--style-tint, transparent) 22%, transparent), transparent 72%),
+        linear-gradient(180deg, color-mix(in srgb, var(--style-tint, transparent) 6%, transparent) 0%, transparent 45%);
+      transition: opacity 380ms ease;
     }
+    html[data-custom-accent="1"] .ios-btn-primary,
+    html[data-color-theme]:not([data-color-theme="adaptive"]) .ios-btn-primary,
     html[data-style-theme]:not([data-style-theme="all"]) .ios-btn-primary {
-      background: var(--style-accent);
-      color: var(--style-accent-fg);
-      transition: background-color 320ms ease, color 220ms ease, transform 140ms cubic-bezier(0.28, 0.11, 0.32, 1), opacity 140ms ease;
+      background: var(--active-accent);
+      color: var(--active-accent-fg);
     }
-    html[data-style-theme]:not([data-style-theme="all"]) .ios-locked-ring {
-      box-shadow: 0 0 0 2px var(--style-accent);
+    .ios-locked-ring { box-shadow: 0 0 0 2px var(--active-accent, var(--foreground)); }
+    .ios-lock-badge-active { background: var(--active-accent, var(--primary)); color: var(--active-accent-fg, var(--primary-foreground)); }
+    #active-style-chip {
+      background: color-mix(in srgb, var(--active-accent) 13%, var(--card));
+      color: var(--active-accent);
     }
-    html[data-style-theme]:not([data-style-theme="all"]) .ios-lock-badge-active {
-      background: var(--style-accent);
-      color: var(--style-accent-fg);
+
+    /* Theme picker cards & accent dots */
+    .theme-card-btn {
+      background: var(--tile-bg);
+      border: 1.5px solid var(--hairline);
+      border-radius: 14px;
+      transition: transform 160ms var(--spring-apple), border-color 180ms ease, box-shadow 180ms ease;
     }
-    html[data-style-theme]:not([data-style-theme="all"]) .m-tab-btn[aria-current="page"] {
-      color: var(--style-accent);
+    .theme-card-btn:hover { transform: translateY(-1px); }
+    .theme-card-btn:active { transform: scale(0.96); }
+    .theme-card-btn[data-active="1"] {
+      background: var(--card);
+      border-color: var(--active-accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--active-accent) 22%, transparent), 0 4px 14px -6px rgba(0, 0, 0, 0.2);
     }
-    html[data-style-theme]:not([data-style-theme="all"]) #active-style-chip {
-      background: color-mix(in srgb, var(--style-accent) 12%, var(--card));
-      color: var(--style-accent);
+    .accent-dot-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 160ms var(--spring-apple), box-shadow 180ms ease;
     }
-    .ios-locked-ring { box-shadow: 0 0 0 2px var(--foreground); }
-    .ios-lock-badge-active { background: var(--primary); color: var(--primary-foreground); }
+    .accent-dot-btn:active { transform: scale(0.9); }
+    .accent-dot-btn[data-active="1"] {
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--active-accent);
+      transform: scale(1.06);
+    }
     .grabber {
       width: 36px;
       height: 4px;
       border-radius: 9999px;
-      background: color-mix(in srgb, var(--foreground) 18%, transparent);
+      background: color-mix(in srgb, var(--foreground) 22%, transparent);
       margin: 0 auto 12px;
     }
   </style>
@@ -473,10 +704,10 @@
           <span id="weather-chip-label" class="whitespace-nowrap"></span>
         </button>
 
-        <button id="btn-prefs" type="button" title="Ajustes y perfil"
+        <button id="btn-prefs" type="button" title="Mi perfil y apariencia"
           class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--foreground)] hover:opacity-80 active:scale-95 transition cursor-pointer shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" />
+          <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
           </svg>
         </button>
 
@@ -610,7 +841,7 @@
   </div>
 
   <!-- SHEET: CREATE / EDIT FOLDER -->
-  <div id="modal-folder" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
+  <div id="modal-folder" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="modal-sheet w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="grabber sm:hidden"></div>
       <div class="flex items-center justify-between">
@@ -653,7 +884,7 @@
   </div>
 
   <!-- SHEET: SEASON & WEATHER -->
-  <div id="modal-weather" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
+  <div id="modal-weather" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="modal-sheet w-full sm:max-w-md rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="grabber sm:hidden"></div>
       <div class="flex items-center justify-between">
@@ -691,7 +922,7 @@
   </div>
 
   <!-- SHEET: ADD / EDIT GARMENT -->
-  <div id="modal-item" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
+  <div id="modal-item" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="modal-sheet w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl">
       <div class="grabber sm:hidden"></div>
       <div class="flex items-center justify-between pb-3">
@@ -824,7 +1055,7 @@
   </div>
 
   <!-- SHEET: RENAME OUTFIT -->
-  <div id="modal-rename-outfit" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
+  <div id="modal-rename-outfit" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="modal-sheet w-full sm:max-w-sm rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="grabber sm:hidden"></div>
       <h3 class="ios-title-2">Nombre del outfit</h3>
@@ -840,26 +1071,104 @@
     </div>
   </div>
 
-  <!-- SHEET: APPLE SETTINGS STYLE PREFERENCES -->
-  <div id="modal-prefs" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
-    <div class="modal-sheet w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--background)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-5">
+  <!-- SHEET: APPLE PROFILE, APPEARANCE & SETTINGS -->
+  <div id="modal-prefs" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="modal-sheet modal-sheet-grouped w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] border ios-sep p-5 sm:p-6 shadow-2xl space-y-5">
       <div class="grabber sm:hidden"></div>
       <div class="flex items-center justify-between">
-        <h3 class="ios-title-2">Ajustes</h3>
-        <button id="modal-prefs-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer">
+        <h3 class="ios-title-2">Perfil y ajustes</h3>
+        <button id="modal-prefs-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer hover:opacity-80">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
         </button>
       </div>
 
       <!-- Profile Group -->
       <div class="ios-group">
-        <button id="btn-edit-profile" type="button" class="ios-row w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer hover:opacity-80">
-          <div>
-            <p class="text-sm font-medium">Mi perfil y preferencias</p>
-            <p id="prefs-profile-summary" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        <button id="btn-edit-profile" type="button" class="ios-row w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-85 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <span id="prefs-avatar" class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold shrink-0" style="background:var(--active-accent);color:var(--active-accent-fg)">H</span>
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">Mi perfil y preferencias</p>
+              <p id="prefs-profile-summary" class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate"></p>
+            </div>
           </div>
           <svg class="w-4 h-4 text-[var(--muted-foreground)] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
         </button>
+      </div>
+
+      <!-- Appearance & Themes Group -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <p class="text-xs font-semibold text-[var(--muted-foreground)]">Apariencia y temas</p>
+          <span id="prefs-appearance-badge" class="text-[11px] font-medium text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="ios-group">
+          <!-- Live mini preview -->
+          <div class="ios-row px-4 py-3.5">
+            <div class="rounded-2xl p-3 border ios-sep flex items-center justify-between gap-3" style="background:var(--background)">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex -space-x-1.5 shrink-0">
+                  <span class="w-6 h-6 rounded-lg border swatch-ring" style="background:var(--card)"></span>
+                  <span class="w-6 h-6 rounded-lg border swatch-ring" style="background:var(--tile-bg)"></span>
+                  <span class="w-6 h-6 rounded-lg border swatch-ring" style="background:var(--active-accent)"></span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold leading-tight truncate">Vista previa</p>
+                  <p class="text-[11px] leading-tight mt-0.5 truncate" style="color:var(--muted-foreground)">Paneles claros y nítidos</p>
+                </div>
+              </div>
+              <span class="px-3 py-1 rounded-full text-[11px] font-semibold shrink-0" style="background:var(--active-accent);color:var(--active-accent-fg)">Guardar</span>
+            </div>
+          </div>
+
+          <!-- Light / Dark / System -->
+          <div class="ios-row px-4 py-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-medium">Modo</p>
+            </div>
+            <div id="appearance-mode-seg" class="ios-segmented grid grid-cols-3">
+              <button type="button" data-amode="light" class="amode-btn py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"/></svg>
+                <span>Claro</span>
+              </button>
+              <button type="button" data-amode="dark" class="amode-btn py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"/></svg>
+                <span>Oscuro</span>
+              </button>
+              <button type="button" data-amode="auto" class="amode-btn py-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25"/></svg>
+                <span>Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 8 Curated Dual-Mode Color Themes -->
+          <div class="ios-row px-4 py-3.5 space-y-2.5">
+            <p class="text-sm font-medium">Tema de color</p>
+            <div id="color-theme-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <!-- Custom Accent Swatches + Native Picker -->
+          <div class="ios-row px-4 py-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-sm font-medium">Color de acento</p>
+              <button id="btn-accent-reset" type="button" class="text-[11px] font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer hidden">Por defecto</button>
+            </div>
+            <div id="accent-swatch-row" class="flex items-center flex-wrap gap-2.5"></div>
+          </div>
+
+          <!-- Panel Opacity (Nítido vs Cristal) -->
+          <div class="ios-row px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-medium">Paneles</p>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Nítido evita transparencias</p>
+            </div>
+            <div class="ios-segmented inline-grid grid-cols-2 shrink-0 w-[146px]">
+              <button type="button" data-asurface="solid" class="asurface-btn py-1 px-2.5 rounded-full text-xs font-semibold cursor-pointer transition">Nítido</button>
+              <button type="button" data-asurface="glass" class="asurface-btn py-1 px-2.5 rounded-full text-xs font-semibold cursor-pointer transition">Cristal</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Rules Group -->
@@ -928,7 +1237,7 @@
   </div>
 
   <!-- SHEET: MODO MALETA / CÁPSULA DE VIAJE -->
-  <div id="modal-packing" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-[4px] modal-backdrop">
+  <div id="modal-packing" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
     <div class="modal-sheet w-full sm:max-w-lg max-h-[90vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="grabber sm:hidden"></div>
       <div class="flex items-center justify-between">
@@ -1309,6 +1618,55 @@
       return base;
     }
 
+    const APPEARANCE_KEY = 'hilo_appearance_v1';
+    const COLOR_THEMES = [
+      { id: 'adaptive', name: 'Adaptativo', l: ['#F2F2F7','#FFFFFF','#18181B'], d: ['#09090B','#18181B','#F4F4F6'] },
+      { id: 'cuarzo',   name: 'Cuarzo',     l: ['#F2F2F7','#FFFFFF','#0071E3'], d: ['#000000','#1C1C1E','#2997FF'] },
+      { id: 'arena',    name: 'Arena',      l: ['#F5F1E9','#FFFDF9','#A35630'], d: ['#14110E','#211D18','#DF976B'] },
+      { id: 'salvia',   name: 'Salvia',     l: ['#EEF2ED','#FCFDFB','#2B5942'], d: ['#0F1410','#1A221C','#7EC39F'] },
+      { id: 'indigo',   name: 'Índigo',     l: ['#EEF1F7','#FCFDFF','#2C509E'], d: ['#0B0F17','#161D2A','#82A8FA'] },
+      { id: 'cereza',   name: 'Cereza',     l: ['#F5EEEE','#FFFCFC','#7D283A'], d: ['#140D0F','#221619','#E18C9E'] },
+      { id: 'oceano',   name: 'Océano',     l: ['#ECF2F4','#FAFEFF','#156677'], d: ['#0A1316','#142227','#63C3D4'] },
+      { id: 'titanio',  name: 'Titanio',    l: ['#EBEBEE','#FAFAFC','#18181B'], d: ['#08080A','#151518','#E4E4E8'] }
+    ];
+    const ACCENT_PRESETS = [
+      { id: null,      label: 'Del tema', hex: null },
+      { id: '#0071E3', label: 'Azul',     hex: '#0071E3' },
+      { id: '#2B5942', label: 'Bosque',   hex: '#2B5942' },
+      { id: '#A35630', label: 'Terracota',hex: '#A35630' },
+      { id: '#8C2D45', label: 'Burdeos',  hex: '#8C2D45' },
+      { id: '#5B4B9A', label: 'Lavanda',  hex: '#5B4B9A' },
+      { id: '#C48A1E', label: 'Ámbar',    hex: '#C48A1E' }
+    ];
+    const COLOR_THEME_IDS = new Set(COLOR_THEMES.map(t => t.id));
+
+    function defaultAppearance() {
+      try {
+        const raw = localStorage.getItem(APPEARANCE_KEY);
+        if (raw) {
+          const a = JSON.parse(raw);
+          return {
+            mode: (a.mode === 'light' || a.mode === 'dark' || a.mode === 'auto') ? a.mode : 'auto',
+            colorTheme: COLOR_THEME_IDS.has(a.colorTheme) ? a.colorTheme : 'adaptive',
+            accent: (typeof a.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(a.accent)) ? a.accent : null,
+            surface: a.surface === 'glass' ? 'glass' : 'solid'
+          };
+        }
+      } catch {}
+      return { mode: 'auto', colorTheme: 'adaptive', accent: null, surface: 'solid' };
+    }
+
+    function normalizeAppearance(a) {
+      const base = defaultAppearance();
+      if (!a || typeof a !== 'object') return base;
+      return {
+        mode: (a.mode === 'light' || a.mode === 'dark' || a.mode === 'auto') ? a.mode : base.mode,
+        colorTheme: COLOR_THEME_IDS.has(a.colorTheme) ? a.colorTheme : base.colorTheme,
+        accent: (a.accent === null) ? null : ((typeof a.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(a.accent)) ? a.accent : null),
+        surface: a.surface === 'glass' ? 'glass' : 'solid'
+      };
+    }
+
     function defaultProfile() {
       return { completed: false, name: '', gender: 'unisex', age: '18-24', styles: [], occasions: ['casual'], palette: 'light' };
     }
@@ -1317,6 +1675,7 @@
       const s = detectCurrentSeason(), t = defaultTempForSeason(s);
       return {
         profile: defaultProfile(),
+        appearance: defaultAppearance(),
         items: createDemoItems('unisex'),
         saved: [],
         folders: defaultFolders(),
@@ -1350,6 +1709,7 @@
       }));
       return {
         profile: { ...defaultProfile(), ...(p.profile || {}) },
+        appearance: p.appearance ? normalizeAppearance(p.appearance) : defaultAppearance(),
         items: (p.items.length > 0 && p.items.every(i => i.isDemo) && p.items.length < 30) ? createDemoItems(p.profile?.gender || 'unisex') : p.items.map(normalizeItem),
         saved, folders,
         rejected: Array.isArray(p.rejected) ? p.rejected : [],
@@ -1771,14 +2131,74 @@
 
     function isShadowOrBg(pixLab, refLab, thrBg) {
       if (deltaELab(pixLab, refLab) <= thrBg) return true;
-      // Soft cast shadow on a bright/mid wall, bedsheet, or floor (chroma unchanged, moderately darker)
-      if (refLab.L >= 42 && pixLab.L < refLab.L && (refLab.L - pixLab.L) <= 23 && chromaDiff(pixLab, refLab) <= 7.0) {
+      // Soft cast shadow on a light/mid wall, sheet, or floor: near-zero chroma shift and moderate darkening only
+      // Guard (pixLab.L >= refLab.L * 0.62) prevents swallowing genuinely dark navy/black clothing next to light walls
+      if (refLab.L >= 46 && pixLab.L < refLab.L && pixLab.L >= refLab.L * 0.62 && (refLab.L - pixLab.L) <= 27 && chromaDiff(pixLab, refLab) <= 6.2) {
         return true;
       }
       return false;
     }
 
-    function floodFillBackgroundMask(data, w, h, borderModel, thrBg, edgeThr) {
+    // Remove isolated enclosed background pockets (e.g., between pant legs, hanger loop, armhole gaps)
+    function clearEnclosedBgPockets(isBg, labs, w, h, borderModel, thrBg) {
+      const n = w * h;
+      const visited = new Uint8Array(n);
+      const q = new Int32Array(n);
+      const maxPocket = Math.floor(n * 0.16);
+      const tightThr = Math.min(14.5, thrBg * 0.78);
+      const { bgLab } = borderModel;
+      const isBgCand = (idx) => !isBg[idx] && isShadowOrBg(labs[idx], bgLab, tightThr);
+      for (let i = 0; i < n; i++) {
+        if (visited[i] || !isBgCand(i)) continue;
+        let head = 0, tail = 0;
+        const cells = [];
+        let touchesCenter = false;
+        let borderTouchesGarment = 0;
+        visited[i] = 1; q[tail++] = i;
+        while (head < tail) {
+          const idx = q[head++], x = idx % w, y = (idx / w) | 0;
+          cells.push(idx);
+          if (x > w * 0.43 && x < w * 0.57 && y > h * 0.36 && y < h * 0.62) touchesCenter = true;
+          const nbs = [];
+          if (x > 0) nbs.push(idx - 1);
+          if (x < w - 1) nbs.push(idx + 1);
+          if (y > 0) nbs.push(idx - w);
+          if (y < h - 1) nbs.push(idx + w);
+          for (let k = 0; k < nbs.length; k++) {
+            const nb = nbs[k];
+            if (isBgCand(nb)) {
+              if (!visited[nb]) { visited[nb] = 1; q[tail++] = nb; }
+            } else if (!isBg[nb]) {
+              borderTouchesGarment++;
+            }
+          }
+        }
+        // Only clear real small-to-medium enclosed pockets (ignore tiny fabric speckles or giant white shirt torsos)
+        if (cells.length < 10 || cells.length > maxPocket) continue;
+        if (touchesCenter && cells.length > n * 0.08) continue;
+        if (borderTouchesGarment > 0) {
+          for (let k = 0; k < cells.length; k++) isBg[cells[k]] = 1;
+        }
+      }
+    }
+
+    function morphSmoothBgMask(isBg, w, h) {
+      const n = w * h;
+      const out = new Uint8Array(isBg);
+      // 1-pass majority smoothing on single-pixel jagged edge noise
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const i = y * w + x;
+          const nbBg = isBg[i - 1] + isBg[i + 1] + isBg[i - w] + isBg[i + w] +
+                       isBg[i - w - 1] + isBg[i - w + 1] + isBg[i + w - 1] + isBg[i + w + 1];
+          if (isBg[i] && nbBg <= 2) out[i] = 0;
+          else if (!isBg[i] && nbBg >= 6) out[i] = 1;
+        }
+      }
+      return out;
+    }
+
+    function floodFillBackgroundMask(data, w, h, borderModel, thrBg, edgeThr, clearPockets = false) {
       const n = w * h;
       const labs = new Array(n);
       for (let i = 0; i < n; i++) {
@@ -1830,7 +2250,10 @@
           if (!isBg[nb] && (data[nb * 4 + 3] < 180 || (isShadowOrBg(labs[nb], refAt(x, y + 1), thrBg) && deltaELab(labs[nb], curLab) <= edgeThr))) { isBg[nb] = 1; q[tail++] = nb; }
         }
       }
-      return { isBg, labs };
+      if (clearPockets) {
+        clearEnclosedBgPockets(isBg, labs, w, h, borderModel, thrBg);
+      }
+      return { isBg: morphSmoothBgMask(isBg, w, h), labs };
     }
 
     // Cleanup mask: removes stray crumbs while keeping either 1 main garment OR 2 side-by-side shoes!
@@ -1993,18 +2416,24 @@
       let fgMask = null, maskQuality = 'none', bgCleanable = false, pairOfShoes = false;
       let bbox = { x: 0, y: 0, w: 1, h: 1 }, fgArea = 1;
 
-      // Pass 1: gradient- & shadow-aware border BFS flood-fill
-      if (inliers >= 0.55) {
-        const { isBg } = floodFillBackgroundMask(data, w, h, borderModel, thrBg, edgeThr);
+      // Pass 1: gradient- & shadow-aware border BFS flood-fill + enclosed pocket clearing
+      if (inliers >= 0.54) {
+        const { isBg } = floodFillBackgroundMask(data, w, h, borderModel, thrBg, edgeThr, true);
         const raw = new Uint8Array(w * h);
         for (let i = 0; i < w * h; i++) if (!isBg[i]) raw[i] = 1;
         const cleaned = keepMainComponents(raw, w, h);
         const bb = computeBboxFromMask(cleaned.mask, w, h);
         if (bb.area >= 0.05 && bb.area <= 0.88) {
+          // Verify true color contrast between garment interior and border (prevents cutting white-on-white!)
+          const fgDists = [];
+          for (let i = 0; i < w * h; i += 3) {
+            if (cleaned.mask[i]) fgDists.push(deltaELab(labsAll[i], bgLab));
+          }
+          const fgContrast = fgDists.length ? medVal(fgDists) : 0;
           fgMask = cleaned.mask; bbox = bb.bbox; fgArea = bb.area;
           pairOfShoes = cleaned.pairOfShoes;
-          maskQuality = inliers >= 0.65 ? 'high' : 'medium';
-          bgCleanable = maskQuality === 'high';
+          maskQuality = (inliers >= 0.62 && fgContrast >= 13) ? 'high' : 'medium';
+          bgCleanable = inliers >= 0.58 && fgContrast >= 14;
         }
       }
 
@@ -2291,6 +2720,13 @@
       // Upright tops/jackets/hoodies: wider shoulder/sleeve mass sits above narrower hem
       if (lSplit < 0.25 && uSplit < 0.25) {
         score += (topW - botW) * 55;
+        // Distinct narrow hood/collar peak above wide shoulders vs inverted hood hanging at bottom
+        if (wB[0] > 0.14 && wB[0] < 0.58 && Math.max(wB[1], wB[2]) >= wB[0] * 1.32 && gapB[0] < 0.06) {
+          score += 18;
+        }
+        if (wB[9] > 0.14 && wB[9] < 0.58 && Math.max(wB[7], wB[8]) >= wB[9] * 1.32 && gapB[9] < 0.06) {
+          score -= 18;
+        }
       }
       // Side-view shoe sitting flat on its sole: wide horizontal framing + wider sole at bottom than collar at top
       if (aspect >= 1.55 && lSplit < 0.15 && uSplit < 0.15 && botW > topW * 1.12 && wB[8] > wB[1] * 1.25) {
@@ -2319,6 +2755,8 @@
 
     function suggestGarmentRotation(srcCanvas) {
       const a = analyzePhoto(srcCanvas);
+      // Never guess rotation on noisy/complex backgrounds (causes random wrong flips!)
+      if (a.maskQuality && a.maskQuality !== 'high') return 0;
       const geo = extractMaskGeometry(a);
       if (!geo || geo.pairOfShoes) return 0;
 
@@ -2348,7 +2786,7 @@
         }
       }
 
-      // Score all 4 cardinal angles; only rotate if clearly better than 0° (margin avoids false flips)
+      // Score all 4 cardinal angles; only rotate if unmistakably better than 0°
       const s0 = scoreUprightMask(base, G, geo.aspect);
       let bestDeg = 0, bestScore = s0;
       for (const deg of [90, 180, 270]) {
@@ -2358,8 +2796,8 @@
         if (sc > bestScore) { bestScore = sc; bestDeg = deg; }
       }
 
-      // Clear confidence margins: sideways swap needs strong improvement; 180° flip needs clear inversion
-      const minGain = bestDeg === 180 ? 11 : 14;
+      // Strong confidence margins prevent flipping boxy/wrinkled upright garments
+      const minGain = bestDeg === 180 ? 22 : 22;
       if (bestDeg !== 0 && (bestScore - s0) >= minGain) {
         return bestDeg;
       }
@@ -2421,8 +2859,8 @@
         const isSideShoe = (geo.aspect >= 1.28 && geo.lowerSplitRatio < 0.25 && geo.sleeveFlare < 0.14) ||
                            (geo.lowW > geo.waistW * 1.28 && geo.symLR < 0.72 && geo.lowerSplitRatio < 0.22);
         const isShoeShape = isPairShoes || isSideShoe;
-        const isPantsShape = !isPairShoes && geo.lowerSplitRatio >= 0.30 && geo.aspect < 1.15 && (geo.topConnected || geo.upperSplitRatio < 0.45);
-        const isSkirtShape = !isShoeShape && !isPantsShape && !geo.hoodPeak && geo.widthB[0] > 0.42 && geo.lowerSplitRatio < 0.14 && geo.lowW > geo.waistW * 1.06 && geo.lowW > geo.midW * 1.06 && geo.aspect >= 0.62 && geo.aspect <= 1.25 && geo.sleeveFlare < 0.08;
+        const isPantsShape = !isPairShoes && !geo.hoodPeak && geo.lowerSplitRatio >= 0.32 && geo.aspect < 1.15 && (geo.topConnected || geo.upperSplitRatio < 0.42) && (geo.gapB[7] > 0.035 || geo.gapB[8] > 0.035);
+        const isSkirtShape = !isShoeShape && !isPantsShape && !geo.hoodPeak && geo.widthB[0] > 0.42 && geo.lowerSplitRatio < 0.12 && geo.lowW > geo.waistW * 1.08 && geo.lowW > geo.midW * 1.06 && geo.aspect >= 0.62 && geo.aspect <= 1.25 && geo.sleeveFlare < 0.07;
         const isTopShape = !isPantsShape && !isShoeShape && !isSkirtShape;
 
         if (isShoeShape) {
@@ -2648,6 +3086,59 @@
       ctx.putImageData(img, 0, 0);
     }
 
+    function buildCutoutCanvas(workCanvas, a) {
+      const iw = workCanvas.width, ih = workCanvas.height;
+      // Segment on a clean high-res working copy of the FULL uncropped image so borderModel ALWAYS matches edges!
+      const MS = 280;
+      const sc = MS / Math.max(iw, ih);
+      const mw = Math.max(32, Math.round(iw * sc));
+      const mh = Math.max(32, Math.round(ih * sc));
+      const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh;
+      const mctx = mc.getContext('2d');
+      mctx.drawImage(workCanvas, 0, 0, mw, mh);
+      const md = mctx.getImageData(0, 0, mw, mh).data;
+      const { isBg } = floodFillBackgroundMask(md, mw, mh, a.borderModel, a.thrBg, a.edgeThr, true);
+      const rawFg = new Uint8Array(mw * mh);
+      let fgCnt = 0;
+      for (let i = 0; i < rawFg.length; i++) if (!isBg[i]) { rawFg[i] = 1; fgCnt++; }
+      const cleaned = keepMainComponents(rawFg, mw, mh);
+      const keepCnt = cleaned.mask.reduce((s, v) => s + v, 0);
+      const ratio = keepCnt / (mw * mh);
+      // Bail out safely if cutout accidentally ate the whole garment or kept the whole frame
+      if (ratio < 0.05 || ratio > 0.90) return null;
+
+      // Build soft feathered alpha mask canvas with slight edge fringe softening
+      const maskCanvas = document.createElement('canvas'); maskCanvas.width = mw; maskCanvas.height = mh;
+      const maskCtx = maskCanvas.getContext('2d');
+      const mImg = maskCtx.createImageData(mw, mh);
+      for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+        const i = y * mw + x, j = i * 4;
+        if (!cleaned.mask[i]) { mImg.data[j + 3] = 0; continue; }
+        // Check if on 1px boundary for soft anti-aliased edge feathering
+        let nbFg = 0;
+        if (x > 0) nbFg += cleaned.mask[i - 1];
+        if (x < mw - 1) nbFg += cleaned.mask[i + 1];
+        if (y > 0) nbFg += cleaned.mask[i - mw];
+        if (y < mh - 1) nbFg += cleaned.mask[i + mw];
+        mImg.data[j] = 255; mImg.data[j + 1] = 255; mImg.data[j + 2] = 255;
+        mImg.data[j + 3] = nbFg >= 4 ? 255 : (nbFg === 3 ? 215 : (nbFg === 2 ? 140 : 60));
+      }
+      maskCtx.putImageData(mImg, 0, 0);
+
+      // Composite full-resolution garment using smooth alpha mask
+      const cut = document.createElement('canvas'); cut.width = iw; cut.height = ih;
+      const cctx = cut.getContext('2d');
+      cctx.imageSmoothingEnabled = true;
+      cctx.imageSmoothingQuality = 'high';
+      cctx.drawImage(workCanvas, 0, 0, iw, ih);
+      cctx.globalCompositeOperation = 'destination-in';
+      cctx.filter = 'blur(1px)';
+      cctx.drawImage(maskCanvas, 0, 0, iw, ih);
+      cctx.filter = 'none';
+      cctx.globalCompositeOperation = 'source-over';
+      return cut;
+    }
+
     function renderStudioPhoto(srcCanvas, fitMode = 'auto', cleanBg = false, filename = '', opts = {}) {
       const OUT = 560;
       const userZoom = Math.max(1, Math.min(2.5, opts.zoom || 1));
@@ -2672,8 +3163,18 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
 
-      const wantCutout = cleanBg && a.bgCleanable;
-      const bgNotice = (cleanBg && !a.bgCleanable) ? 'Fondo complejo: se mantiene la foto original nítida.' : '';
+      let cutout = null;
+      let bgNotice = '';
+      if (cleanBg) {
+        if (a.bgCleanable) {
+          cutout = buildCutoutCanvas(workCanvas, a);
+          if (!cutout) bgNotice = 'Fondo parecido a la prenda: se mantiene original.';
+        } else {
+          bgNotice = 'Fondo complejo: se mantiene la foto original nítida.';
+        }
+      }
+      const wantCutout = !!cutout;
+      const drawSrc = cutout || workCanvas;
 
       ctx.fillStyle = wantCutout ? '#F5F4F0' : rgbToHex(a.bg.r, a.bg.g, a.bg.b);
       ctx.fillRect(0, 0, OUT, OUT);
@@ -2691,58 +3192,41 @@
       const catHint = garment.predictions[0]?.category || preCat;
 
       let appliedScale = 1;
+      const drawWithStudioPolish = (dx, dy, dw, dh) => {
+        if (wantCutout) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(20, 18, 15, 0.14)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 12;
+          ctx.drawImage(drawSrc, dx, dy, dw, dh);
+          ctx.restore();
+        } else {
+          ctx.drawImage(drawSrc, dx, dy, dw, dh);
+        }
+      };
+
       if (fitMode === 'cover' || (fitMode === 'auto' && !a.fgMask)) {
         appliedScale = Math.max(OUT / iw, OUT / ih) * userZoom;
-        ctx.drawImage(workCanvas, (OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
+        drawWithStudioPolish((OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
       } else if (fitMode === 'contain') {
         appliedScale = Math.min(OUT / iw, OUT / ih) * userZoom;
-        ctx.drawImage(workCanvas, (OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
+        drawWithStudioPolish((OUT - iw * appliedScale) / 2, (OUT - ih * appliedScale) / 2, iw * appliedScale, ih * appliedScale);
       } else {
         const crop = computeStudioCrop(a, catHint);
         const sw = crop.w * iw, sh = crop.h * ih;
         const maxBox = OUT * crop.fillRatio;
         const baseScale = Math.min(maxBox / sw, maxBox / sh);
-        // Limit crazy magnification on tiny specks while giving crisp catalog zoom
         appliedScale = Math.min(baseScale, Math.max(OUT / iw, OUT / ih) * 2.6) * userZoom;
         const dw = iw * appliedScale, dh = ih * appliedScale;
         const dx = OUT / 2 - (crop.cx * dw);
         const dy = (OUT * crop.targetCy) - (crop.cy * dh);
-        ctx.drawImage(workCanvas, dx, dy, dw, dh);
+        drawWithStudioPolish(dx, dy, dw, dh);
       }
 
       // Gentle luminance-only unsharp mask when heavily zoomed in
       if (appliedScale > Math.max(OUT / iw, OUT / ih) * 1.28) {
         applyLightSharpen(ctx, OUT, OUT, 0.22);
-      }
-
-      if (wantCutout) {
-        const imgData = ctx.getImageData(0, 0, OUT, OUT);
-        const d = imgData.data;
-        const MS = 280, mc = document.createElement('canvas'); mc.width = MS; mc.height = MS;
-        const mctx = mc.getContext('2d'); mctx.drawImage(c, 0, 0, MS, MS);
-        const md = mctx.getImageData(0, 0, MS, MS).data;
-        const { isBg } = floodFillBackgroundMask(md, MS, MS, a.borderModel, a.thrBg, a.edgeThr);
-        const tgt = [245, 244, 240];
-        let bgCount = 0; for (let i = 0; i < isBg.length; i++) if (isBg[i]) bgCount++;
-        if (bgCount / isBg.length < 0.88) {
-          for (let y = 0; y < OUT; y++) {
-            const my = y >> 1;
-            for (let x = 0; x < OUT; x++) {
-              const mx = x >> 1, mi = my * MS + mx;
-              if (!isBg[mi]) continue;
-              const adjFg = (mx > 0 && !isBg[mi - 1]) || (mx < MS - 1 && !isBg[mi + 1]) || (my > 0 && !isBg[mi - MS]) || (my < MS - 1 && !isBg[mi + MS]);
-              const j = (y * OUT + x) * 4;
-              if (adjFg) {
-                d[j] = Math.round(d[j] * 0.45 + tgt[0] * 0.55);
-                d[j + 1] = Math.round(d[j + 1] * 0.45 + tgt[1] * 0.55);
-                d[j + 2] = Math.round(d[j + 2] * 0.45 + tgt[2] * 0.55);
-              } else {
-                d[j] = tgt[0]; d[j + 1] = tgt[1]; d[j + 2] = tgt[2];
-              }
-            }
-          }
-          ctx.putImageData(imgData, 0, 0);
-        }
       }
 
       return { dataUrl: c.toDataURL('image/jpeg', 0.87), canvas: c, analysis: a, detected, garment, bgNotice, bgCleanable: a.bgCleanable, maskQuality: a.maskQuality, autoDeskew };
@@ -3040,9 +3524,143 @@
     }
 
     // ---------- RENDER CHROME ----------
+    function getResolvedMode(mode) {
+      if (mode === 'light' || mode === 'dark') return mode;
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+
+    function hexContrastFg(hex) {
+      const r = parseInt(hex.slice(1,3), 16), g = parseInt(hex.slice(3,5), 16), b = parseInt(hex.slice(5,7), 16);
+      return ((0.299*r + 0.587*g + 0.114*b) / 255) > 0.62 ? '#111113' : '#FFFFFF';
+    }
+
+    function applyAppearance(persistMirror = true) {
+      const a = state.appearance ? normalizeAppearance(state.appearance) : defaultAppearance();
+      state.appearance = a;
+      const resolved = getResolvedMode(a.mode);
+      const root = document.documentElement;
+      root.setAttribute('data-mode', a.mode);
+      root.setAttribute('data-resolved-mode', resolved);
+      root.setAttribute('data-color-theme', a.colorTheme);
+      root.setAttribute('data-surface', a.surface);
+      root.style.colorScheme = resolved;
+      if (a.accent && /^#[0-9a-fA-F]{6}$/.test(a.accent)) {
+        root.setAttribute('data-custom-accent', '1');
+        root.style.setProperty('--user-accent', a.accent);
+        root.style.setProperty('--user-accent-fg', hexContrastFg(a.accent));
+      } else {
+        root.removeAttribute('data-custom-accent');
+        root.style.removeProperty('--user-accent');
+        root.style.removeProperty('--user-accent-fg');
+      }
+      if (persistMirror) {
+        try { localStorage.setItem(APPEARANCE_KEY, JSON.stringify(a)); } catch {}
+      }
+      // Update browser chrome / iOS status bar theme color live
+      requestAnimationFrame(() => {
+        const bg = getComputedStyle(root).getPropertyValue('--background').trim();
+        const meta = document.getElementById('meta-theme-color');
+        if (meta && bg) meta.setAttribute('content', bg);
+      });
+    }
+
+    function renderAppearancePanel() {
+      const a = state.appearance || defaultAppearance();
+      const resolved = getResolvedMode(a.mode);
+      const isDark = resolved === 'dark';
+
+      // Summary badge
+      const tMeta = COLOR_THEMES.find(t => t.id === a.colorTheme) || COLOR_THEMES[0];
+      const mLabel = { light: 'Claro', dark: 'Oscuro', auto: 'Auto' }[a.mode] || 'Auto';
+      const badge = document.getElementById('prefs-appearance-badge');
+      if (badge) badge.textContent = `${mLabel} · ${tMeta.name}`;
+
+      // Mode segmented buttons
+      document.querySelectorAll('.amode-btn').forEach(btn => {
+        const act = btn.dataset.amode === a.mode;
+        btn.classList.toggle('ios-seg-active', act);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !act);
+      });
+
+      // Surface segmented buttons
+      document.querySelectorAll('.asurface-btn').forEach(btn => {
+        const act = btn.dataset.asurface === a.surface;
+        btn.classList.toggle('ios-seg-active', act);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !act);
+      });
+
+      // 8 Color Theme Cards
+      const grid = document.getElementById('color-theme-grid');
+      if (grid) {
+        grid.innerHTML = COLOR_THEMES.map(t => {
+          const cols = isDark ? t.d : t.l;
+          const act = a.colorTheme === t.id;
+          return `<button type="button" data-pick-theme="${t.id}" data-active="${act?'1':'0'}" class="theme-card-btn p-2.5 flex flex-col items-start gap-2 cursor-pointer text-left">
+            <span class="w-full h-7 rounded-lg overflow-hidden border swatch-ring flex" style="background:${cols[0]}">
+              <span class="flex-1 h-full" style="background:${cols[0]}"></span>
+              <span class="flex-1 h-full" style="background:${cols[1]}"></span>
+              <span class="w-4 h-full shrink-0" style="background:${cols[2]}"></span>
+            </span>
+            <span class="text-[11px] font-semibold leading-none truncate w-full">${t.name}</span>
+          </button>`;
+        }).join('');
+        grid.querySelectorAll('[data-pick-theme]').forEach(btn => btn.addEventListener('click', () => {
+          state.appearance.colorTheme = btn.dataset.pickTheme;
+          applyAppearance(true); saveState(); renderAppearancePanel();
+        }));
+      }
+
+      // Accent Swatches + Custom Color Picker
+      const row = document.getElementById('accent-swatch-row');
+      const resetBtn = document.getElementById('btn-accent-reset');
+      if (resetBtn) resetBtn.classList.toggle('hidden', !a.accent);
+      if (row) {
+        const isPreset = !a.accent || ACCENT_PRESETS.some(p => p.hex && p.hex.toLowerCase() === a.accent.toLowerCase());
+        const customHex = a.accent || '#0071E3';
+        row.innerHTML = ACCENT_PRESETS.map(p => {
+          const act = p.hex === null ? !a.accent : (a.accent && a.accent.toLowerCase() === p.hex.toLowerCase());
+          if (p.hex === null) {
+            return `<button type="button" data-pick-accent="" data-active="${act?'1':'0'}" title="Color del tema" class="accent-dot-btn swatch-ring cursor-pointer" style="background:conic-gradient(from 0deg, var(--foreground) 0 50%, var(--card) 50% 100%)"></button>`;
+          }
+          return `<button type="button" data-pick-accent="${p.hex}" data-active="${act?'1':'0'}" title="${p.label}" class="accent-dot-btn swatch-ring cursor-pointer" style="background:${p.hex}">${act?`<svg class="w-3.5 h-3.5" fill="none" stroke="${hexContrastFg(p.hex)}" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`:''}</button>`;
+        }).join('') + `
+          <label title="Elegir cualquier color" data-active="${(!isPreset && a.accent)?'1':'0'}" class="accent-dot-btn swatch-ring cursor-pointer relative overflow-hidden" style="background:${(!isPreset && a.accent)?customHex:'conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#007aff,#5856d6,#ff2d55,#ff3b30)'}">
+            <input id="input-custom-accent" type="color" value="${customHex}" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+            ${(!isPreset && a.accent)?`<svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="${hexContrastFg(customHex)}" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>`:''}
+          </label>`;
+        row.querySelectorAll('[data-pick-accent]').forEach(btn => btn.addEventListener('click', () => {
+          state.appearance.accent = btn.dataset.pickAccent || null;
+          applyAppearance(true); saveState(); renderAppearancePanel();
+        }));
+        const inp = document.getElementById('input-custom-accent');
+        if (inp) {
+          inp.addEventListener('input', () => {
+            state.appearance.accent = inp.value;
+            applyAppearance(true);
+            const reset = document.getElementById('btn-accent-reset');
+            if (reset) reset.classList.remove('hidden');
+          });
+          inp.addEventListener('change', () => {
+            state.appearance.accent = inp.value;
+            applyAppearance(true); saveState(); renderAppearancePanel();
+          });
+        }
+      }
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => {
+        if ((state.appearance?.mode || 'auto') === 'auto') {
+          applyAppearance(false);
+          if (!document.getElementById('modal-prefs')?.classList.contains('hidden')) renderAppearancePanel();
+        }
+      });
+    }
+
     function applyStyleTheme() {
       const id = state.prefs.activeStyle && STYLE_MAP[state.prefs.activeStyle] ? state.prefs.activeStyle : 'all';
       document.documentElement.setAttribute('data-style-theme', id);
+      applyAppearance(false);
     }
 
     function renderChrome() {
@@ -3123,7 +3741,7 @@
           ${locked?'<span class="text-[11px] font-semibold leading-none">Fija</span>':''}
         </span>
         <div class="aspect-square flex items-center justify-center ${item.photo?'p-0':'p-2.5 sm:p-3'} pointer-events-none">${renderGarmentVisual(item)}</div>
-        <div class="px-2.5 sm:px-3 py-2 border-t ios-sep bg-[var(--card)]/75 pointer-events-none">
+        <div class="px-2.5 sm:px-3 py-2 border-t ios-sep bg-[var(--card)] pointer-events-none">
           <div class="flex items-center gap-1.5 min-w-0"><span class="w-2.5 h-2.5 rounded-full swatch-ring shrink-0" style="background:${col.hex}"></span><p class="text-xs font-semibold truncate">${escapeHtml(item.name)}</p></div>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(shL)} · ${col.name}</p>
         </div></div>`;
@@ -3575,6 +4193,9 @@
       const p=state.profile||defaultProfile();
       const gL={hombre:'Hombre',mujer:'Mujer',unisex:'Unisex'}[p.gender]||'Unisex';
       document.getElementById('prefs-profile-summary').textContent=p.completed?`${p.name?p.name+' · ':''}${gL} · ${p.age}`:'Completar encuesta inicial';
+      const av=document.getElementById('prefs-avatar');
+      if(av) av.textContent=(p.name&&p.name.trim()?p.name.trim()[0]:'H').toUpperCase();
+      renderAppearancePanel();
       const mb=(new Blob([JSON.stringify(state)]).size/(1024*1024)).toFixed(2);
       const pc=state.items.filter(i=>i.photo).length+state.folders.filter(f=>f.cover).length;
       document.getElementById('storage-stats-text').textContent=`${pc} fotos · ${mb.replace('.',',')} MB en uso`;
@@ -3754,10 +4375,22 @@
     document.getElementById('btn-prefs').addEventListener('click', openPrefsModal);
     document.getElementById('modal-prefs-close').addEventListener('click', closePrefsModal);
     document.getElementById('modal-prefs').addEventListener('click', e => { if(e.target.id==='modal-prefs')closePrefsModal(); });
+    document.querySelectorAll('.amode-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.appearance.mode = btn.dataset.amode;
+      applyAppearance(true); saveState(); renderAppearancePanel();
+    }));
+    document.querySelectorAll('.asurface-btn').forEach(btn => btn.addEventListener('click', () => {
+      state.appearance.surface = btn.dataset.asurface;
+      applyAppearance(true); saveState(); renderAppearancePanel();
+    }));
+    document.getElementById('btn-accent-reset')?.addEventListener('click', () => {
+      state.appearance.accent = null;
+      applyAppearance(true); saveState(); renderAppearancePanel();
+    });
     document.getElementById('pref-strict-color').addEventListener('change', e => { state.prefs.strictColor=e.target.checked;saveState();currentOutfit=null;if(activeTab==='discover')renderDiscover(); });
     document.getElementById('btn-reset-rejected').addEventListener('click', () => { state.rejected=[];state.blockedPairs=[];saveState();document.getElementById('rejected-count-text').textContent='0 quitados';renderPrefsBlockedPairs();renderChrome();if(activeTab==='discover')renderDiscover();showToast('Restaurados.'); });
     document.getElementById('btn-export').addEventListener('click', () => { const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=`hilo-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(u);showToast('Copia descargada.'); });
-    document.getElementById('input-import').addEventListener('change', e => { const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=normalizeState(JSON.parse(r.result));saveState();currentOutfit=null;closePrefsModal();renderChrome();switchTab(activeTab);showToast('Armario importado.');}catch{showToast('Archivo JSON no válido.');}};r.readAsText(f);e.target.value=''; });
+    document.getElementById('input-import').addEventListener('change', e => { const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{state=normalizeState(JSON.parse(r.result));applyAppearance(true);saveState();currentOutfit=null;closePrefsModal();renderChrome();switchTab(activeTab);showToast('Armario importado.');}catch{showToast('Archivo JSON no válido.');}};r.readAsText(f);e.target.value=''; });
 
     window.addEventListener('keydown', e => {
       if (activeTab !== 'discover') return;
