@@ -978,7 +978,7 @@
           </svg>
         </span>
         <span class="text-[15px] font-semibold tracking-tight">Hilo</span>
-        <span data-dev-version class="px-1.5 py-0.5 rounded-full ios-fill text-[10px] font-semibold text-[var(--muted-foreground)] tabular-nums leading-none">v28.5</span>
+        <span data-dev-version class="px-1.5 py-0.5 rounded-full ios-fill text-[10px] font-semibold text-[var(--muted-foreground)] tabular-nums leading-none">v29.0</span>
       </button>
 
       <!-- Desktop Segmented Tab Control -->
@@ -1414,6 +1414,39 @@
               <div class="flex items-center justify-between mb-2"><label class="text-xs font-semibold text-[var(--muted-foreground)]">Detalles (letras, costuras, logos)</label><span id="selected-secondary-label" class="text-[11px] font-medium text-[var(--muted-foreground)]">Opcional</span></div>
               <div id="secondary-colors-grid" class="grid grid-cols-7 sm:grid-cols-10 gap-2"></div>
             </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="item-fit" class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Corte</label>
+                <select id="item-fit" class="w-full h-9 px-2.5 rounded-xl bg-[var(--card)] text-xs font-medium text-[var(--foreground)] focus:outline-none">
+                  <option value="slim">Ajustado</option>
+                  <option value="regular" selected>Regular</option>
+                  <option value="oversize">Oversize</option>
+                </select>
+              </div>
+              <div>
+                <label for="item-fabric" class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Tejido</label>
+                <select id="item-fabric" class="w-full h-9 px-2.5 rounded-xl bg-[var(--card)] text-xs font-medium text-[var(--foreground)] focus:outline-none">
+                  <option value="algodon">Algodón</option>
+                  <option value="punto">Punto</option>
+                  <option value="lana">Lana / Paño</option>
+                  <option value="denim">Denim</option>
+                  <option value="sarga">Sarga / Chino</option>
+                  <option value="lino">Lino</option>
+                  <option value="tecnico">Técnico</option>
+                  <option value="piel">Piel / Ante</option>
+                </select>
+              </div>
+              <div>
+                <label for="item-formality" class="block text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">Formalidad</label>
+                <select id="item-formality" class="w-full h-9 px-2.5 rounded-xl bg-[var(--card)] text-xs font-medium text-[var(--foreground)] focus:outline-none">
+                  <option value="1">1 · Sport</option>
+                  <option value="2">2 · Casual</option>
+                  <option value="3">3 · Diario</option>
+                  <option value="4">4 · Elegante</option>
+                  <option value="5">5 · Formal</option>
+                </select>
+              </div>
+            </div>
             <div>
               <label class="block text-xs font-semibold text-[var(--muted-foreground)] mb-2">Temporada</label>
               <div class="flex flex-wrap gap-1.5">
@@ -1649,7 +1682,7 @@
         </div>
         <div data-dev-version class="ios-row px-4 py-2.5 flex items-center justify-between gap-3">
           <span class="text-xs font-medium text-[var(--muted-foreground)]">Versión de prueba</span>
-          <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">v28.5</span>
+          <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">v29.0</span>
         </div>
       </div>
     </div>
@@ -2049,7 +2082,7 @@
   (() => {
     'use strict';
 
-    const APP_VERSION = 'v28.5';
+    const APP_VERSION = 'v29.0';
     const SHOW_DEV_VERSION = true; // Cambiar a false (y quitar data-dev-version) en el lanzamiento oficial
     if (!SHOW_DEV_VERSION) document.querySelectorAll('[data-dev-version]').forEach(el => el.remove());
 
@@ -2615,12 +2648,42 @@
       };
     }
 
+    const FABRIC_LABELS = { algodon: 'Algodón', punto: 'Punto', lana: 'Lana', denim: 'Denim', sarga: 'Sarga', lino: 'Lino', tecnico: 'Técnico', piel: 'Piel' };
+    const FIT_LABELS = { slim: 'Ajustado', regular: 'Regular', oversize: 'Oversize' };
+    const SHAPE_META_EXT = {
+      tshirt: { formality: 2, fabric: 'algodon' }, tank: { formality: 1.5, fabric: 'algodon' },
+      polo: { formality: 3.5, fabric: 'algodon' }, linen_shirt: { formality: 3, fabric: 'lino' },
+      shirt: { formality: 4, fabric: 'algodon' }, sweatshirt: { formality: 2, fabric: 'algodon' },
+      hoodie: { formality: 1.5, fabric: 'algodon' }, sweater: { formality: 3.5, fabric: 'punto' },
+      turtleneck: { formality: 4, fabric: 'punto' }, cardigan: { formality: 3.5, fabric: 'punto' },
+      jeans: { formality: 2.5, fabric: 'denim' }, chino: { formality: 3.5, fabric: 'sarga' },
+      trousers: { formality: 4.5, fabric: 'lana' }, cargo: { formality: 2, fabric: 'sarga' },
+      joggers: { formality: 1, fabric: 'algodon' }, shorts: { formality: 1.5, fabric: 'algodon' },
+      skirt: { formality: 3.5, fabric: 'sarga' },
+      sneakers: { formality: 2.5, fabric: 'piel' }, runner: { formality: 1, fabric: 'tecnico' },
+      loafer: { formality: 4.5, fabric: 'piel' }, derby: { formality: 5, fabric: 'piel' },
+      boot: { formality: 4, fabric: 'piel' }, hiking: { formality: 2, fabric: 'tecnico' },
+      sandal: { formality: 2, fabric: 'piel' },
+      overshirt: { formality: 3, fabric: 'sarga' }, denim_jacket: { formality: 2.5, fabric: 'denim' },
+      bomber: { formality: 2.5, fabric: 'tecnico' }, puffer: { formality: 2, fabric: 'tecnico' },
+      blazer: { formality: 4.5, fabric: 'lana' }, trench: { formality: 4, fabric: 'sarga' },
+      coat: { formality: 4.5, fabric: 'lana' }
+    };
+    function getItemExtMeta(it) {
+      const def = SHAPE_META_EXT[it?.shape] || { formality: 2.5, fabric: 'algodon' };
+      return {
+        formality: (typeof it?.formality === 'number' && it.formality >= 1 && it.formality <= 5) ? it.formality : def.formality,
+        fabric: FABRIC_LABELS[it?.fabric] ? it.fabric : def.fabric,
+        fit: FIT_LABELS[it?.fit] ? it.fit : 'regular'
+      };
+    }
     function normalizeItem(it) {
       const rawCat = it.category === 'mid' ? 'top' : (it.category || 'top');
       const cat = (it.shape && SHAPE_TO_CAT[it.shape]) ? SHAPE_TO_CAT[it.shape] : rawCat;
       const sm = SHAPE_MAP[it.shape] || { warmth: 2, seasons: ['spring','summer','autumn','winter'], rainOk: false };
+      const ext = getItemExtMeta(it);
       const secCols = Array.isArray(it.secondaryColors) ? [...new Set(it.secondaryColors.filter(c => COLOR_MAP[c] && c !== it.colorId))].slice(0, 4) : [];
-      return { ...it, category: cat, secondaryColors: secCols, seasons: Array.isArray(it.seasons) && it.seasons.length ? it.seasons : sm.seasons, warmth: it.warmth || sm.warmth, rainOk: typeof it.rainOk === 'boolean' ? it.rainOk : sm.rainOk, wearCount: Number(it.wearCount || 0), lastWorn: it.lastWorn || null, price: (it.price !== undefined && it.price !== null && it.price !== '') ? Number(it.price) : null };
+      return { ...it, category: cat, formality: ext.formality, fabric: ext.fabric, fit: ext.fit, secondaryColors: secCols, seasons: Array.isArray(it.seasons) && it.seasons.length ? it.seasons : sm.seasons, warmth: it.warmth || sm.warmth, rainOk: typeof it.rainOk === 'boolean' ? it.rainOk : sm.rainOk, wearCount: Number(it.wearCount || 0), lastWorn: it.lastWorn || null, price: (it.price !== undefined && it.price !== null && it.price !== '') ? Number(it.price) : null };
     }
 
     const _MID_SHAPES_FAST = new Set(['sweatshirt','hoodie','sweater','cardigan']);
@@ -5712,6 +5775,24 @@
         if((combo.top.shape==='shirt'||combo.top.shape==='polo') && ['sweater','cardigan','sweatshirt'].includes(combo.mid.shape)) base+=4;
       }
       const ls=pcs.map(p=>(COLOR_MAP[p.colorId]||PALETTE[0]).l); if(Math.max(...ls)-Math.min(...ls)>=35)base+=3;
+      // V29: Formality cohesion (1-5), fabric/texture harmony & silhouette fit balance
+      const fmVals = pcs.map(p => getItemExtMeta(p).formality);
+      const fmSpread = Math.max(...fmVals) - Math.min(...fmVals);
+      if (fmSpread <= 1.5) base += 3;
+      else if (fmSpread >= 3.0) base -= 14;
+      const fabSet = new Set(pcs.map(p => getItemExtMeta(p).fabric));
+      if (fabSet.has('lino') && fabSet.has('lana')) base -= 10;
+      if (fabSet.has('lino') && fabSet.has('tecnico')) base -= 6;
+      if ((fabSet.has('denim') && fabSet.has('punto')) || (fabSet.has('lana') && fabSet.has('algodon')) || (fabSet.has('sarga') && fabSet.has('punto'))) base += 2;
+      if (fabSet.has('piel') && fabSet.has('lana')) base += 3;
+      const topFit = getItemExtMeta(combo.mid || combo.top).fit;
+      const botFit = getItemExtMeta(combo.bottom).fit;
+      if ((topFit === 'oversize' && (botFit === 'slim' || botFit === 'regular')) || (topFit === 'slim' && (botFit === 'oversize' || botFit === 'regular'))) base += 2.5;
+      if (topFit === 'oversize' && botFit === 'oversize') {
+        const sIdCur = state.prefs.activeStyle;
+        if (['streetwear','drip','opium','clean_cani','y2k'].includes(sIdCur)) base += 3;
+        else if (['old_money','smart_casual','clasico'].includes(sIdCur)) base -= 4;
+      }
       if(state.prefs.rain){if(combo.outer?.rainOk)base+=4;if(combo.bottom?.rainOk)base+=3;}
       if((ur.boldColor==='safe' || state.prefs.strictColor) && ur.boldColor!=='bold' && (tc.choque>0||minP<65))return null;
       // Soft profile palette bias (zero AI)
@@ -5867,8 +5948,23 @@
       if(!candidates.length)return{outfit:null,status:'empty',totalLeft:0};
       let pool=candidates.filter(c=>c.key!==excludeKey&&!recentKeys.includes(c.key));
       if(!pool.length){recentKeys=[];pool=candidates.filter(c=>c.key!==excludeKey);if(!pool.length)pool=candidates;}
+      const weekWornIds = new Set();
+      if (state.calendar) {
+        const nowMs = Date.now();
+        for (const [iso, en] of Object.entries(state.calendar)) {
+          if (!en?.worn) continue;
+          const [yy, mm, dd] = iso.split('-').map(Number);
+          if (!yy || !mm || !dd) continue;
+          const diffDays = (nowMs - new Date(yy, mm - 1, dd).getTime()) / 86400000;
+          if (diffDays >= 0 && diffDays <= 7) (en.itemIds || []).forEach(id => weekWornIds.add(id));
+        }
+      }
       const scored=pool.map(c=>{
         const q=state.prefs.activeStyle!=='all'?c.score*0.45+c.styleScore*0.55:c.score; let nov=0;
+        if(!lockedIds.top&&weekWornIds.has(c.pieces.top.id))nov-=6;
+        if(c.pieces.mid&&!lockedIds.mid&&weekWornIds.has(c.pieces.mid.id))nov-=8;
+        if(!lockedIds.bottom&&weekWornIds.has(c.pieces.bottom.id))nov-=5;
+        if(!lockedIds.shoes&&weekWornIds.has(c.pieces.shoes.id))nov-=3;
         if(!lockedIds.top&&recentTopIds.includes(c.pieces.top.id))nov-=16;
         if(c.pieces.mid&&!lockedIds.mid&&recentTopIds.includes(c.pieces.mid.id))nov-=12;
         if(!lockedIds.bottom&&recentBottomIds.includes(c.pieces.bottom.id))nov-=14;
@@ -8044,7 +8140,7 @@
       document.getElementById('selected-shape-label').textContent=SHAPE_MAP[editingShapeId]?.label||'';
       const g=document.getElementById('shape-picker-grid');
       g.innerHTML=shapes.map(s=>`<button type="button" data-pick-shape="${s.id}" class="flex flex-col items-center gap-1 p-1.5 rounded-xl cursor-pointer transition ${s.id===editingShapeId?'bg-[var(--background)] ring-2 ring-[var(--foreground)]':'ios-fill'}"><div class="w-11 h-11">${renderGarmentVisual({shape:s.id,colorId:editingColorId,name:s.label})}</div><span class="text-xs leading-tight text-center truncate w-full">${s.label}</span></button>`).join('');
-      g.querySelectorAll('[data-pick-shape]').forEach(b=>b.addEventListener('click',()=>{editingShapeId=b.dataset.pickShape;const m=SHAPE_MAP[editingShapeId];if(m&&!document.getElementById('item-id').value){document.querySelectorAll('#form-item .season-check input').forEach(cb=>{cb.checked=m.seasons.includes(cb.value);});document.getElementById('item-rain-ok').checked=m.rainOk;const occs=inferOccasions(editingShapeId,editingColorId);document.querySelectorAll('#form-item .occ-check input').forEach(cb=>{cb.checked=occs.includes(cb.value);});}applyAutoName();renderShapePicker();renderModalPreview();}));
+      g.querySelectorAll('[data-pick-shape]').forEach(b=>b.addEventListener('click',()=>{editingShapeId=b.dataset.pickShape;const m=SHAPE_MAP[editingShapeId];if(m&&!document.getElementById('item-id').value){document.querySelectorAll('#form-item .season-check input').forEach(cb=>{cb.checked=m.seasons.includes(cb.value);});document.getElementById('item-rain-ok').checked=m.rainOk;const occs=inferOccasions(editingShapeId,editingColorId);document.querySelectorAll('#form-item .occ-check input').forEach(cb=>{cb.checked=occs.includes(cb.value);});const _sx=SHAPE_META_EXT[editingShapeId];if(_sx){const _fb=document.getElementById('item-fabric');if(_fb)_fb.value=_sx.fabric;const _fm=document.getElementById('item-formality');if(_fm)_fm.value=String(Math.round(_sx.formality));}}applyAutoName();renderShapePicker();renderModalPreview();}));
     }
     function renderPalettePicker(){
       const w=document.getElementById('color-palette-grid');
@@ -8083,6 +8179,10 @@
       const seas=item?.seasons||['spring','summer','autumn','winter']; document.querySelectorAll('#form-item .season-check input').forEach(cb=>{cb.checked=seas.includes(cb.value);});
       document.getElementById('item-rain-ok').checked=Boolean(item?.rainOk);
       document.getElementById('item-price').value=(item && item.price>0)?item.price:'';
+      const _ext = getItemExtMeta(item || { shape: editingShapeId });
+      const _fitEl = document.getElementById('item-fit'); if (_fitEl) _fitEl.value = _ext.fit;
+      const _fabEl = document.getElementById('item-fabric'); if (_fabEl) _fabEl.value = _ext.fabric;
+      const _fmEl = document.getElementById('item-formality'); if (_fmEl) _fmEl.value = String(Math.round(_ext.formality));
       renderPalettePicker(); renderSecondaryPalettePicker(); renderShapePicker(); renderModalPreview();
       document.getElementById('modal-item').classList.remove('hidden');
       setTimeout(() => { warmHdBgEngine(); }, 450);
@@ -8527,7 +8627,7 @@
     document.getElementById('form-item').addEventListener('submit', e => {
       e.preventDefault(); const id=document.getElementById('item-id').value, name=document.getElementById('item-name').value.trim()||buildAutoName(editingShapeId,editingColorId);
       const occs=[...document.querySelectorAll('#form-item .occ-check input:checked')].map(cb=>cb.value), seas=[...document.querySelectorAll('#form-item .season-check input:checked')].map(cb=>cb.value);
-      const payload={id:id||`i-${Date.now().toString(36)}`,name,category:document.getElementById('item-category').value,shape:editingShapeId,colorId:editingColorId,secondaryColors:editingSecondaryColors.filter(c=>c!==editingColorId).slice(0,4),occasions:occs.length?occs:['casual'],seasons:seas.length?seas:['spring','summer','autumn','winter'],warmth:SHAPE_MAP[editingShapeId]?.warmth||2,rainOk:document.getElementById('item-rain-ok').checked,price:(document.getElementById('item-price').value!==''?Math.max(0,Number(document.getElementById('item-price').value)):null),wearCount:0,lastWorn:null,active:true,isDemo:false,photo:editingPhotoDataUrl};
+      const payload={id:id||`i-${Date.now().toString(36)}`,name,category:document.getElementById('item-category').value,shape:editingShapeId,colorId:editingColorId,fit:document.getElementById('item-fit')?.value||'regular',fabric:document.getElementById('item-fabric')?.value||(SHAPE_META_EXT[editingShapeId]?.fabric||'algodon'),formality:Number(document.getElementById('item-formality')?.value||Math.round(SHAPE_META_EXT[editingShapeId]?.formality||2.5)),secondaryColors:editingSecondaryColors.filter(c=>c!==editingColorId).slice(0,4),occasions:occs.length?occs:['casual'],seasons:seas.length?seas:['spring','summer','autumn','winter'],warmth:SHAPE_MAP[editingShapeId]?.warmth||2,rainOk:document.getElementById('item-rain-ok').checked,price:(document.getElementById('item-price').value!==''?Math.max(0,Number(document.getElementById('item-price').value)):null),wearCount:0,lastWorn:null,active:true,isDemo:false,photo:editingPhotoDataUrl};
       if(id){const idx=state.items.findIndex(i=>i.id===id);if(idx>=0){payload.active=state.items[idx].active!==false;payload.wearCount=state.items[idx].wearCount||0;payload.lastWorn=state.items[idx].lastWorn||null;state.items[idx]=payload;}}else state.items.unshift(payload);
       saveState(); currentOutfit=null; renderChrome(); switchTab(activeTab); showToast(id?'Actualizada.':`«${name}» añadida.`);
       if(!id && batchQueue.length && batchIndex + 1 < batchQueue.length){ loadBatchItem(batchIndex + 1); }
@@ -9787,6 +9887,7 @@
           </div>
           ${(it.secondaryColors||[]).length ? `<div class="flex flex-wrap items-center justify-center gap-1.5 pt-0.5">${it.secondaryColors.map(cid => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ios-fill text-[10px] font-medium text-[var(--muted-foreground)]"><i class="w-2 h-2 rounded-full swatch-ring inline-block" style="background:${(COLOR_MAP[cid]||PALETTE[0]).hex}"></i>${escapeHtml(COLOR_MAP[cid]?.name||cid)}</span>`).join('')}</div>` : ''}
           <p class="text-[11px] text-[var(--muted-foreground)]">${escapeHtml(seasons)}</p>
+          <p class="text-[10px] font-medium text-[var(--muted-foreground)]/80">${(() => { const ex = getItemExtMeta(it); return `${FABRIC_LABELS[ex.fabric]||ex.fabric} · ${FIT_LABELS[ex.fit]||ex.fit} · Formalidad ${Math.round(ex.formality)}/5`; })()}</p>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div class="ios-fill rounded-2xl p-2.5 text-center"><p class="text-sm font-semibold tabular-nums">${wears}</p><p class="text-[10px] text-[var(--muted-foreground)]">Puestas</p></div>
