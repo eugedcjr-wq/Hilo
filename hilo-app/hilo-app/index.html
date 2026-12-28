@@ -11,7 +11,17 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <meta name="description" content="Hilo: organizador personal de ropa con diseño minimalista estilo Apple, sin IA. Combina tus prendas por color, estilo, estación y tiempo." />
+  <meta name="description" content="Hilo: organizador personal de ropa minimalista. Combina tus prendas por color, estilo, estación y tiempo." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Hilo — Tu armario, bien combinado" />
+  <meta property="og:description" content="Organizador personal de ropa minimalista. Combina tus prendas por color, estilo, estación y tiempo en segundos." />
+  <meta property="og:url" content="https://eugedcjr-wq.github.io/Hilo/hilo-app/hilo-app/" />
+  <meta property="og:image" content="https://eugedcjr-wq.github.io/Hilo/hilo-app/hilo-app/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Hilo — Tu armario, bien combinado" />
+  <meta name="twitter:description" content="Organizador personal de ropa minimalista. Combina tus prendas por color, estilo, estación y tiempo." />
+  <meta name="twitter:image" content="https://eugedcjr-wq.github.io/Hilo/hilo-app/hilo-app/icon-512.png" />
   <script>
     (function () {
       try {
@@ -37,7 +47,7 @@
       } catch (e) {}
     })();
   </script>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="./tailwind.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -978,7 +988,7 @@
           </svg>
         </span>
         <span class="text-[15px] font-semibold tracking-tight">Hilo</span>
-        <span data-dev-version class="px-1.5 py-0.5 rounded-full ios-fill text-[10px] font-semibold text-[var(--muted-foreground)] tabular-nums leading-none">v29.0</span>
+        <span data-dev-version class="px-1.5 py-0.5 rounded-full ios-fill text-[10px] font-semibold text-[var(--muted-foreground)] tabular-nums leading-none">v30.0</span>
       </button>
 
       <!-- Desktop Segmented Tab Control -->
@@ -1680,9 +1690,16 @@
             <label class="ios-btn-secondary px-3 py-1.5 text-xs cursor-pointer">Importar<input id="input-import" type="file" accept="application/json" class="hidden" /></label>
           </div>
         </div>
+        <div class="ios-row px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="text-sm font-medium">Privacidad y datos</span>
+            <p class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">Tu armario y fotos viven en este dispositivo</p>
+          </div>
+          <button id="btn-open-privacy" type="button" class="ios-btn-secondary px-3 py-1.5 text-xs cursor-pointer shrink-0">Ver</button>
+        </div>
         <div data-dev-version class="ios-row px-4 py-2.5 flex items-center justify-between gap-3">
-          <span class="text-xs font-medium text-[var(--muted-foreground)]">Versión de prueba</span>
-          <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">v29.0</span>
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Versión</span>
+          <span class="text-xs font-semibold tabular-nums text-[var(--muted-foreground)]">v30.0</span>
         </div>
       </div>
     </div>
@@ -1959,6 +1976,41 @@
   </div>
 
   <!-- MODAL: MINI TUTORIAL (4 PASOS · SALTABLE) -->
+  <!-- SHEET: PRIVACIDAD Y DATOS -->
+  <div id="modal-privacy" class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop">
+    <div class="modal-sheet w-full sm:max-w-md max-h-[88vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-[var(--card)] border ios-sep p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="grabber sm:hidden"></div>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="ios-title-2">Privacidad y datos</h3>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Resumen claro de cómo Hilo cuida tu información.</p>
+        </div>
+        <button id="modal-privacy-close" type="button" aria-label="Cerrar" class="w-8 h-8 rounded-full ios-fill flex items-center justify-center text-[var(--muted-foreground)] cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="ios-group">
+        <div class="ios-row px-4 py-3 space-y-1">
+          <p class="text-sm font-semibold">100 % en tu dispositivo</p>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Tus prendas, fotos, combinaciones, calendario y preferencias se guardan únicamente en el almacenamiento local de tu navegador o móvil. Hilo no sube tus fotos a ningún servidor propio.</p>
+        </div>
+        <div class="ios-row px-4 py-3 space-y-1">
+          <p class="text-sm font-semibold">Recorte y escáner local</p>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">El recorte de fondo y el análisis de prendas se ejecutan en tu propio dispositivo. Cuando usas funciones avanzadas de recorte, el navegador descarga los modelos públicos una sola vez para trabajar en local.</p>
+        </div>
+        <div class="ios-row px-4 py-3 space-y-1">
+          <p class="text-sm font-semibold">Tiempo automático (opcional)</p>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Para adaptar las capas al tiempo de hoy y mañana, Hilo consulta la previsión en Open-Meteo usando una ubicación aproximada o la ciudad que indiques. Puedes cambiarlo o desactivarlo en Ajustes.</p>
+        </div>
+        <div class="ios-row px-4 py-3 space-y-1">
+          <p class="text-sm font-semibold">Control total</p>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">Puedes exportar una copia de seguridad en JSON o borrar todos tus datos en cualquier momento desde Ajustes.</p>
+        </div>
+      </div>
+      <button id="modal-privacy-ok" type="button" class="ios-btn-primary w-full py-3 text-sm font-semibold cursor-pointer">Entendido</button>
+    </div>
+  </div>
+
   <div id="modal-tutorial" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 modal-backdrop">
     <div class="modal-sheet w-full max-w-sm rounded-[28px] bg-[var(--card)] border ios-sep p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -2082,8 +2134,8 @@
   (() => {
     'use strict';
 
-    const APP_VERSION = 'v29.0';
-    const SHOW_DEV_VERSION = true; // Cambiar a false (y quitar data-dev-version) en el lanzamiento oficial
+    const APP_VERSION = 'v30.0';
+    const SHOW_DEV_VERSION = false; // Oculto en versión limpia de lanzamiento
     if (!SHOW_DEV_VERSION) document.querySelectorAll('[data-dev-version]').forEach(el => el.remove());
 
     const DB_NAME = 'HiloAppDB';
@@ -8673,6 +8725,7 @@
     window.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         const closers = [
+          ['modal-privacy', () => closePrivacyModal()],
           ['modal-tutorial', () => closeTutorialModal(true)],
           ['modal-item-detail', () => closeItemDetailModal()],
           ['modal-buy-check', () => closeBuyCheckModal()],
@@ -8695,7 +8748,7 @@
       }
       if (activeTab !== 'discover') return;
       if (!document.getElementById('onboarding-overlay').classList.contains('hidden')) return;
-      if (['modal-item','modal-prefs','modal-weather','modal-folder','modal-rename-outfit','modal-packing','modal-outfit-split','modal-quick-add','modal-compose','modal-plan-picker','modal-item-detail','modal-buy-check','modal-tutorial','modal-styles-browser'].some(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})) return;
+      if (['modal-item','modal-prefs','modal-weather','modal-folder','modal-rename-outfit','modal-packing','modal-outfit-split','modal-quick-add','modal-compose','modal-plan-picker','modal-item-detail','modal-buy-check','modal-tutorial','modal-privacy','modal-styles-browser'].some(id=>{const el=document.getElementById(id);return el&&!el.classList.contains('hidden');})) return;
       if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); handleDislike(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); handleLike(); }
@@ -10216,6 +10269,17 @@
       else closeTutorialModal(true);
     });
     document.getElementById('modal-tutorial')?.addEventListener('click', e => { if (e.target.id === 'modal-tutorial') closeTutorialModal(true); });
+
+    function openPrivacyModal() {
+      document.getElementById('modal-privacy')?.classList.remove('hidden');
+    }
+    function closePrivacyModal() {
+      document.getElementById('modal-privacy')?.classList.add('hidden');
+    }
+    document.getElementById('btn-open-privacy')?.addEventListener('click', openPrivacyModal);
+    document.getElementById('modal-privacy-close')?.addEventListener('click', closePrivacyModal);
+    document.getElementById('modal-privacy-ok')?.addEventListener('click', closePrivacyModal);
+    document.getElementById('modal-privacy')?.addEventListener('click', e => { if (e.target.id === 'modal-privacy') closePrivacyModal(); });
     document.getElementById('btn-open-tutorial')?.addEventListener('click', () => { closePrefsModal(); openTutorialModal(); });
 
     // Boot

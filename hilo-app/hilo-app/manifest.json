@@ -1,7 +1,7 @@
 {
   "name": "Hilo — Tu armario, bien combinado",
   "short_name": "Hilo",
-  "description": "Organizador personal de ropa minimalista sin IA. Combina tus prendas por color, estilo, estación y tiempo.",
+  "description": "Organizador personal de ropa minimalista. Combina tus prendas por color, estilo, estación y tiempo.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
